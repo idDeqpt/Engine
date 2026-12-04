@@ -14,19 +14,13 @@
 namespace eng::core
 {
 
-void PluginManager::setup(const PluginHost& host)
-{
-	for (auto& plugin_loader : m_plugin_loaders)
-		plugin_loader->get()->onSetup(host);
-}
-
-
 void PluginManager::loadPlugin(std::unique_ptr<Plugin> plugin_in_process)
 {
 	auto loader = std::make_unique<PluginLoaderInProcess>();
 	loader->load(std::move(plugin_in_process));
 	m_plugin_loaders.push_back(std::move(loader));
 }
+
 
 void PluginManager::loadPlugin(const std::string& path_to_plugin_library)
 {
@@ -44,6 +38,19 @@ void PluginManager::loadPlugin(const std::string& directory, const std::string& 
 		m_plugin_loaders.push_back(std::move(loader));
 	else
 		Logger::error("Not loaded plugin");
+}
+
+
+void PluginManager::unloadAll()
+{
+	m_plugin_loaders.clear();
+}
+
+
+void PluginManager::setup(const PluginHost& host)
+{
+	for (auto& plugin_loader : m_plugin_loaders)
+		plugin_loader->get()->onSetup(host);
 }
 
 } //namespace eng::core

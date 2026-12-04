@@ -20,6 +20,8 @@ namespace eng::core
 		void loadPlugin(const std::string& path_to_plugin_library);
 		void loadPlugin(const std::string& directory, const std::string& base_name);
 
+		void unloadAll();
+
 		void setup(const PluginHost& host);
 
 	protected:
