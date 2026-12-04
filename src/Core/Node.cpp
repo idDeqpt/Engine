@@ -39,7 +39,7 @@ void Node::setup(Context& context)
 	if (!m_built) build();
 	Logger::debug("START setup of node \"" + m_tag.getPath() + "\" START");
 
-	m_context = context;
+	m_context.attachTo(context);
 	onSetup();
 	for (unsigned int i = 0; i < m_children.size(); i++)
 		m_children[i]->setup(m_context);

@@ -1,12 +1,12 @@
 #ifndef CONTEXT_CLASS_HEADER
 #define CONTEXT_CLASS_HEADER
 
-#include <unordered_map>
 #include <typeindex>
 #include <stdexcept>
 #include <utility>
 #include <memory>
 #include <vector>
+#include <string>
 
 
 namespace eng::core
@@ -15,9 +15,13 @@ namespace eng::core
 	{
 	public:
 		Context() = default;
-		Context(const Context& other) = default;
+		Context(const Context&) = delete;
+		Context& operator=(const Context&) = delete;
+		Context(Context&&) = default;
+		Context& operator=(Context&&) = default;
 
-		Context& operator=(const Context& other) = default;
+		void attachTo(Context& parent) {m_parent = &parent; shutdown();}
+		void detach() {m_parent = nullptr;}
 
 		template<typename T, typename... Args>
 		std::shared_ptr<T> create(Args&&... args);
@@ -30,64 +34,83 @@ namespace eng::core
 
 		void shutdown()
 		{
-			for (auto it = m_services.rbegin(); it != m_services.rend(); ++it)
-				it->reset();
-			m_services.clear();
-			m_indexes.clear();
+			for (auto it = m_local_storage.rbegin(); it != m_local_storage.rend(); it++)
+    			it->ptr.reset();
+			m_local_storage.clear();
 		}
 
 	private:
-		std::vector<std::shared_ptr<void>> m_services;
-		std::unordered_map<std::type_index, unsigned int> m_indexes;
+		struct ServiceEntry
+		{
+			std::type_index type_id;
+			std::shared_ptr<void> ptr;
+		};
+
+		Context* m_parent = nullptr;
+		std::vector<ServiceEntry> m_local_storage;
+
+		int findServiceLocal(std::type_index type) const
+		{
+			for (unsigned int i = 0; i < m_local_storage.size(); i++)
+				if (m_local_storage[i].type_id == type)
+					return i;
+			return -1;
+		}
+
+		Context* findServiceOwner(std::type_index type)
+		{
+			for (Context* c = this; c; c = c->m_parent)
+				if (c->findServiceLocal(type) >= 0)
+					return c;
+			return nullptr;
+		}
 	};
 
 	template<typename T, typename... Args>
 	std::shared_ptr<T> Context::create(Args&&... args)
 	{
-		auto idx = std::type_index(typeid(T));
-		if (auto it = m_indexes.find(idx); it != m_indexes.end())
-			m_services[it->second].reset();
+		if (findServiceOwner(typeid(T)))
+			throw std::runtime_error(std::string("Service already exists: ") + typeid(T).name());
 		
 		auto ptr = std::make_shared<T>(std::forward<Args>(args)...);
-		m_services.push_back(ptr);
-		m_indexes[idx] = m_services.size() - 1;
+		m_local_storage.push_back({std::type_index(typeid(T)), ptr});
 		return ptr;
 	}
 
 	template<typename T>
 	std::shared_ptr<T> Context::replace(std::shared_ptr<T> new_service)
 	{
-		auto idx = std::type_index(typeid(T));
-		auto it = m_indexes.find(idx);
-		
 		std::shared_ptr<T> old;
+
+		for (Context* c = this; c; c = c->m_parent)
+			if (int i = c->findServiceLocal(typeid(T)); i >= 0)
+			{
+				old = std::static_pointer_cast<T>(c->m_local_storage[i].ptr);
+				break;
+			}
 		
-		if (it != m_indexes.end())
-		{
-			unsigned int pos = it->second;
-			old = std::static_pointer_cast<T>(m_services[pos]);
-			m_services[pos] = new_service;
-		}
+		if (int i = findServiceLocal(typeid(T)); i >= 0)
+			m_local_storage[i].ptr = std::move(new_service);
 		else
-		{
-			m_services.push_back(new_service);
-			m_indexes[idx] = m_services.size() - 1;
-		}
-		
+			m_local_storage.push_back({std::type_index(typeid(T)), std::move(new_service)});
+
 		return old;
 	}
 
 	template<typename T>
 	T& Context::get() const
 	{
-		auto it = m_indexes.find(std::type_index(typeid(T)));
-		if (it == m_indexes.end())
-			throw std::runtime_error("Service not found");
-
-		auto& ptr = m_services[it->second];
-		if (!ptr) throw std::runtime_error("Service expired");
-		return *std::static_pointer_cast<T>(ptr);
+		for (const Context* c = this; c; c = c->m_parent)
+			if (int i = c->findServiceLocal(typeid(T)); i >= 0)
+			{
+				auto& ptr = c->m_local_storage[i].ptr;
+				if (!ptr)
+					throw std::runtime_error(std::string("Service expired: ") + typeid(T).name());
+				return *std::static_pointer_cast<T>(ptr);
+			}
+		throw std::runtime_error(std::string("Service not found: ") + typeid(T).name());
 	}
+
 } //namespace eng::core
 
 #endif //CONTEXT_CLASS_HEADER
