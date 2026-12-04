@@ -264,8 +264,6 @@ void Engine::init()
 
 	m_context.get<core::ConfigManager>().notifyAll();
 
-	//m_root_node = core::Node();
-
 	m_plugin_host = core::PluginHost{&m_context, &m_root_node};
 	m_plugin_manager = core::PluginManager();
 
