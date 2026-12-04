@@ -44,7 +44,7 @@ namespace eng
 Engine::Engine(std::unique_ptr<core::Node> root)
 {
 	init();
-	m_plugin_manager->loadPlugin(std::make_unique<core::DefaultAppPlugin>(std::move(root)));
+	m_plugin_manager.loadPlugin(std::make_unique<core::DefaultAppPlugin>(std::move(root)));
 }
 
 Engine::Engine()
@@ -56,10 +56,10 @@ Engine::~Engine()
 {
 	core::Logger::debug("Start finalization");
 
-	m_plugin_manager->unloadAll();
+	m_plugin_manager.unloadAll();
 
-	m_root_node->destroy();
-	m_root_node.reset();
+	m_root_node.destroy();
+	m_root_node.cleanupDestroyed();
 
 	for (unsigned int i = 0; i < m_subscriptions.size(); i++)
 		m_context.get<core::SignalBus>().unsubscribe(m_subscriptions[i]);
@@ -151,10 +151,10 @@ void Engine::setup()
 	m_context.get<gfx::RenderWorld>().setRenderPipeline(pipeline3d);
 	m_context.get<gfx::RenderCanvas>().setRenderPipeline(pipeline2d);
 
-	m_root_node->setName("root");
-	m_root_node->setup(m_context);
+	m_root_node.setName("root");
+	m_root_node.setup(m_context);
 
-	m_plugin_manager->setup(*m_plugin_host);
+	m_plugin_manager.setup(m_plugin_host);
 	
 	core::Logger::debug("End setup");
 }
@@ -178,11 +178,11 @@ void Engine::mainLoop()
 
 		Event_Manager.pull();
 
-		m_root_node->update(delta);
+		m_root_node.update(delta);
 
 		Physics_World.update(delta.frame);
 
-		m_root_node->cleanupDestroyed();
+		m_root_node.cleanupDestroyed();
 
 		m_window->clear(gfx::Color(120));
 		Render_World.render(*m_window);
@@ -201,7 +201,7 @@ void Engine::mainLoop()
 
 core::PluginManager& Engine::getPluginManager()
 {
-	return *m_plugin_manager;
+	return m_plugin_manager;
 }
 
 
@@ -227,7 +227,6 @@ void Engine::init()
 	m_context.create<gfx::RenderWorld>();
 	m_context.create<gfx::RenderCanvas>();
 	m_context.create<phy::PhysicsWorld>();
-	m_context.create<core::PluginManager>();
 	m_context.get<sys::EventManager>().setActiveWindow(*m_window);
 
 	core::SignalBus& sbus = m_context.get<core::SignalBus>();
@@ -265,10 +264,10 @@ void Engine::init()
 
 	m_context.get<core::ConfigManager>().notifyAll();
 
-	m_root_node = std::make_unique<core::Node>();
+	//m_root_node = core::Node();
 
-	m_plugin_host = std::make_unique<core::PluginHost>(core::PluginHost{m_context, *m_root_node});
-	m_plugin_manager = std::make_unique<core::PluginManager>();
+	m_plugin_host = core::PluginHost{&m_context, &m_root_node};
+	m_plugin_manager = core::PluginManager();
 
 	core::Logger::debug("End initialization");
 }

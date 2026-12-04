@@ -9,8 +9,8 @@ namespace eng::core
 
 	struct PluginHost
 	{
-		Context& context;
-		Node&   root;
+		Context* context;
+		Node*    root;
 	};
 } //namespace eng::core
 

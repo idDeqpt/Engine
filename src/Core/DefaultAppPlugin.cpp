@@ -17,7 +17,7 @@ DefaultAppPlugin::DefaultAppPlugin(std::unique_ptr<Node> root):
 
 void DefaultAppPlugin::onSetup(const PluginHost& host)
 {
-	host.root.addChild(std::move(m_root), "game");
+	host.root->addChild(std::move(m_root), "game");
 }
 
 } //namespace eng::core
