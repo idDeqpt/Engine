@@ -28,12 +28,12 @@ namespace eng
 
 	protected:
 		float m_framerate;
-		std::unique_ptr<core::Node> m_root_node;
-		std::shared_ptr<sys::Window> m_window;
 		core::Context m_context;
+		core::Node m_root_node;
+		core::PluginHost m_plugin_host;
+		core::PluginManager m_plugin_manager;
+		std::shared_ptr<sys::Window> m_window;
 		std::vector<core::SubscriptionId> m_subscriptions;
-		std::unique_ptr<core::PluginHost> m_plugin_host;
-		std::unique_ptr<core::PluginManager> m_plugin_manager;
 
 		void init();
 	};

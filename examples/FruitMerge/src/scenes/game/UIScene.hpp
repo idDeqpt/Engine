@@ -109,7 +109,7 @@ public:
 	void onUpdate(const eng::core::Delta& delta) override
 	{
 		auto t_ft = static_cast<eng::gfx::Text2D*>(getChildByName("text_frametime"));
-		if (t_ft) t_ft->setString(std::to_string(delta.frame));
+		if (t_ft) t_ft->setString(std::to_string(delta.cpu));
 
 		SceneLayer::onUpdate(delta);
 	}

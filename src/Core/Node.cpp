@@ -66,6 +66,8 @@ void Node::destroy()
 	onDestroy();
 	for (unsigned int i = 0; i < m_children.size(); i++)
 		m_children[i]->destroy();
+
+	m_context = Context();
 	
 	Logger::debug("END   destroy of node \"" + m_tag.getPath() + "\" END");
 }
