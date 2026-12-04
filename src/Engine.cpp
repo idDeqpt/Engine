@@ -55,6 +55,9 @@ Engine::Engine()
 Engine::~Engine()
 {
 	core::Logger::debug("Start finalization");
+
+	m_plugin_manager->unloadAll();
+
 	m_root_node->destroy();
 	m_root_node.reset();
 
