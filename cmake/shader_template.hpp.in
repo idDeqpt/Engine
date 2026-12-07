@@ -1,0 +1,11 @@
+#ifndef @SHADER_VAR_NAME@_STRING_HPP_GENERATED
+#define @SHADER_VAR_NAME@_STRING_HPP_GENERATED
+
+#include <string_view>
+
+namespace eng::core::shader
+{
+    inline constexpr std::string_view @SHADER_VAR_NAME@ = R"GLSL(@SHADER_CONTENT@)GLSL";
+}
+
+#endif //@SHADER_VAR_NAME@_STRING_HPP_GENERATED
