@@ -51,11 +51,6 @@ set(GRAPHICS_SOURCE_FILES
 	src/Graphics/GL/Null/ArrayBuffer.cpp
 	src/Graphics/GL/Null/FrameBuffer.cpp
 	src/Graphics/GL/Null/TextureImpl.cpp
-	src/Graphics/GL/OpenGL33/Api.cpp
-	src/Graphics/GL/OpenGL33/ArrayBuffer.cpp
-	src/Graphics/GL/OpenGL33/FrameBuffer.cpp
-	src/Graphics/GL/OpenGL33/Shader.cpp
-	src/Graphics/GL/OpenGL33/TextureImpl.cpp
 	src/Graphics/2D/Camera2D.cpp
 	src/Graphics/2D/CanvasItem.cpp
 	src/Graphics/2D/Shape2D.cpp
@@ -105,7 +100,6 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" ${CMAKE_MODULE
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedShader.cmake")
 
 find_package(stb REQUIRED)
-find_package(glad REQUIRED)
 find_package(GLFW3 REQUIRED)
 find_package(Freetype REQUIRED)
 
@@ -131,15 +125,13 @@ target_sources(${PROJECT_NAME} PRIVATE
 	${GRAPHICS_SOURCE_FILES}
 	${MATH_SOURCE_FILES}
 	${PHYSICS_SOURCE_FILES}
-	${SYSTEM_SOURCE_FILES}
-	$<TARGET_OBJECTS:glad_objects>)
+	${SYSTEM_SOURCE_FILES})
 
 target_include_directories(${PROJECT_NAME}
 	PUBLIC
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 		$<INSTALL_INTERFACE:include>
 	PRIVATE
-		"${GLAD_INCLUDE_DIR}"
 		"${STB_INCLUDE_DIR}"
 		"${CMAKE_CURRENT_BINARY_DIR}/generated")
 
@@ -151,6 +143,15 @@ target_link_libraries(${PROJECT_NAME} PRIVATE ${ENGINE_DEPENDENCIES})
 
 
 if(BUILD_WITH_OPENGL_3_3)
+	find_package(glad REQUIRED)
+	target_sources(${PROJECT_NAME} PRIVATE
+		src/Graphics/GL/OpenGL33/Api.cpp
+		src/Graphics/GL/OpenGL33/ArrayBuffer.cpp
+		src/Graphics/GL/OpenGL33/FrameBuffer.cpp
+		src/Graphics/GL/OpenGL33/Shader.cpp
+		src/Graphics/GL/OpenGL33/TextureImpl.cpp
+		$<TARGET_OBJECTS:glad_objects>)
+	target_include_directories(${PROJECT_NAME} PRIVATE "${GLAD_INCLUDE_DIR}")
 	target_compile_definitions(${PROJECT_NAME} PRIVATE USE_OPENGL_3_3)
 endif()
 
@@ -175,7 +176,7 @@ install(DIRECTORY cmake/modules/
 	COMPONENT development)
 
 install(EXPORT ${PROJECT_NAME}Targets
-	NAMESPACE Engine::
+	NAMESPACE ${PROJECT_NAME}::
 	FILE ${PROJECT_NAME}Targets.cmake
 	DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 	COMPONENT development)
