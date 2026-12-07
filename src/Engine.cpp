@@ -28,11 +28,11 @@
 
 #include <Engine/Math/Vec.hpp>
 
-#include "./Core/shaders/default2d-vert.hpp"
-#include "./Core/shaders/default2d-frag.hpp"
-#include "./Core/shaders/default3d-vert.hpp"
-#include "./Core/shaders/default3d-deferred-frag.hpp"
-#include "./Core/shaders/default3d-deferred-light-frag.hpp"
+#include <default-shaders/default2d-vert.hpp>
+#include <default-shaders/default2d-frag.hpp>
+#include <default-shaders/default3d-vert.hpp>
+#include <default-shaders/default3d_deferred-frag.hpp>
+#include <default-shaders/default3d_deferred_light-frag.hpp>
 
 #include <iostream>
 #include <string>
@@ -78,17 +78,17 @@ void Engine::setup()
 {
 	core::Logger::debug("Start setup");
 
-	static gfx::Shader shader2d = gfx::Shader(core::shader::default2d_vert, core::shader::default2d_frag);
+	static gfx::Shader shader2d = gfx::Shader(core::shader::default2d_vert.data(), core::shader::default2d_frag.data());
 	core::Logger::debug(core::String("Default shader 2D loaded with error code: ") << shader2d.getLastError());
 	if (shader2d.getLastError())
 		core::Logger::error("Info: \n" + shader2d.getLastErrorLog());
 
-	static gfx::Shader shader3d_deferred = gfx::Shader(core::shader::default3d_vert, core::shader::default3d_deferred_frag);
+	static gfx::Shader shader3d_deferred = gfx::Shader(core::shader::default3d_vert.data(), core::shader::default3d_deferred_frag.data());
 	core::Logger::debug(core::String("Default shader 3D deferred loaded with error code: ") << shader3d_deferred.getLastError());
 	if (shader3d_deferred.getLastError())
 		core::Logger::error("Info: \n" + shader3d_deferred.getLastErrorLog());
 
-	static gfx::Shader shader2d_deferred_light = gfx::Shader(core::shader::default2d_vert, core::shader::default3d_deferred_light_frag);
+	static gfx::Shader shader2d_deferred_light = gfx::Shader(core::shader::default2d_vert.data(), core::shader::default3d_deferred_light_frag.data());
 	core::Logger::debug(core::String("Default shader 2D deferred light loaded with error code: ") << shader2d_deferred_light.getLastError());
 	if (shader2d_deferred_light.getLastError())
 		core::Logger::error("Info: \n" + shader2d_deferred_light.getLastErrorLog());

@@ -7,6 +7,7 @@ project(${PROJECT_NAME}
 	VERSION 1.0.0
 	LANGUAGES CXX C)
 
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 	set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 	set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS
@@ -19,6 +20,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
 option(BUILD_WITH_OPENGL_3_3 "Build library with support of OpenGL 3.3" ON)
 option(BUILD_EXAMPLES        "Build examples for library"               OFF)
 option(BUILD_SHARED          "Build shared library"                     ON)
+
 
 set(ROOT_SOURCE_FILES
 	src/Engine.cpp)
@@ -100,23 +102,28 @@ set(SYSTEM_SOURCE_FILES
 
 
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" ${CMAKE_MODULE_PATH})
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedShader.cmake")
 
 find_package(stb REQUIRED)
 find_package(glad REQUIRED)
 find_package(GLFW3 REQUIRED)
 find_package(Freetype REQUIRED)
 
+
 if(BUILD_SHARED)
 	add_library(${PROJECT_NAME} SHARED)
 else()
 	add_library(${PROJECT_NAME} STATIC)
 endif()
-
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
-if(BUILD_WITH_OPENGL_3_3)
-	target_compile_definitions(${PROJECT_NAME} PRIVATE USE_OPENGL_3_3)
-endif()
+
+embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default2d.frag" "default2d_frag" "default2d-frag.hpp")
+embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default2d.vert" "default2d_vert" "default2d-vert.hpp")
+embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default3d.vert" "default3d_vert" "default3d-vert.hpp")
+embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default3d-deferred.frag" "default3d_deferred_frag" "default3d_deferred-frag.hpp")
+embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default3d-deferred-light.frag" "default3d_deferred_light_frag" "default3d_deferred_light-frag.hpp")
+
 
 target_sources(${PROJECT_NAME} PRIVATE
 	${ROOT_SOURCE_FILES}
@@ -124,23 +131,28 @@ target_sources(${PROJECT_NAME} PRIVATE
 	${GRAPHICS_SOURCE_FILES}
 	${MATH_SOURCE_FILES}
 	${PHYSICS_SOURCE_FILES}
-	${SYSTEM_SOURCE_FILES})
+	${SYSTEM_SOURCE_FILES}
+	$<TARGET_OBJECTS:glad_objects>)
 
 target_include_directories(${PROJECT_NAME}
-	PUBLIC 
+	PUBLIC
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 		$<INSTALL_INTERFACE:include>
 	PRIVATE
-		${STB_INCLUDE_DIR})
+		"${GLAD_INCLUDE_DIR}"
+		"${STB_INCLUDE_DIR}"
+		"${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 set(ENGINE_DEPENDENCIES
 	Freetype::Freetype
 	GLFW3::GLFW3)
 
-target_sources(${PROJECT_NAME} PRIVATE $<TARGET_OBJECTS:glad_objects>)
-target_include_directories(${PROJECT_NAME} PRIVATE "${GLAD_INCLUDE_DIR}")
-
 target_link_libraries(${PROJECT_NAME} PRIVATE ${ENGINE_DEPENDENCIES})
+
+
+if(BUILD_WITH_OPENGL_3_3)
+	target_compile_definitions(${PROJECT_NAME} PRIVATE USE_OPENGL_3_3)
+endif()
 
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
 
