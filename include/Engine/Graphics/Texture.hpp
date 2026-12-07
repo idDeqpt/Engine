@@ -46,7 +46,6 @@ namespace eng::gfx
 		bool getFlipY() const;
 		mth::Vec2 getSize() const;
 		gl::PixelFormat getPixelFormat() const;
-		unsigned int getNativeHandle() const;
 
 		void bind() const;
 

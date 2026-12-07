@@ -150,13 +150,6 @@ gl::PixelFormat Texture::getPixelFormat() const
 	return gl::PixelFormat::RED;
 }
 
-unsigned int gfx::Texture::getNativeHandle() const
-{
-	auto tex = m_texture_pool.getTexture(m_texture_handle);
-	if (tex && gl::Api::getInstance()->getType() == gl::Api::Type::OPENGL_3_3) return static_cast<gl::OpenGL33::TextureImpl*>(tex.get())->getNativeHandle();
-	return 0;
-}
-
 int Texture::getLastError()
 {
 	return m_last_error;
