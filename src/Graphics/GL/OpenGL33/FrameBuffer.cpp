@@ -1,9 +1,13 @@
 #ifdef USE_OPENGL_3_3
 
 #include "FrameBuffer.hpp"
+#include "TextureImpl.hpp"
 
+#include <Engine/Graphics/GL/Api.hpp>
 #include <Engine/Graphics/GL/FrameBuffer.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
+#include <Engine/Graphics/GL/TextureImpl.hpp>
+#include <Engine/Graphics/GL/TexturePool.hpp>
 #include <Engine/Graphics/Color.hpp>
 #include <Engine/Graphics/Texture.hpp>
 #include <Engine/Math/Vec.hpp>
@@ -66,7 +70,8 @@ void FrameBuffer::create(unsigned int buffers_count, gl::PixelFormat* formats)
 		{
 			m_buffer_textures[i].create(formats[i]);
 			m_buffer_textures[i].setSmooth(false);
-			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, m_buffer_textures[i].getNativeHandle(), 0);
+			auto tex = gl::Api::getInstance()->getTexturePool()->getTexture(m_buffer_textures[i].getTextureHandle());
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, std::static_pointer_cast<gl::OpenGL33::TextureImpl>(tex)->getNativeHandle(), 0);
 		}
 		glDrawBuffers(m_color_buffers_count, OPENGL_ATTACHMENTS);
 	}
