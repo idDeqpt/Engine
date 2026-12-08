@@ -150,6 +150,11 @@ gl::PixelFormat Texture::getPixelFormat() const
 	return gl::PixelFormat::RED;
 }
 
+gl::TextureHandle Texture::getTextureHandle() const
+{
+	return m_texture_handle;
+}
+
 int Texture::getLastError()
 {
 	return m_last_error;
