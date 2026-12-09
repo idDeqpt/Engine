@@ -83,20 +83,20 @@ void gfx::CanvasItem::draw(gfx::RenderTarget* target, const gfx::RenderStates& s
 	if (!m_visible || !m_vertices_count) return;
 
 	states.shader->use();
-	states.shader->setUniform("uModel", getGlobalTransform().getMatrix());
-	states.shader->setUniform("uLayer", m_layer);
+	states.shader->setUniform("uVertParams2D.uModel", getGlobalTransform().getMatrix());
+	states.shader->setUniform("uVertParams2D.uLayer", m_layer);
 
 	float color[4];
 	for (unsigned int i = 0; i < 4; i++)
 		color[i] = float(m_color[i])/COLOR_MAX_VALUE;
-	states.shader->setUniform4fv("uColor", color);
+	states.shader->setUniform4fv("uFragParams2D.uColor", color);
 
-	bool use_texture = m_texture != nullptr;
-	states.shader->setUniform("uUseTexture", use_texture);
+	unsigned int use_texture = m_texture != nullptr;
+	states.shader->setUniform("uFragParams2D.uUseTexture", use_texture);
 	if (use_texture)
 	{
-		states.shader->setUniform("uTextureFlipX", m_texture->getFlipX());
-		states.shader->setUniform("uTextureFlipY", m_texture->getFlipY());
+		states.shader->setUniform("uFragParams2D.uTextureFlipX", static_cast<unsigned int>(m_texture->getFlipX()));
+		states.shader->setUniform("uFragParams2D.uTextureFlipY", static_cast<unsigned int>(m_texture->getFlipY()));
 		gl::Api::getInstance()->setActiveTexture(0);
 		m_texture->bind();
 		states.shader->setUniform("uTexture", 0);

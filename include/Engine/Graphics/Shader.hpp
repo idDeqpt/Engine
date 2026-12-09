@@ -11,6 +11,7 @@
 
 namespace eng::gfx
 {
+	//Compiles from glsl v450
 	class Shader : public core::Resource
 	{
 	public:

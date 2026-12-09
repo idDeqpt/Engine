@@ -2,18 +2,24 @@
 
 #include "Api.hpp"
 #include "Shader.hpp"
+#include "ShaderCompiler.hpp"
 
 #include <Engine/Graphics/GL/Exception.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Math/Mat.hpp>
 
 #include <string>
+#include <memory>
 
 #include <glad/gl.h>
 
 
 namespace eng::gfx::gl::OpenGL33
 {
+
+Shader::Shader():
+	m_shader_compiler(Api::getInstance()->createShaderCompiler())
+{}
 
 void Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer)
 {
@@ -27,9 +33,22 @@ void Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buff
 	constexpr unsigned int LOG_BUFFER_SIZE = 512;
 	char log[LOG_BUFFER_SIZE];
 	GLint success;
+	std::string shader_source;
+	const GLchar* shader_source_ptr;
+
+	try
+	{
+		m_shader_compiler->compileSpirV(ShaderCompiler::ShaderType::VERTEX, vertex_buffer);
+		shader_source = m_shader_compiler->compileTarget();
+		shader_source_ptr = shader_source.data();
+	}
+	catch (const ShaderCompilerError& e)
+	{
+		throw e;
+	}
 
 	unsigned int vertex_shader = glCreateShader(GL_VERTEX_SHADER);
-	glShaderSource(vertex_shader, 1, &vertex_buffer, NULL);
+	glShaderSource(vertex_shader, 1, &shader_source_ptr, NULL);
 	glCompileShader(vertex_shader);
 	glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &success);
 	if (!success)
@@ -39,8 +58,20 @@ void Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buff
 		throw ShaderError(log);
 	}
 
+	try
+	{
+		m_shader_compiler->compileSpirV(ShaderCompiler::ShaderType::FRAGMENT, fragment_buffer);
+		shader_source = m_shader_compiler->compileTarget();
+		shader_source_ptr = shader_source.data();
+	}
+	catch (const ShaderCompilerError& e)
+	{
+		glDeleteShader(vertex_shader);
+		throw e;
+	}
+
 	unsigned int fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
-	glShaderSource(fragment_shader, 1, &fragment_buffer, NULL);
+	glShaderSource(fragment_shader, 1, &shader_source_ptr, NULL);
 	glCompileShader(fragment_shader);
 	glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &success);
 	if (!success)

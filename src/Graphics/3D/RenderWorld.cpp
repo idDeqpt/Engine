@@ -52,8 +52,8 @@ void RenderWorld::draw(RenderTarget& target)
 	if (first_pass.uniforms_handler) first_pass.uniforms_handler(first_pass.shader);
 
 	Camera3D& active_camera = *m_active_camera;
-	first_pass.shader->setUniform("uProjection", active_camera.getProjectionMatrix());
-	first_pass.shader->setUniform("uView",       active_camera.getViewMatrix());
+	first_pass.shader->setUniform("uVertParams3D.uProjection", active_camera.getProjectionMatrix());
+	first_pass.shader->setUniform("uVertParams3D.uView",       active_camera.getViewMatrix());
 
 	if (m_framebuffers.size() > 1) m_framebuffers[0]->clear(Color(0, 0, 0, 0));
 
@@ -81,8 +81,8 @@ void RenderWorld::draw(RenderTarget& target)
 		if (pass.uniforms_handler) pass.uniforms_handler(pass.shader);
 
 		// draw computed quad
-		pass.shader->setUniform("uProjection", m_quad_view.getProjectionMatrix());
-		pass.shader->setUniform("uView",       m_quad_view.getViewMatrix());
+		pass.shader->setUniform("uVertParams2D.uProjection", m_quad_view.getProjectionMatrix());
+		pass.shader->setUniform("uVertParams2D.uView",       m_quad_view.getViewMatrix());
 
 		m_framebuffers[i]->draw(m_deferred_quad, {pass.shader});
 	}

@@ -20,8 +20,6 @@ namespace eng::gfx::gl::OpenGL33
 
 		#ifdef USE_OPENGL_3_3
 
-		void initialize(gl::Api::ProcAddressLoader loader) override;
-
 		void setCapability(const Capability& capability) override;
 
 		void useDepthMask(bool flag) override;
@@ -33,9 +31,10 @@ namespace eng::gfx::gl::OpenGL33
 
 		void setActiveTexture(unsigned int texture_i) override;
 
-		std::unique_ptr<gl::ArrayBuffer> createArrayBuffer() override;
-		std::unique_ptr<gl::FrameBuffer> createFrameBuffer() override;
-		std::unique_ptr<gl::Shader>      createShader()      override;
+		std::unique_ptr<gl::ShaderCompiler> createShaderCompiler() override;
+		std::unique_ptr<gl::ArrayBuffer>    createArrayBuffer()    override;
+		std::unique_ptr<gl::FrameBuffer>    createFrameBuffer()    override;
+		std::unique_ptr<gl::Shader>         createShader()         override;
 		
 		std::unique_ptr<gl::TextureImpl> createTextureImpl() override;
 
@@ -49,6 +48,9 @@ namespace eng::gfx::gl::OpenGL33
 		} s_cache;
 
 		friend OpenGL33::Shader;
+
+		bool initialize_impl(ProcAddressLoader loader) override;
+		void finalize_impl() override {}
 
 		#endif
 	};

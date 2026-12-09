@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include "ShaderCompiler.hpp"
 #include "ArrayBuffer.hpp"
 #include "FrameBuffer.hpp"
 #include "Shader.hpp"
@@ -15,8 +16,6 @@ bool Api::isAvailable() {return false;}
 
 gl::Api::Type Api::getType() {return Api::Type::NULL_API;}
 
-void Api::initialize(gl::Api::ProcAddressLoader loader) {}
-
 void Api::setCapability(const Capability& capability) {}
 
 void Api::useDepthMask(bool flag) {}
@@ -27,6 +26,11 @@ void Api::setScissor(int x, int y, unsigned int width, unsigned int height) {}
 void Api::setViewport(int x, int y, unsigned int width, unsigned int height) {}
 
 void Api::setActiveTexture(unsigned int texrure_i) {}
+
+std::unique_ptr<gl::ShaderCompiler> Api::createShaderCompiler() 
+{
+	return std::make_unique<Null::ShaderCompiler>();
+}
 
 std::unique_ptr<gl::ArrayBuffer> Api::createArrayBuffer()
 {

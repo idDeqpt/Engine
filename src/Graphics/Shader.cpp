@@ -62,7 +62,7 @@ void gfx::Shader::loadFromFile(const std::string& vertex_path, const std::string
 	}
 	catch (const gl::ShaderError& e)
 	{
-		throw e;
+		throw;
 	}
 }
 
@@ -74,7 +74,7 @@ void gfx::Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment
 	}
 	catch (const gl::ShaderError& e)
 	{
-		throw e;
+		throw;
 	}
 }
 

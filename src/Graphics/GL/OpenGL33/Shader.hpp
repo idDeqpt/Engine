@@ -7,13 +7,18 @@
 
 #include <unordered_map>
 #include <string>
+#include <memory>
 
-namespace eng::gfx::gl::OpenGL33
+namespace eng::gfx::gl
+{
+	class ShaderCompiler;
+
+namespace OpenGL33
 {
 	class Shader : public gl::Shader
 	{
 	public:
-		Shader() = default;
+		Shader();
 		~Shader() = default;
 
 		void loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer) override;
@@ -33,9 +38,11 @@ namespace eng::gfx::gl::OpenGL33
 	protected:
 		unsigned int m_shader_program_id = 0;
 		std::unordered_map<std::string, int> m_locations_dictionary;
+		std::unique_ptr<gl::ShaderCompiler> m_shader_compiler;
 
 		int getUniformLocation(const std::string& name);
 	};
-}
+} //namespace OpenGL33
+} //namespace eng::gfx::gl
 
 #endif //GRAPHICS_OPEN_GL_3_3_SHADER_CLASS_HEADER

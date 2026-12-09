@@ -45,6 +45,7 @@ set(CORE_SOURCE_FILES
 
 set(GRAPHICS_SOURCE_FILES
 	src/Graphics/GL/Api.cpp
+	src/Graphics/GL/ShaderCompiler.cpp
 	src/Graphics/GL/TextureHandle.cpp
 	src/Graphics/GL/TexturePool.cpp
 	src/Graphics/GL/Null/Api.cpp
@@ -101,7 +102,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedShader.cmake")
 
 find_package(stb REQUIRED)
 find_package(GLFW3 REQUIRED)
+find_package(glslang REQUIRED)
 find_package(Freetype REQUIRED)
+find_package(spirv-cross REQUIRED)
 
 
 if(BUILD_SHARED)
@@ -136,16 +139,19 @@ target_include_directories(${PROJECT_NAME}
 		"${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 set(ENGINE_DEPENDENCIES
+	spirv-cross::spirv-cross
 	Freetype::Freetype
+	glslang::glslang
 	GLFW3::GLFW3)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE ${ENGINE_DEPENDENCIES})
+target_link_libraries(${PROJECT_NAME} PRIVATE $<BUILD_INTERFACE:${ENGINE_DEPENDENCIES}>)
 
 
 if(BUILD_WITH_OPENGL_3_3)
 	find_package(glad REQUIRED)
 	target_sources(${PROJECT_NAME} PRIVATE
 		src/Graphics/GL/OpenGL33/Api.cpp
+		src/Graphics/GL/OpenGL33/ShaderCompiler.cpp
 		src/Graphics/GL/OpenGL33/ArrayBuffer.cpp
 		src/Graphics/GL/OpenGL33/FrameBuffer.cpp
 		src/Graphics/GL/OpenGL33/Shader.cpp

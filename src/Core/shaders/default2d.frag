@@ -1,22 +1,25 @@
-#version 330 core
+#version 450 core
 
-in vec2 fTexCoord;
+layout (location = 0) in vec2 fTexCoord;
 
-out vec4 oColor;
+layout (location = 0) out vec4 oColor;
 
-uniform bool uUseTexture;
-uniform bool uTextureFlipX;
-uniform bool uTextureFlipY;
-uniform sampler2D uTexture;
-uniform vec4 uColor;
+layout(set = 0, binding = 1) uniform sampler2D uTexture;
+
+layout(std140, set = 0, binding = 2) uniform FragParams2D {
+	vec4 uColor;
+	uint uUseTexture;
+	uint uTextureFlipX;
+	uint uTextureFlipY;
+};
 
 void main()
 {
-	if (uUseTexture)
+	if (uUseTexture != 0u)
 	{
 		vec2 tex_coords = vec2(
-			uTextureFlipX ? (1.0f - fTexCoord.x) : fTexCoord.x,
-			uTextureFlipY ? (1.0f - fTexCoord.y) : fTexCoord.y
+			(uTextureFlipX != 0u) ? (1.0f - fTexCoord.x) : fTexCoord.x,
+			(uTextureFlipY != 0u) ? (1.0f - fTexCoord.y) : fTexCoord.y
 		);
 		oColor = texture(uTexture, tex_coords)*uColor;
 	}
