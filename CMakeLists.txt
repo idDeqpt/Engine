@@ -17,9 +17,10 @@ endif()
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
 
-option(BUILD_WITH_OPENGL_3_3 "Build library with support of OpenGL 3.3" ON)
-option(BUILD_EXAMPLES        "Build examples for library"               OFF)
-option(BUILD_SHARED          "Build shared library"                     ON)
+option(BUILD_WITH_PCH "Build library with precompiled frequently used headers" ON)
+option(BUILD_WITH_OPENGL_3_3 "Build library with support of OpenGL 3.3"        ON)
+option(BUILD_EXAMPLES        "Build examples for library"                      OFF)
+option(BUILD_SHARED          "Build shared library"                            ON)
 
 
 set(ROOT_SOURCE_FILES
@@ -147,6 +148,19 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 	C_VISIBILITY_PRESET hidden
 	VISIBILITY_INLINES_HIDDEN ON
 )
+
+if(BUILD_WITH_PCH)
+	target_precompile_headers(${PROJECT_NAME} PRIVATE
+		<string>
+		<vector>
+		<memory>
+		<cmath>
+		<algorithm>
+		<Engine/Export.hpp>
+		<Engine/Math/Vec.hpp>
+		<Engine/Math/Mat.hpp>
+	)
+endif()
 
 
 target_sources(${PROJECT_NAME} PRIVATE
