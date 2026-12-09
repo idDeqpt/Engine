@@ -1,6 +1,7 @@
 #ifndef LOGGER_STATIC_CLASS_HEADER
 #define LOGGER_STATIC_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/String.hpp>
 
 #include <condition_variable>
@@ -14,7 +15,7 @@
 
 namespace eng::core
 {
-	class Logger
+	class ENGINE_EXPORT Logger
 	{
 	public:
 		enum LogLevel

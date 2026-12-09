@@ -1,6 +1,7 @@
 #ifndef COLLIDER_2D_CLASS_HEADER
 #define COLLIDER_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Node2D.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Math/Vec.hpp>
@@ -13,7 +14,7 @@ namespace eng::phy
 	class CircleCollider2D;
 	class RectangleCollider2D;
 
-	class Collider2D : public core::Node2D
+	class ENGINE_EXPORT Collider2D : public core::Node2D
 	{
 	public:
 		class AABB

@@ -1,7 +1,9 @@
 #ifndef GRAPHICS_GL_TEXTURE_POOL_CLASS_HEADER
 #define GRAPHICS_GL_TEXTURE_POOL_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/GL/TextureImpl.hpp>
+
 #include <vector>
 #include <memory>
 
@@ -9,7 +11,7 @@ namespace eng::gfx::gl
 {
 	class TextureHandle;
 
-	class TexturePool
+	class ENGINE_EXPORT TexturePool
 	{
 	public:
 		TexturePool() = default;

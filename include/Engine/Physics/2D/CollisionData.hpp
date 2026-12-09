@@ -1,6 +1,7 @@
 #ifndef COLLISION_DATA_2D_CLASS_HEADER
 #define COLLISION_DATA_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Math/Vec.hpp>
 
 namespace eng::phy
@@ -8,7 +9,7 @@ namespace eng::phy
 	class Collider2D;
 	class PhysicsBody2D;
 
-	struct CollisionData
+	struct ENGINE_EXPORT CollisionData
 	{
 		bool has_collision = false;
 		float penetration_depth = 0;

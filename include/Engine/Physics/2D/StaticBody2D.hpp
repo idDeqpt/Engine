@@ -1,6 +1,7 @@
 #ifndef STATIC_BODY_2D_CLASS_HEADER
 #define STATIC_BODY_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/PhysicsBody2D.hpp>
 
 namespace eng::phy
@@ -8,7 +9,7 @@ namespace eng::phy
 	class RigidBody2D;
 	class CollisionData;
 
-	class StaticBody2D : public PhysicsBody2D
+	class ENGINE_EXPORT StaticBody2D : public PhysicsBody2D
 	{
 	public:
 		StaticBody2D();

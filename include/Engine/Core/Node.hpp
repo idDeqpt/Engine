@@ -1,6 +1,7 @@
 #ifndef BASE_NODE_CLASS_HEADER
 #define BASE_NODE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Context.hpp>
 #include <Engine/Core/NodeNameTag.hpp>
 #include <Engine/Core/Delta.hpp>
@@ -17,7 +18,7 @@ namespace eng::core
 {
 	class Context;
 
-	class Node
+	class ENGINE_EXPORT Node
 	{
 	public:
 		Node() = default;

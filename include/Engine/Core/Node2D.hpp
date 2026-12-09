@@ -1,13 +1,14 @@
 #ifndef NODE_2D_CLASS_HEADER
 #define NODE_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Node.hpp>
 #include <Engine/Math/Transform2.hpp>
 #include <Engine/Math/Vec.hpp>
 
 namespace eng::core
 {
-	class Node2D : public Node
+	class ENGINE_EXPORT Node2D : public Node
 	{
 	public:
 		Node2D() = default;

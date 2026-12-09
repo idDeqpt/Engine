@@ -1,11 +1,13 @@
 #ifndef DYNAMIC_LIBRARY_CLASS_HEADER
 #define DYNAMIC_LIBRARY_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <string>
 
 namespace eng::sys
 {
-	class DynamicLibrary
+	class ENGINE_EXPORT DynamicLibrary
 	{
 	public:
 		DynamicLibrary() = default;

@@ -1,11 +1,12 @@
 #ifndef QUATERNION_CLASS_HEADER
 #define QUATERNION_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Math/Vec.hpp>
 
 namespace eng::mth
 {
-	class Quaternion
+	class ENGINE_EXPORT Quaternion
 	{
 	public:
 		float w, x, y, z;
@@ -20,7 +21,7 @@ namespace eng::mth
 		Vec3 rotateVec(const Vec3& vec) const;
 	};
 
-	Quaternion operator*(const Quaternion& left, const Quaternion& right);
+	ENGINE_EXPORT Quaternion operator*(const Quaternion& left, const Quaternion& right);
 }
 
 #endif //QUATERNION_CLASS_HEADER

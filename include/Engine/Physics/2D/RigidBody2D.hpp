@@ -1,16 +1,16 @@
 #ifndef RIGID_BODY_2D_CLASS_HEADER
 #define RIGID_BODY_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/PhysicsBody2D.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Math/Vec.hpp>
-
 
 namespace eng::phy
 {
 	class StaticBody2D;
 	
-	class RigidBody2D : public PhysicsBody2D
+	class ENGINE_EXPORT RigidBody2D : public PhysicsBody2D
 	{
 	public:
 		RigidBody2D();

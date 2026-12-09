@@ -1,12 +1,13 @@
 #ifndef GRAPHICS_GL_ARRAY_BUFFER_CLASS_HEADER
 #define GRAPHICS_GL_ARRAY_BUFFER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/PrimitiveType.hpp>
 #include <Engine/Math/Mat.hpp>
 
 namespace eng::gfx::gl
 {
-	class ArrayBuffer
+	class ENGINE_EXPORT ArrayBuffer
 	{
 	public:
         enum class Usage

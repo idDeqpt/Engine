@@ -25,6 +25,7 @@ if(NOT TARGET glad::glad)
 	add_library(glad_objects OBJECT "${GLAD_SOURCE}")
 	target_include_directories(glad_objects PUBLIC "${GLAD_INCLUDE_DIR}")
 	target_compile_features(glad_objects PUBLIC c_std_99)
+	set_target_properties(glad_objects PROPERTIES C_VISIBILITY_PRESET hidden)
 	add_library(glad::glad ALIAS glad_objects)
 endif()
 

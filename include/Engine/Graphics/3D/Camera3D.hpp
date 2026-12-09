@@ -1,12 +1,13 @@
 #ifndef CAMERA_3D_CLASS_HEADER
 #define CAMERA_3D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Node3D.hpp>
 #include <Engine/Math/Mat.hpp>
 
 namespace eng::gfx
 {
-	class Camera3D : public core::Node3D
+	class ENGINE_EXPORT Camera3D : public core::Node3D
 	{
 	public:
 		Camera3D();

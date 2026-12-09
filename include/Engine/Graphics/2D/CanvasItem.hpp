@@ -1,6 +1,7 @@
 #ifndef CANVAS_ITEM_CLASS_HEADER
 #define CANVAS_ITEM_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Node2D.hpp>
 #include <Engine/Graphics/GL/ArrayBuffer.hpp>
 #include <Engine/Graphics/Color.hpp>
@@ -12,14 +13,13 @@
 #include <vector>
 #include <memory>
 
-
 namespace eng::gfx
 {
 	class Texture;
 	class RenderTarget;
 	class RenderStates;
 
-	class CanvasItem : public Drawable, public core::Node2D
+	class ENGINE_EXPORT CanvasItem : public Drawable, public core::Node2D
 	{
 	public:
 		struct Vertex

@@ -1,12 +1,14 @@
 #ifndef DRAWABLE_CLASS_HEADER
 #define DRAWABLE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 namespace eng::gfx
 {
 	class RenderTarget;
 	class RenderStates;
 
-	class Drawable
+	class ENGINE_EXPORT Drawable
 	{
 	public:
 		Drawable() {m_visible = true;}

@@ -1,15 +1,15 @@
 #ifndef CAMERA_2D_CLASS_HEADER
 #define CAMERA_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Node2D.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Math/Mat.hpp>
 #include <Engine/System/Window.hpp>
 
-
 namespace eng::gfx
 {
-	class Camera2D : public core::Node2D
+	class ENGINE_EXPORT Camera2D : public core::Node2D
 	{
 	public:
 		Camera2D();

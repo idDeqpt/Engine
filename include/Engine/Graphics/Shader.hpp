@@ -1,6 +1,7 @@
 #ifndef SHADER_CLASS_HEADER
 #define SHADER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/GL/Shader.hpp>
 #include <Engine/Core/Resource.hpp>
 #include <Engine/Math/Vec.hpp>
@@ -8,11 +9,10 @@
 #include <string>
 #include <memory>
 
-
 namespace eng::gfx
 {
 	//Compiles from glsl v450
-	class Shader : public core::Resource
+	class ENGINE_EXPORT Shader : public core::Resource
 	{
 	public:
 		Shader();

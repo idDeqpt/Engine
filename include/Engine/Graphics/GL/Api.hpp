@@ -1,6 +1,8 @@
 #ifndef GRAPHICS_API_CLASS_HEADER
 #define GRAPHICS_API_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <memory>
 
 namespace eng::gfx::gl
@@ -44,7 +46,7 @@ namespace eng::gfx::gl
 		SRC_ALPHA_SATURATE
 	};
 
-	class Api
+	class ENGINE_EXPORT Api
 	{
 	public:
     	using ProcAddressLoader = void* (*)(const char* procname);

@@ -1,6 +1,7 @@
 #ifndef GRAPHICS_GL_SHADER_CLASS_HEADER
 #define GRAPHICS_GL_SHADER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Math/Mat.hpp>
 
@@ -9,7 +10,7 @@
 namespace eng::gfx::gl
 {
 	//Compiles from glsl v450
-	class Shader
+	class ENGINE_EXPORT Shader
 	{
 	public:
         Shader() = default;

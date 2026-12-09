@@ -1,6 +1,7 @@
 #ifndef NODE_3D_CLASS_HEADER
 #define NODE_3D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Node.hpp>
 #include <Engine/Math/Transform3.hpp>
 #include <Engine/Math/Quaternion.hpp>
@@ -8,7 +9,7 @@
 
 namespace eng::core
 {
-	class Node3D : public Node
+	class ENGINE_EXPORT Node3D : public Node
 	{
 	public:
 		Node3D();

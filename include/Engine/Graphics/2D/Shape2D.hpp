@@ -1,16 +1,16 @@
 #ifndef SHAPE_2D_CLASS_HEADER
 #define SHAPE_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/2D/CanvasItem.hpp>
 #include <Engine/Math/Vec.hpp>
-
 
 namespace eng::gfx
 {
 	class RenderTarget;
 	class RenderStates;
 
-	class Shape2D : public CanvasItem
+	class ENGINE_EXPORT Shape2D : public CanvasItem
 	{
 	public:
 		enum class Type

@@ -109,6 +109,9 @@ find_package(spirv-cross REQUIRED)
 
 if(BUILD_SHARED)
 	add_library(${PROJECT_NAME} SHARED)
+	target_link_options(${PROJECT_NAME} PRIVATE
+		$<$<CXX_COMPILER_ID:GNU,Clang>:-Wl,--exclude-libs,ALL>
+	)
 else()
 	add_library(${PROJECT_NAME} STATIC)
 endif()
@@ -122,6 +125,19 @@ embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/defau
 embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default3d-deferred-light.frag" "default3d_deferred_light_frag" "default3d_deferred_light-frag.hpp")
 
 
+include(GenerateExportHeader)
+generate_export_header(${PROJECT_NAME}
+	BASE_NAME ENGINE
+	EXPORT_FILE_NAME "${CMAKE_CURRENT_BINARY_DIR}/generated/public/Engine/Export.hpp"
+)
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+	CXX_VISIBILITY_PRESET hidden
+	C_VISIBILITY_PRESET hidden
+	VISIBILITY_INLINES_HIDDEN ON
+)
+
+
 target_sources(${PROJECT_NAME} PRIVATE
 	${ROOT_SOURCE_FILES}
 	${CORE_SOURCE_FILES}
@@ -133,10 +149,11 @@ target_sources(${PROJECT_NAME} PRIVATE
 target_include_directories(${PROJECT_NAME}
 	PUBLIC
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+		$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/generated/public>
 		$<INSTALL_INTERFACE:include>
 	PRIVATE
 		"${STB_INCLUDE_DIR}"
-		"${CMAKE_CURRENT_BINARY_DIR}/generated")
+		"${CMAKE_CURRENT_BINARY_DIR}/generated/private")
 
 set(ENGINE_DEPENDENCIES
 	spirv-cross::spirv-cross
@@ -201,6 +218,10 @@ install(FILES
 	"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
 	"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
 	DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
+	COMPONENT development)
+
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/generated/public/Engine/Export.hpp"
+	DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Engine"
 	COMPONENT development)
 
 if(BUILD_EXAMPLES)

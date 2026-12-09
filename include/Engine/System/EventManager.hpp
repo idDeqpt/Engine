@@ -1,9 +1,9 @@
 #ifndef EVENT_MANAGER_CLASS_HEADER
 #define EVENT_MANAGER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/System/Keyboard.hpp>
 #include <Engine/System/Mouse.hpp>
-
 
 struct GLFWwindow;
 
@@ -16,7 +16,7 @@ namespace eng::sys
 {
 	class Window;
 
-	class EventManager
+	class ENGINE_EXPORT EventManager
 	{
 	public:
 		EventManager(core::SignalBus& sbus);

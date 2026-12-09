@@ -1,13 +1,13 @@
 #ifndef FONT_CLASS_HEADER
 #define FONT_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Resource.hpp>
 #include <Engine/Graphics/Texture.hpp>
 
 #include <string>
 #include <vector>
 #include <map>
-
 
 struct FT_LibraryRec_;
 struct FT_FaceRec_;
@@ -16,8 +16,7 @@ typedef struct FT_FaceRec_*  FT_Face;
 
 namespace eng::gfx
 {
-
-	class Font : public core::Resource
+	class ENGINE_EXPORT Font : public core::Resource
 	{
 	public:
 		struct Character

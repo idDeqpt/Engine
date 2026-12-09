@@ -1,12 +1,14 @@
 #ifndef NODE_NAME_TAG_CLASS_HEADER
 #define NODE_NAME_TAG_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/NameTag.hpp>
+
 #include <string>
 
 namespace eng::core
 {
-	class NodeNameTag
+	class ENGINE_EXPORT NodeNameTag
 	{
 	public:
 		NodeNameTag();

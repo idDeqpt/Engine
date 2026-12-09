@@ -1,11 +1,13 @@
 #ifndef NAME_TAG_CLASS_HEADER
 #define NAME_TAG_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <string>
 
 namespace eng::core
 {
-	class NameTag
+	class ENGINE_EXPORT NameTag
 	{
 	public:
 		NameTag();

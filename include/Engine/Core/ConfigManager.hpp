@@ -1,6 +1,7 @@
 #ifndef CONFIG_MANAGER_CLASS_HEADER
 #define CONFIG_MANAGER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/ConfigsContainer.hpp>
 
 #include <stdexcept>
@@ -11,7 +12,7 @@ namespace eng::core
 {
 	class SignalBus;
 
-	class ConfigManager
+	class ENGINE_EXPORT ConfigManager
 	{
 	public:
 		ConfigManager(SignalBus& sbus);

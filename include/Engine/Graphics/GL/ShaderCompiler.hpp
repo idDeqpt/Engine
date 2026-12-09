@@ -1,13 +1,15 @@
 #ifndef SHADER_COMPILER_CLASS_HEADER
 #define SHADER_COMPILER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <vector>
 #include <string>
 
 namespace eng::gfx::gl
 {
 	//Compiles from glsl v450
-	class ShaderCompiler
+	class ENGINE_EXPORT ShaderCompiler
 	{
 	public:
 		enum class ShaderType

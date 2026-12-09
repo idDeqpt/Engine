@@ -1,14 +1,16 @@
 #ifndef COLLISION_DETECTOR_2D_CLASS_HEADER
 #define COLLISION_DETECTOR_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
+
 #include <vector>
 
 namespace eng::phy
 {
 	class PhysicsBody2D;
 
-	class CollisionDetector2D
+	class ENGINE_EXPORT CollisionDetector2D
 	{
 	public:
 		virtual ~CollisionDetector2D() = default;

@@ -1,11 +1,13 @@
 #ifndef GRAPHICS_GL_TEXTURE_HANDLE_CLASS_HEADER
 #define GRAPHICS_GL_TEXTURE_HANDLE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 namespace eng::gfx::gl
 {
 	class TexturePool;
 
-	class TextureHandle
+	class ENGINE_EXPORT TextureHandle
 	{
 	public:
 		TextureHandle();

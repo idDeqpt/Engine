@@ -1,11 +1,12 @@
 #ifndef LIGHT_MANAGER_CLASS_HEADER
 #define LIGHT_MANAGER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Math/Vec.hpp>
 
 namespace eng::gfx
 {
-	class LightManager
+	class ENGINE_EXPORT LightManager
 	{
 	public:
 		struct DirectionalLight

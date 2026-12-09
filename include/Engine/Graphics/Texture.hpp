@@ -1,6 +1,7 @@
 #ifndef TEXTURE_CLASS_HEADER
 #define TEXTURE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/GL/TextureHandle.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
 #include <Engine/Core/Resource.hpp>
@@ -10,12 +11,11 @@
 #include <string>
 #include <vector>
 
-
 namespace eng::gfx
 {
 	class TexturePool;
 
-	class Texture : public core::Resource
+	class ENGINE_EXPORT Texture : public core::Resource
 	{
 	public:
 		enum Error

@@ -1,18 +1,18 @@
 #ifndef WINDOW_CLASS_HEADER
 #define WINDOW_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/RenderTarget.hpp>
 #include <Engine/Graphics/Color.hpp>
 #include <Engine/Math/Vec.hpp>
 
 #include <string>
 
-
 struct GLFWwindow;
 
 namespace eng::sys
 {
-	class Window : public gfx::RenderTarget
+	class ENGINE_EXPORT Window : public gfx::RenderTarget
 	{
 	public:
 		enum ViewportScaling

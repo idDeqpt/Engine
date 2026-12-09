@@ -1,11 +1,13 @@
 #ifndef TIME_MANAGER_CLASS_HEADER
 #define TIME_MANAGER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <chrono>
 
 namespace eng::core
 {
-	class TimeManager
+	class ENGINE_EXPORT TimeManager
 	{
 	public:
 		TimeManager();

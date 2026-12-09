@@ -1,13 +1,15 @@
 #ifndef PLUGIN_HOST_CLASS_HEADER
 #define PLUGIN_HOST_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 namespace eng::core
 {
 	class Context;
 
 	class Node;
 
-	struct PluginHost
+	struct ENGINE_EXPORT PluginHost
 	{
 		Context* context;
 		Node*    root;

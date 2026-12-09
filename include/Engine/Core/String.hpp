@@ -1,11 +1,13 @@
 #ifndef STRING_CLASS_HEADER
 #define STRING_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <string>
 
 namespace eng::core
 {
-	class String
+	class ENGINE_EXPORT String
 	{
 	public:
 		String();

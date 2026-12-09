@@ -1,10 +1,10 @@
 #ifndef MOUSE_CLASS_HEADER
 #define MOUSE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/System/ButtonDevice.hpp>
 #include <Engine/System/AxisDevice.hpp>
 #include <Engine/Math/Vec.hpp>
-
 
 namespace eng::core
 {
@@ -13,7 +13,7 @@ namespace eng::core
 
 namespace eng::sys
 {
-	class Mouse : public ButtonDevice<8>, public AxisDevice<3>
+	class ENGINE_EXPORT Mouse : public ButtonDevice<8>, public AxisDevice<3>
 	{
 	public:
 		enum Button

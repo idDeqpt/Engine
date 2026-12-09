@@ -1,11 +1,11 @@
 #ifndef PHYSICS_BODY_2D_CLASS_HEADER
 #define PHYSICS_BODY_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/Collider2D.hpp>
 #include <Engine/Core/Node2D.hpp>
 
 #include <memory>
-
 
 namespace eng::phy
 {
@@ -13,7 +13,7 @@ namespace eng::phy
 	class StaticBody2D;
 	class AreaBody2D;
 	
-	class PhysicsBody2D : public core::Node2D
+	class ENGINE_EXPORT PhysicsBody2D : public core::Node2D
 	{
 	public:
 		virtual ~PhysicsBody2D() = default;

@@ -1,6 +1,7 @@
 #ifndef RENDER_SCENE_CLASS_HEADER
 #define RENDER_SCENE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/2D/Shape2D.hpp>
@@ -16,7 +17,7 @@ namespace eng::gfx
 	class Shader;
 	class RenderTarget;
 
-	class RenderScene
+	class ENGINE_EXPORT RenderScene
 	{
 	public:
 		struct RenderPass

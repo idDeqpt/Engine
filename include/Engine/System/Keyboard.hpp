@@ -1,6 +1,7 @@
 #ifndef KEYBOARD_CLASS_HEADER
 #define KEYBOARD_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/System/ButtonDevice.hpp>
 
 namespace eng::core
@@ -10,7 +11,7 @@ namespace eng::core
 
 namespace eng::sys
 {
-	class Keyboard : public ButtonDevice<348>
+	class ENGINE_EXPORT Keyboard : public ButtonDevice<348>
 	{
 	public:
 		enum Key

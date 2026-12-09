@@ -1,13 +1,14 @@
 #ifndef TRANSFORM_3_CLASS_HEADER
 #define TRANSFORM_3_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Math/Mat.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Math/Quaternion.hpp>
 
 namespace eng::mth
 {
-	class Transform3
+	class ENGINE_EXPORT Transform3
 	{
 	public:
 		Transform3();
