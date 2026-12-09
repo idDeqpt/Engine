@@ -100,6 +100,13 @@ set(SYSTEM_SOURCE_FILES
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" ${CMAKE_MODULE_PATH})
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedShader.cmake")
 
+if(NOT MSVC)
+	add_compile_options(
+		$<$<CONFIG:Release>:-ffunction-sections>
+		$<$<CONFIG:Release>:-fdata-sections>
+	)
+endif()
+
 find_package(stb REQUIRED)
 find_package(GLFW3 REQUIRED)
 find_package(glslang REQUIRED)
@@ -111,9 +118,13 @@ if(BUILD_SHARED)
 	add_library(${PROJECT_NAME} SHARED)
 	target_link_options(${PROJECT_NAME} PRIVATE
 		$<$<CXX_COMPILER_ID:GNU,Clang>:-Wl,--exclude-libs,ALL>
+		$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
 	)
 else()
 	add_library(${PROJECT_NAME} STATIC)
+	target_link_options(${PROJECT_NAME} INTERFACE
+		$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+	)
 endif()
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
