@@ -1,14 +1,14 @@
 #ifndef CIRCLE_COLLIDER_2D_CLASS_HEADER
 #define CIRCLE_COLLIDER_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/Collider2D.hpp>
 #include <Engine/Physics/2D/RectangleCollider2D.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 
-
 namespace eng::phy
 {
-	class CircleCollider2D : public Collider2D
+	class ENGINE_EXPORT CircleCollider2D : public Collider2D
 	{
 	public:
 		CircleCollider2D();

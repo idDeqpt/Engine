@@ -1,6 +1,7 @@
 #ifndef RESOURCE_MANAGER_CLASS_HEADER
 #define RESOURCE_MANAGER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Resource.hpp>
 #include <Engine/Core/Logger.hpp>
 
@@ -12,7 +13,7 @@
 
 namespace eng::core
 {
-	class ResourceManager
+	class ENGINE_EXPORT ResourceManager
 	{
 	public:
 		ResourceManager();

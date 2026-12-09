@@ -1,13 +1,15 @@
 #ifndef PLUGIN_LOADER_IN_PROCESS_CLASS_HEADER
 #define PLUGIN_LOADER_IN_PROCESS_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/PluginLoader.hpp>
 #include <Engine/Core/Plugin.hpp>
+
 #include <memory>
 
 namespace eng::core
 {
-	class PluginLoaderInProcess : public PluginLoader
+	class ENGINE_EXPORT PluginLoaderInProcess : public PluginLoader
 	{
 	public:
 		PluginLoaderInProcess() = default;

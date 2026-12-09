@@ -1,6 +1,7 @@
 #ifndef ENGINE_CLASS_HEADER
 #define ENGINE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Context.hpp>
 #include <Engine/Core/Node.hpp>
 #include <Engine/Core/SignalBus.hpp>
@@ -14,7 +15,7 @@ namespace eng
 {
 	namespace sys {class Window;}
 
-	class Engine
+	class ENGINE_EXPORT Engine
 	{
 	public:
 		Engine();

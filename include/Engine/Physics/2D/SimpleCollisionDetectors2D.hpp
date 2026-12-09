@@ -1,18 +1,18 @@
 #ifndef SIMPLE_COLLISION_DETECTOR_2D_CLASSES_HEADER
 #define SIMPLE_COLLISION_DETECTOR_2D_CLASSES_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/CollisionDetector2D.hpp>
 #include <Engine/Physics/2D/BVH.hpp>
 
 #include <thread>
 #include <vector>
 
-
 namespace eng::phy
 {
 	class PhysicsBody2D;
 
-	class BVHCollisionDetector2D : public CollisionDetector2D
+	class ENGINE_EXPORT BVHCollisionDetector2D : public CollisionDetector2D
 	{
 	public:
 		BVHCollisionDetector2D();

@@ -1,6 +1,7 @@
 #ifndef RENDER_TARGET_CLASS_HEADER
 #define RENDER_TARGET_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
 #include <Engine/Graphics/GL/FrameBuffer.hpp>
@@ -13,7 +14,7 @@
 
 namespace eng::gfx
 {
-	class RenderTarget
+	class ENGINE_EXPORT RenderTarget
 	{
 	public:
 		RenderTarget();

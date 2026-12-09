@@ -1,6 +1,7 @@
 #ifndef RENDER_CANVAS_CLASS_HEADER
 #define RENDER_CANVAS_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/RenderScene.hpp>
 
@@ -8,7 +9,7 @@ namespace eng::gfx
 {
 	class RenderTarget;
 
-	class RenderCanvas : public RenderScene
+	class ENGINE_EXPORT RenderCanvas : public RenderScene
 	{
 	public:
 		RenderCanvas();

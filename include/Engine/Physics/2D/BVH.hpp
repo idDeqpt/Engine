@@ -1,14 +1,16 @@
 #ifndef BVH_CLASS_HEADER
 #define BVH_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/BVHNode.hpp>
+
 #include <vector>
 
 namespace eng::phy
 {
 	class PhysicsBody2D;
 
-	class BVH
+	class ENGINE_EXPORT BVH
 	{
 	public:
 		struct Pair

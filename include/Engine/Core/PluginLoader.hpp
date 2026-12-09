@@ -1,11 +1,13 @@
 #ifndef PLUGIN_LOADER_CLASS_HEADER
 #define PLUGIN_LOADER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 namespace eng::core
 {
 	class Plugin;
 
-	class PluginLoader
+	class ENGINE_EXPORT PluginLoader
 	{
 	public:
 		virtual ~PluginLoader() = default;

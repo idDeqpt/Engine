@@ -1,6 +1,7 @@
 #ifndef GEAOMETRIC_MESH_CLASS_HEADER
 #define GEAOMETRIC_MESH_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/Material.hpp>
 #include <Engine/Graphics/3D/Mesh.hpp>
 #include <Engine/Graphics/Color.hpp>
@@ -8,7 +9,7 @@
 
 namespace eng::gfx
 {
-	class GeometricMesh : public Mesh
+	class ENGINE_EXPORT GeometricMesh : public Mesh
 	{
 	public:
 		enum class Type

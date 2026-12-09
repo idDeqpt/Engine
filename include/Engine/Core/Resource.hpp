@@ -1,12 +1,14 @@
 #ifndef RESOURCE_CLASS_HEADER
 #define RESOURCE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <initializer_list>
 #include <string>
 
 namespace eng::core
 {
-	class Resource
+	class ENGINE_EXPORT Resource
 	{
 	public:
 		virtual ~Resource() = default;

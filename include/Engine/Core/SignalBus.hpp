@@ -1,6 +1,8 @@
 #ifndef SIGNAL_BUS_CLASS_HEADER
 #define SIGNAL_BUS_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <unordered_map>
 #include <functional>
 #include <typeindex>
@@ -13,7 +15,7 @@
 
 namespace eng::core
 {
-	class CallbackBase
+	class ENGINE_EXPORT CallbackBase
 	{
 	public:
 		virtual ~CallbackBase() = default;
@@ -36,7 +38,7 @@ namespace eng::core
 
 	using SubscriptionId = unsigned int;
 
-	class SignalBus
+	class ENGINE_EXPORT SignalBus
 	{
 	public:
 		template <typename... Args>

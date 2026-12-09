@@ -1,6 +1,8 @@
 #ifndef GRAPHICS_GL_FRAME_BUFFER_CLASS_HEADER
 #define GRAPHICS_GL_FRAME_BUFFER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 namespace eng::gfx
 {
     class Color;
@@ -10,7 +12,7 @@ namespace gl
 {
     enum class PixelFormat;
     
-	class FrameBuffer
+	class ENGINE_EXPORT FrameBuffer
 	{
 	public:
 		FrameBuffer() = default;

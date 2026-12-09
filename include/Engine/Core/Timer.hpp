@@ -1,11 +1,13 @@
 #ifndef TIMER_CLASS_HEADER
 #define TIMER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 #include <chrono>
 
 namespace eng::core
 {
-	class Timer
+	class ENGINE_EXPORT Timer
 	{
 	public:
 		Timer();

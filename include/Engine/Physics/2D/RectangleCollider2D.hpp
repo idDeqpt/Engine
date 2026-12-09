@@ -1,6 +1,7 @@
 #ifndef RECTANGLE_COLLIDER_2D_CLASS_HEADER
 #define RECTANGLE_COLLIDER_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/Collider2D.hpp>
 #include <Engine/Physics/2D/CircleCollider2D.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
@@ -8,11 +9,9 @@
 
 #include <vector>
 
-
 namespace eng::phy
 {
-
-	class RectangleCollider2D : public Collider2D
+	class ENGINE_EXPORT RectangleCollider2D : public Collider2D
 	{
 	public:
 		RectangleCollider2D();

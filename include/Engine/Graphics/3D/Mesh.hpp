@@ -1,6 +1,7 @@
 #ifndef MESH_CLASS_HEADER
 #define MESH_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Node3D.hpp>
 #include <Engine/Graphics/GL/ArrayBuffer.hpp>
 #include <Engine/Graphics/RenderStates.hpp>
@@ -12,12 +13,11 @@
 
 #include <memory>
 
-
 namespace eng::gfx
 {
 	class RenderTarget;
 
-	class Mesh : public Drawable, public core::Node3D
+	class ENGINE_EXPORT Mesh : public Drawable, public core::Node3D
 	{
 	public:
 		struct Vertex

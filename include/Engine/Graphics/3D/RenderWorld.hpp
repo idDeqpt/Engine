@@ -1,6 +1,7 @@
 #ifndef RENDER_WORLD_CLASS_HEADER
 #define RENDER_WORLD_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/3D/Camera3D.hpp>
 #include <Engine/Graphics/RenderScene.hpp>
 
@@ -8,7 +9,7 @@ namespace eng::gfx
 {
 	class RenderTarget;
 
-	class RenderWorld : public RenderScene
+	class ENGINE_EXPORT RenderWorld : public RenderScene
 	{
 	public:
 		RenderWorld();

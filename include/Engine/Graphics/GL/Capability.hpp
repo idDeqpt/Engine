@@ -1,11 +1,12 @@
 #ifndef GRAPHICS_GL_CAPABILITY_STRUCT_HEADER
 #define GRAPHICS_GL_CAPABILITY_STRUCT_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/PrimitiveType.hpp>
 
 namespace eng::gfx::gl
 {
-	struct Capability
+	struct ENGINE_EXPORT Capability
 	{
         enum class Mode
         {

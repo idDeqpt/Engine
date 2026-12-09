@@ -1,13 +1,14 @@
 #ifndef BVH_NODE_CLASS_HEADER
 #define BVH_NODE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/Collider2D.hpp>
 
 namespace eng::phy
 {
 	class PhysicsBody2D;
 
-	class BVHNode
+	class ENGINE_EXPORT BVHNode
 	{
 	public:
 		BVHNode();

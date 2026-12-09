@@ -1,18 +1,18 @@
 #ifndef PHYSICS_WORLD_CLASS_HEADER
 #define PHYSICS_WORLD_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Physics/2D/CollisionDetector2D.hpp>
 
 #include <utility>
 #include <vector>
 #include <memory>
 
-
 namespace eng::phy
 {
 	class PhysicsBody2D;
 
-	class PhysicsWorld
+	class ENGINE_EXPORT PhysicsWorld
 	{
 	public:
 		using Pair2D = std::pair<PhysicsBody2D*, PhysicsBody2D*>;

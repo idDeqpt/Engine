@@ -1,6 +1,7 @@
 #ifndef PLUGIN_MANAGER_CLASS_HEADER
 #define PLUGIN_MANAGER_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Core/Plugin.hpp>
 #include <Engine/Core/PluginLoader.hpp>
 #include <Engine/Core/PluginHost.hpp>
@@ -10,7 +11,7 @@
 
 namespace eng::core
 {
-	class PluginManager
+	class ENGINE_EXPORT PluginManager
 	{
 	public:
 		PluginManager() = default;

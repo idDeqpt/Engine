@@ -1,13 +1,14 @@
 #ifndef TEXT_2D_CLASS_HEADER
 #define TEXT_2D_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/2D/CanvasItem.hpp>
 #include <Engine/Graphics/Font.hpp>
 #include <string>
 
 namespace eng::gfx
 {
-	class Text2D : public CanvasItem
+	class ENGINE_EXPORT Text2D : public CanvasItem
 	{
 	public:
 		Text2D();

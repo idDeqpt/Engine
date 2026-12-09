@@ -1,11 +1,12 @@
 #ifndef GRAPHICS_GL_TEXTURE_IMPL_CLASS_HEADER
 #define GRAPHICS_GL_TEXTURE_IMPL_CLASS_HEADER
 
+#include <Engine/Export.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
 
 namespace eng::gfx::gl
 {
-	class TextureImpl
+	class ENGINE_EXPORT TextureImpl
 	{
 	public:
 		TextureImpl() = default;

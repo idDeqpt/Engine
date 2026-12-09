@@ -1,9 +1,11 @@
 #ifndef INPUT_DEVICE_CLASS_HEADER
 #define INPUT_DEVICE_CLASS_HEADER
 
+#include <Engine/Export.hpp>
+
 namespace eng::sys
 {
-	class InputDevice
+	class ENGINE_EXPORT InputDevice
 	{
 	public:
 		InputDevice() : m_current_frame(0) {}
