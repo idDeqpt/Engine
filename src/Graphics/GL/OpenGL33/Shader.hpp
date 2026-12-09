@@ -16,7 +16,7 @@ namespace eng::gfx::gl::OpenGL33
 		Shader() = default;
 		~Shader() = default;
 
-		Error loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer) override;
+		void loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer) override;
 
 		bool setUniform(const std::string& name, bool value)         override;
 		bool setUniform(const std::string& name, int value)          override;

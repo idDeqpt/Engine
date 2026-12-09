@@ -8,19 +8,14 @@
 
 namespace eng::gfx::gl
 {
+	//Compiles from glsl v450
 	class Shader
 	{
 	public:
-		struct Error
-		{
-			unsigned int code;
-			std::string log;
-		};
-
         Shader() = default;
         virtual ~Shader() = default;
 
-		virtual Error loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer) = 0;
+		virtual void loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer) = 0;
 
 		virtual bool setUniform(const std::string& name, bool value) = 0;
 		virtual bool setUniform(const std::string& name, int value) = 0;

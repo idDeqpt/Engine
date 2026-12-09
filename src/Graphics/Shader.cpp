@@ -1,7 +1,9 @@
 #include <Engine/Graphics/Shader.hpp>
 
+#include <Engine/Graphics/GL/Exception.hpp>
 #include <Engine/Graphics/GL/Api.hpp>
 #include <Engine/Graphics/GL/Shader.hpp>
+#include <Engine/Graphics/Exception.hpp>
 #include <Engine/Math/Vec.hpp>
 
 #include <fstream>
@@ -13,33 +15,31 @@ namespace eng
 {
 
 gfx::Shader::Shader():
-	m_last_error_log("Shaders sources have not been loaded"),
 	m_shader(gl::Api::getInstance()->createShader())
-{
-	m_last_error = Shader::Error::UNINITED;
-}
-
-gfx::Shader::Shader(const char* vertex_buffer, const char* fragment_buffer):
-	Shader()
-{
-	loadFromBuffer(vertex_buffer, fragment_buffer);
-}
+{}
 
 
 bool gfx::Shader::loadFromFile(std::initializer_list<std::string> paths)
 {
-	return loadFromFile(*paths.begin(), *(paths.begin() + 1));
+	try
+	{
+		loadFromFile(*paths.begin(), *(paths.begin() + 1));
+		return true;
+	}
+	catch (const gl::ShaderError& e)
+	{
+		return false;
+	}
 }
 
-bool gfx::Shader::loadFromFile(const std::string& vertex_path, const std::string& fragment_path)
+void gfx::Shader::loadFromFile(const std::string& vertex_path, const std::string& fragment_path)
 {
 	std::string vertex_source;
 	std::ifstream vertex_file(vertex_path);
 	if (!vertex_file)
 	{
-		m_last_error = Shader::Error::VERTEX_FILE_NOT_EXIST;
-		m_last_error_log = "Vertex shader file does not exist in the path: " + vertex_path;
-		return false;
+		vertex_file.close();
+		throw gfx::ShaderError("Vertex shader file does not exist in the path: " + vertex_path);
 	}
 	std::stringstream vertex_buffer;
 	vertex_buffer << vertex_file.rdbuf();
@@ -49,34 +49,38 @@ bool gfx::Shader::loadFromFile(const std::string& vertex_path, const std::string
 	std::ifstream fragment_file(fragment_path);
 	if (!fragment_file)
 	{
-		m_last_error = Shader::Error::FRAGMENT_FILE_NOT_EXIST;
-		m_last_error_log = "Fragment shader file does not exist in the path: " + vertex_path;
-		return false;
+		fragment_file.close();
+		throw gfx::ShaderError("Fragment shader file does not exist in the path: " + fragment_path);
 	}
 	std::stringstream fragment_buffer;
 	fragment_buffer << fragment_file.rdbuf();
 	fragment_file.close();
 
-	return loadFromBuffer(vertex_buffer.str().c_str(), fragment_buffer.str().c_str());
+	try
+	{
+		loadFromBuffer(vertex_buffer.str().c_str(), fragment_buffer.str().c_str());
+	}
+	catch (const gl::ShaderError& e)
+	{
+		throw e;
+	}
 }
 
-
-int gfx::Shader::getLastError()
+void gfx::Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer)
 {
-	return m_last_error;
-}
-
-const std::string& gfx::Shader::getLastErrorLog()
-{
-	return m_last_error_log;
+	try
+	{
+		m_shader->loadFromBuffer(vertex_buffer, fragment_buffer);
+	}
+	catch (const gl::ShaderError& e)
+	{
+		throw e;
+	}
 }
 
 
 bool gfx::Shader::use()
 {
-	if (m_last_error != Shader::Error::NO_ERROR)
-		return false;
-
 	m_shader->use();
 	return true;
 }
