@@ -105,7 +105,7 @@ void Engine::setup()
 	static gfx::Shader shader2d_deferred_light;
 	try
 	{
-		shader3d_deferred.loadFromBuffer(core::shader::default2d_vert.data(), core::shader::default3d_deferred_light_frag.data());
+		shader2d_deferred_light.loadFromBuffer(core::shader::default2d_vert.data(), core::shader::default3d_deferred_light_frag.data());
 		core::Logger::debug(core::String("Default shader 2D deferred light loaded successfully"));
 	}
 	catch (const gfx::ShaderError& e)
@@ -152,15 +152,15 @@ void Engine::setup()
 				gfx::Camera3D& active_view = m_context.get<gfx::RenderWorld>().getActiveCamera();
 				mth::Vec3 view_loc_pos = active_view.getPosition();
 				mth::Vec4 view_glob_pos = active_view.getGlobalTransform().getMatrix()*mth::Vec4(view_loc_pos.x, view_loc_pos.y, view_loc_pos.z, 1);
-				sh->setUniform3fv("uViewPos", &view_glob_pos.x);
+				sh->setUniform3fv("uLightParams.uViewPos", &view_glob_pos.x);
 
 				gfx::LightManager::DirectionalLight light = m_context.get<gfx::LightManager>().getDirectionalLight();
 				bool use_directional_light = light.direction.x || light.direction.y || light.direction.z;
-				sh->setUniform("uUseDirectionalLight", use_directional_light);
+				sh->setUniform("uLightParams.uUseDirectionalLight", static_cast<unsigned int>(use_directional_light));
 				if (use_directional_light)
 				{
-					sh->setUniform("uDirectionalLight.direction", light.direction);
-					sh->setUniform3fv("uDirectionalLight.color", &light.color.x);
+					sh->setUniform("uLightParams.uDirectionalLight.direction", light.direction);
+					sh->setUniform3fv("uLightParams.uDirectionalLight.color", &light.color.x);
 				}
 			},
 			{0, 0},

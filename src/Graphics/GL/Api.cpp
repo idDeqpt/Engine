@@ -4,6 +4,8 @@
 
 #include <memory>
 
+#include <glslang/Public/ShaderLang.h>
+
 #include "Null/Api.hpp"
 #include "OpenGL33/Api.hpp"
 
@@ -28,9 +30,20 @@ void Api::createInstance(Type type)
 }
 
 
+bool Api::initialize(ProcAddressLoader loader)
+{
+	if (!initialize_impl(loader))
+		return false;
+
+	glslang::InitializeProcess();
+	return true;
+}
+
 void Api::finalize()
 {
+	finalize_impl();
 	s_texture_pool.reset();
+	glslang::FinalizeProcess();
 }
 
 

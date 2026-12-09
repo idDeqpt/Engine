@@ -1,4 +1,4 @@
-#version 330 core
+#version 450 core
 
 struct DirectionalLight
 {
@@ -6,19 +6,22 @@ struct DirectionalLight
 	vec3 color;
 };
 
-in vec2 fTexCoord;
+layout (location = 0) in vec2 fTexCoord;
 
-out vec4 oColor;
+layout (location = 0) out vec4 oColor;
 
-uniform sampler2D uPosition;
-uniform sampler2D uNormal;
-uniform sampler2D uAlbedo;
-uniform sampler2D uMetRogHeiAo;
-uniform sampler2D uEmission;
+layout(set = 0, binding = 1) uniform sampler2D uPosition;
+layout(set = 0, binding = 2) uniform sampler2D uNormal;
+layout(set = 0, binding = 3) uniform sampler2D uAlbedo;
+layout(set = 0, binding = 4) uniform sampler2D uMetRogHeiAo;
+layout(set = 0, binding = 5) uniform sampler2D uEmission;
 
-uniform vec3 uViewPos;
-uniform bool uUseDirectionalLight;
-uniform DirectionalLight uDirectionalLight;
+layout(std140, set = 0, binding = 6) uniform LightParams {
+
+	vec3 uViewPos;
+	uint uUseDirectionalLight;
+	DirectionalLight uDirectionalLight;
+};
 
 void main()
 {
@@ -28,12 +31,12 @@ void main()
 	if (pos_tex.a < 0.5) discard;
 
 	vec3 position = pos_tex.rgb;
-	vec3 normal = texture(uNormal, tex_coord).rgb;
-	vec3 albedo = texture(uAlbedo, tex_coord).rgb;
+	vec3 normal   = texture(uNormal, tex_coord).rgb;
+	vec3 albedo   = texture(uAlbedo, tex_coord).rgb;
 
 	vec3 color = albedo;
 
-	if (!uUseDirectionalLight)
+	if (uUseDirectionalLight == 0u)
 	{
 		oColor = vec4(color, 1.0f);
 		return;
@@ -42,12 +45,11 @@ void main()
 	DirectionalLight light = uDirectionalLight;
 	vec3 toViewDir  = normalize(uViewPos - position);
 	vec3 toLightDir = normalize(-light.direction);
-	vec3 halfWayDir = normalize(toLightDir + toViewDir);
 
 	vec3 ambient = color*light.color;
 
 	float diff = max(dot(normal, toLightDir), 0.0f);
 	vec3 diffuse = diff*color*light.color;
-	
+
 	oColor = vec4(ambient*0.2 + diffuse, 1.0f);
 }

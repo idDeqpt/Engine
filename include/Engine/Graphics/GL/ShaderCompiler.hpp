@@ -1,0 +1,32 @@
+#ifndef SHADER_COMPILER_CLASS_HEADER
+#define SHADER_COMPILER_CLASS_HEADER
+
+#include <vector>
+#include <string>
+
+namespace eng::gfx::gl
+{
+	//Compiles from glsl v450
+	class ShaderCompiler
+	{
+	public:
+		enum class ShaderType
+		{
+			VERTEX,
+			FRAGMENT,
+		};
+
+		ShaderCompiler() = default;
+		virtual ~ShaderCompiler() = default;
+
+		virtual void compileSpirV(ShaderType type, const char* glsl_450_buffer);
+		virtual std::string compileTarget() = 0;
+
+		void clear() {m_spirv_source.clear();}
+
+	protected:
+		std::vector<unsigned int> m_spirv_source;
+	};
+}
+
+#endif //SHADER_COMPILER_CLASS_HEADER

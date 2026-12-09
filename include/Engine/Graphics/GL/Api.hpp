@@ -5,12 +5,13 @@
 
 namespace eng::gfx::gl
 {
+	class ShaderCompiler;
+	class Capability;
 	class TexturePool;
 	class ArrayBuffer;
 	class FrameBuffer;
 	class Shader;
 	class TextureImpl;
-	class Capability;
 
 	enum class DepthFunction
 	{
@@ -63,8 +64,8 @@ namespace eng::gfx::gl
 		virtual ~Api() = default;
 
 		virtual Type getType() = 0;
-		virtual void initialize(ProcAddressLoader loader) = 0;
-		virtual void finalize();
+		bool initialize(ProcAddressLoader loader);
+		void finalize();
 
 		virtual void setCapability(const Capability& capability) = 0;
 
@@ -77,15 +78,19 @@ namespace eng::gfx::gl
 		
 		virtual void setActiveTexture(unsigned int texrure_i) = 0;
 
-		virtual std::unique_ptr<ArrayBuffer> createArrayBuffer() = 0;
-		virtual std::unique_ptr<FrameBuffer> createFrameBuffer() = 0;
-		virtual std::unique_ptr<Shader>      createShader()      = 0;
+		virtual std::unique_ptr<ShaderCompiler> createShaderCompiler() = 0;
+		virtual std::unique_ptr<ArrayBuffer>    createArrayBuffer()    = 0;
+		virtual std::unique_ptr<FrameBuffer>    createFrameBuffer()    = 0;
+		virtual std::unique_ptr<Shader>         createShader()         = 0;
 		
 		virtual std::unique_ptr<TextureImpl> createTextureImpl() = 0;
 
 	protected:
 		static std::unique_ptr<Api> s_instance;
 		static std::unique_ptr<TexturePool> s_texture_pool;
+
+		virtual bool initialize_impl(ProcAddressLoader loader) = 0;
+		virtual void finalize_impl() = 0;
 
 	private:
 		static std::unique_ptr<Api> createImpl(Type type);

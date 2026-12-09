@@ -2,6 +2,7 @@
 #define GRAPHICS_NULL_API_CLASS_HEADER
 
 #include <Engine/Graphics/GL/Api.hpp>
+#include <Engine/Graphics/GL/ShaderCompiler.hpp>
 #include <Engine/Graphics/GL/ArrayBuffer.hpp>
 #include <Engine/Graphics/GL/FrameBuffer.hpp>
 #include <Engine/Graphics/GL/Shader.hpp>
@@ -11,10 +12,10 @@ namespace eng::gfx::gl::Null
 {
 	class Api : public gl::Api
 	{
+	public:
 		static bool isAvailable();
 
 		Type getType() override;
-		void initialize(gl::Api::ProcAddressLoader loader) override;
 
 		void setCapability(const Capability& capability) override;
 
@@ -27,11 +28,16 @@ namespace eng::gfx::gl::Null
 
 		void setActiveTexture(unsigned int texrure_i) override;
 
-		std::unique_ptr<ArrayBuffer> createArrayBuffer() override;
-		std::unique_ptr<FrameBuffer> createFrameBuffer() override;
-		std::unique_ptr<Shader>      createShader()      override;
+		std::unique_ptr<ShaderCompiler> createShaderCompiler() override;
+		std::unique_ptr<ArrayBuffer>    createArrayBuffer()    override;
+		std::unique_ptr<FrameBuffer>    createFrameBuffer()    override;
+		std::unique_ptr<Shader>         createShader()         override;
 		
 		std::unique_ptr<TextureImpl> createTextureImpl() override;
+
+	protected:
+		bool initialize_impl(ProcAddressLoader loader) override {return true;}
+		void finalize_impl() override {}
 	};
 }
 

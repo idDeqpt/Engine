@@ -28,6 +28,7 @@ gl::Api::Type Api::getType()
 
 #include <glad/gl.h>
 
+#include "ShaderCompiler.hpp"
 #include "ArrayBuffer.hpp"
 #include "FrameBuffer.hpp"
 #include "Shader.hpp"
@@ -107,12 +108,15 @@ GLenum blendFactorToGlBlendFactor(const eng::gfx::gl::BlendFactor& factor)
 
 Api::Cache Api::s_cache;
 
-void Api::initialize(gl::Api::ProcAddressLoader loader)
+bool Api::initialize_impl(gl::Api::ProcAddressLoader loader)
 {
-	gladLoadGL(reinterpret_cast<GLADloadfunc>(loader));
+	if (!gladLoadGL(reinterpret_cast<GLADloadfunc>(loader)))
+		return false;
 
 	Capability init_cap(false);
 	setCapability(init_cap);
+
+	return true;
 }
 
 
@@ -174,6 +178,11 @@ void Api::setActiveTexture(unsigned int texture_i)
 	glActiveTexture(GL_TEXTURE0 + texture_i);
 }
 
+
+std::unique_ptr<gl::ShaderCompiler> Api::createShaderCompiler() 
+{
+	return std::make_unique<OpenGL33::ShaderCompiler>();
+}
 
 std::unique_ptr<gl::ArrayBuffer> Api::createArrayBuffer()
 {
