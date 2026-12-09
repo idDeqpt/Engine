@@ -15,7 +15,7 @@ namespace eng::gfx::gl::Null
 		Shader() = default;
 		~Shader() = default;
 
-		Error loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer) override {return {0, ""};};
+		void loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer) override {};
 
 		bool setUniform(const std::string& name, bool value)         override {return true;};
 		bool setUniform(const std::string& name, int value)          override {return true;};

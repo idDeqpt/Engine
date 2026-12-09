@@ -15,14 +15,15 @@
 #include <Engine/System/Window.hpp>
 #include <Engine/System/EventManager.hpp>
 
-#include <Engine/Graphics/Shader.hpp>
-#include <Engine/Graphics/RenderScene.hpp>
-#include <Engine/Graphics/LightManager.hpp>
+#include <Engine/Graphics/GL/Api.hpp>
+#include <Engine/Graphics/GL/PixelFormat.hpp>
 #include <Engine/Graphics/2D/RenderCanvas.hpp>
 #include <Engine/Graphics/3D/Camera3D.hpp>
 #include <Engine/Graphics/3D/RenderWorld.hpp>
-#include <Engine/Graphics/GL/Api.hpp>
-#include <Engine/Graphics/GL/PixelFormat.hpp>
+#include <Engine/Graphics/Shader.hpp>
+#include <Engine/Graphics/Exception.hpp>
+#include <Engine/Graphics/RenderScene.hpp>
+#include <Engine/Graphics/LightManager.hpp>
 
 #include <Engine/Physics/PhysicsWorld.hpp>
 
@@ -78,20 +79,39 @@ void Engine::setup()
 {
 	core::Logger::debug("Start setup");
 
-	static gfx::Shader shader2d = gfx::Shader(core::shader::default2d_vert.data(), core::shader::default2d_frag.data());
-	core::Logger::debug(core::String("Default shader 2D loaded with error code: ") << shader2d.getLastError());
-	if (shader2d.getLastError())
-		core::Logger::error("Info: \n" + shader2d.getLastErrorLog());
+	static gfx::Shader shader2d;
+	try
+	{
+		shader2d.loadFromBuffer(core::shader::default2d_vert.data(), core::shader::default2d_frag.data());
+		core::Logger::debug(core::String("Default shader 2D loaded successfully"));
+	}
+	catch (const gfx::ShaderError& e)
+	{
+		core::Logger::error(core::String("Default shader 2D loaded with error: ") << e.what());
+	}
 
-	static gfx::Shader shader3d_deferred = gfx::Shader(core::shader::default3d_vert.data(), core::shader::default3d_deferred_frag.data());
-	core::Logger::debug(core::String("Default shader 3D deferred loaded with error code: ") << shader3d_deferred.getLastError());
-	if (shader3d_deferred.getLastError())
-		core::Logger::error("Info: \n" + shader3d_deferred.getLastErrorLog());
+	static gfx::Shader shader3d_deferred;
+	try
+	{
+		shader3d_deferred.loadFromBuffer(core::shader::default3d_vert.data(), core::shader::default3d_deferred_frag.data());
+		core::Logger::debug(core::String("Default shader 3D deferred loaded successfully"));
+	}
+	catch (const gfx::ShaderError& e)
+	{
+		core::Logger::error(core::String("Default shader 3D deferred loaded with error: ") << e.what());
+	}
 
-	static gfx::Shader shader2d_deferred_light = gfx::Shader(core::shader::default2d_vert.data(), core::shader::default3d_deferred_light_frag.data());
-	core::Logger::debug(core::String("Default shader 2D deferred light loaded with error code: ") << shader2d_deferred_light.getLastError());
-	if (shader2d_deferred_light.getLastError())
-		core::Logger::error("Info: \n" + shader2d_deferred_light.getLastErrorLog());
+
+	static gfx::Shader shader2d_deferred_light;
+	try
+	{
+		shader3d_deferred.loadFromBuffer(core::shader::default2d_vert.data(), core::shader::default3d_deferred_light_frag.data());
+		core::Logger::debug(core::String("Default shader 2D deferred light loaded successfully"));
+	}
+	catch (const gfx::ShaderError& e)
+	{
+		core::Logger::error(core::String("Default shader 2D deferred light loaded with error: ") << e.what());
+	}
 
 
 	std::vector<eng::gfx::RenderScene::RenderPass> pipeline2d = {

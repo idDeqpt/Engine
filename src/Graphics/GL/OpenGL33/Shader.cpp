@@ -3,6 +3,7 @@
 #include "Api.hpp"
 #include "Shader.hpp"
 
+#include <Engine/Graphics/GL/Exception.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Math/Mat.hpp>
 
@@ -14,7 +15,7 @@
 namespace eng::gfx::gl::OpenGL33
 {
 
-Shader::Error Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer)
+void Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer)
 {
 	if (m_shader_program_id)
 	{
@@ -24,7 +25,7 @@ Shader::Error Shader::loadFromBuffer(const char* vertex_buffer, const char* frag
 	m_locations_dictionary.clear();
 	
 	constexpr unsigned int LOG_BUFFER_SIZE = 512;
-	std::string log;
+	char log[LOG_BUFFER_SIZE];
 	GLint success;
 
 	unsigned int vertex_shader = glCreateShader(GL_VERTEX_SHADER);
@@ -33,12 +34,9 @@ Shader::Error Shader::loadFromBuffer(const char* vertex_buffer, const char* frag
 	glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &success);
 	if (!success)
 	{
-		GLsizei log_length = 0;
-		log.resize(LOG_BUFFER_SIZE);
-		glGetShaderInfoLog(vertex_shader, LOG_BUFFER_SIZE, &log_length, log.data());
-		log.resize(log_length);
+		glGetShaderInfoLog(vertex_shader, LOG_BUFFER_SIZE, 0, log);
 		glDeleteShader(vertex_shader);
-		return {1, std::move(log)};
+		throw ShaderError(log);
 	}
 
 	unsigned int fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -47,14 +45,10 @@ Shader::Error Shader::loadFromBuffer(const char* vertex_buffer, const char* frag
 	glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &success);
 	if (!success)
 	{
-		GLsizei log_length = 0;
-		log.resize(LOG_BUFFER_SIZE);
-		glGetShaderInfoLog(fragment_shader, LOG_BUFFER_SIZE, &log_length, log.data());
-		log.resize(log_length);
+		glGetShaderInfoLog(fragment_shader, LOG_BUFFER_SIZE, 0, log);
 		glDeleteShader(vertex_shader);
 		glDeleteShader(fragment_shader);
-		return {2, std::move(log)};
-		
+		throw ShaderError(log);
 	}
 
 	m_shader_program_id = glCreateProgram();
@@ -68,16 +62,11 @@ Shader::Error Shader::loadFromBuffer(const char* vertex_buffer, const char* frag
 	glGetProgramiv(m_shader_program_id, GL_LINK_STATUS, &success);
 	if (!success)
 	{
-		GLsizei log_length = 0;
-		log.resize(LOG_BUFFER_SIZE);
-		glGetProgramInfoLog(m_shader_program_id, LOG_BUFFER_SIZE, &log_length, log.data());
-		log.resize(log_length);
+		glGetProgramInfoLog(m_shader_program_id, LOG_BUFFER_SIZE, 0, log);
 		glDeleteProgram(m_shader_program_id);
 		m_shader_program_id = 0;
-		return {3, std::move(log)};
+		throw gl::ShaderError(log);
 	}
-
-	return {0, std::move(log)};
 }
 
 
@@ -174,7 +163,7 @@ bool Shader::setUniform4fv(const std::string& name, const float* values_ptr)
 
 void Shader::use()
 {
-	if (Api::s_cache.shader_id != m_shader_program_id)
+	if (m_shader_program_id && (Api::s_cache.shader_id != m_shader_program_id))
 	{
 		glUseProgram(m_shader_program_id);
 		Api::s_cache.shader_id = m_shader_program_id;
