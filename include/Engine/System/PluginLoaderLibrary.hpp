@@ -8,9 +8,9 @@
 
 #include <string>
 
-namespace eng::core
+namespace eng::sys
 {
-	class ENGINE_EXPORT PluginLoaderLibrary : public PluginLoader
+	class ENGINE_EXPORT PluginLoaderLibrary : public core::PluginLoader
 	{
 	public:
 		PluginLoaderLibrary() = default;
@@ -20,14 +20,14 @@ namespace eng::core
 		bool load(const std::string& directory, const std::string& base_name);
 		void unload() override;
 
-		Plugin* get() const override;
+		core::Plugin* get() const override;
 
 	protected:
-		using CreateFn  = Plugin* (*)();
-		using DestroyFn = void (*)(Plugin*);
+		using CreateFn  = core::Plugin* (*)();
+		using DestroyFn = void (*)(core::Plugin*);
 
-		sys::DynamicLibrary m_library;
-		Plugin* m_plugin = nullptr;
+		DynamicLibrary m_library;
+		core::Plugin* m_plugin = nullptr;
 		DestroyFn m_destroy = nullptr;
 
 		bool tryLoadAfterOpen();

@@ -15,7 +15,7 @@ namespace eng::core
 		PluginLoaderInProcess() = default;
 		~PluginLoaderInProcess();
 
-		void load(std::unique_ptr<Plugin> plugin);
+		bool load(std::unique_ptr<Plugin> plugin);
 		void unload() override;
 
 		Plugin* get() const override;

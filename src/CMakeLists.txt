@@ -12,7 +12,6 @@ set(CORE_SOURCE_FILES
 	Core/Node3D.cpp
 	Core/NodeNameTag.cpp
 	Core/PluginLoaderInProcess.cpp
-	Core/PluginLoaderLibrary.cpp
 	Core/PluginManager.cpp
 	Core/ResourceManager.cpp
 	Core/SignalBus.cpp
@@ -71,6 +70,7 @@ set(SYSTEM_SOURCE_FILES
 	System/EventManager.cpp
 	System/Keyboard.cpp
 	System/Mouse.cpp
+	System/PluginLoaderLibrary.cpp
 	System/Window.cpp)
 
 target_sources(${PROJECT_NAME} PRIVATE
