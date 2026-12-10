@@ -7,6 +7,7 @@
 
 Кроссплатформенная C++ библиотека, реализующая функционал игрового движка.
 ## Возможности
+- **Модульная архитектура** (`Math`, `Core`, `System`, `Physics`, `Graphics`) с возможностью сборки как единой библиотеки, так и отдельных компонентов
 - **Кроссплатформенный рендеринг** через OpenGL 3.3
 - **Единый шейдерный конвейер** с компиляцией из GLSL 450 в SPIR-V и кросс-компиляцией под целевой графический API
 - **Поддержка TrueType шрифтов**
@@ -17,14 +18,14 @@
 - **Симуляция физики** (2д)
 - **Математическая библиотека** (базовые компоненты)
 ## Зависимости
-| Название                                                   | Предназначение |
-|:-----------------------------------------------------------|:---------------|
-| [GLFW](https://www.glfw.org/)                              | Обработка окна и событий ввода |
-| [FreeType](https://freetype.org/)                          | Загрузка шрифтов               |
-| [GLAD](https://github.com/dav1dde/glad)                    | Линковка функций OpenGL        |
-| [stb_image](https://github.com/nothings/stb)               | Загрузка изображений из файла  |
-| [glslang](https://github.com/KhronosGroup/glslang)         | Компиляция шейдеров GLSL 450 в SPIR-V                 |
-| [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) | Кросс-компиляция SPIR-V в шейдерный язык целевого API |
+| Название                                                   | Способ поставки | Предназначение |
+|:-----------------------------------------------------------|:----------------|:---------------|
+| [GLFW](https://www.glfw.org/)                              | FetchContent    | Обработка окна и событий ввода |
+| [FreeType](https://freetype.org/)                          | FetchContent    | Загрузка шрифтов               |
+| [glslang](https://github.com/KhronosGroup/glslang)         | FetchContent    | Компиляция шейдеров GLSL 450 в SPIR-V                 |
+| [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) | FetchContent    | Кросс-компиляция SPIR-V в шейдерный язык целевого API |
+| [GLAD](https://github.com/dav1dde/glad)                    | Встроен в deps/ | Объявление функций OpenGL      |
+| [stb_image](https://github.com/nothings/stb)               | Встроен в deps/ | Загрузка изображений из файла  |
 ___
 # Требования
 ## Для сборки
@@ -34,18 +35,27 @@ ___
 ## Для использования
 - Поддержка OpenGL 3.3
 ___
-# Сборка
-## Windows
+# CMake
+## Основные опции
+| Опция                        | По умолчанию | Описание |
+|:-----------------------------|:-------------|:---------|
+| `BUILD_ENGINE_MONOLITHIC`    | `ON`         | Сборка единой библиотеки `Engine` со всеми модулями |
+| `BUILD_ENGINE_MODULE_<NAME>` | `OFF`        | Выборочная сборка модулей (`MATH`, `CORE`, `SYSTEM`, `PHYSICS`, `GRAPHICS`) при `BUILD_ENGINE_MONOLITHIC=OFF` |
+| `BUILD_SHARED`               | `ON`         | Сборка динамических или статических библиотек    |
+| `BUILD_WITH_OPENGL_3_3`      | `ON`         | Включение бэкенда OpenGL 3.3 в модуле `Graphics` |
+| `BUILD_WITH_PCH`             | `ON`         | Использование предкомпилированных заголовков     |
+| `BUILD_EXAMPLES`             | `OFF`        | Сборка демонстрационных проектов (требует `BUILD_ENGINE_MONOLITHIC=ON`) |
+## Сборка Windows
 ```bash
-# Вариант 1: Использовать готовый скрипт
+# Вариант 1: Использовать готовый скрипт (собирает с примерами)
 GenerateRelease.bat
 # Вариант 2: Вручную
-cmake . -B build
+cmake . -B build -DBUILD_SHARED=OFF
 cmake --build build --config Release
 ```
-## Linux
+## Сборка Linux/MacOS
 ```bash
-cmake . -B build -DCMAKE_BUILD_TYPE=Release
+cmake . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED=OFF
 cmake --build build
 ```
 ____
@@ -71,8 +81,8 @@ cmake . -B build -DBUILD_EXAMPLES=ON
 Для запуска приложения необходимо перейти в директорию `Engine/examples/{ExampleName}` и из неё запустить исполняемый файл `Engine/build/Release/examples/{ExampleName}`.
 
 Ниже представлена таблица с описанием каждого демонстрационного проекта
-| Название   | Описание                             |
-|:-----------|:-------------------------------------|
+| Название   | Описание                            |
+|:-----------|:------------------------------------|
 | FruitMerge | Двумерная игра по объединению шаров |
 | Simple3D   | Демонстрация рендеринга инстанцированных трёхмерных объектов |
 ___
