@@ -1,5 +1,6 @@
 set(ROOT_SOURCE_FILES
-	Engine.cpp)
+	Engine.cpp
+	RenderWindow.cpp)
 
 set(CORE_SOURCE_FILES
 	Core/ConfigManager.cpp

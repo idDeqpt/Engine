@@ -2,10 +2,10 @@
 #define CAMERA_2D_CLASS_HEADER
 
 #include <Engine/Export.hpp>
+#include <Engine/Graphics/RenderTarget.hpp>
 #include <Engine/Core/Node2D.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Math/Mat.hpp>
-#include <Engine/System/Window.hpp>
 
 namespace eng::gfx
 {
@@ -22,7 +22,7 @@ namespace eng::gfx
 		mth::Mat3 getViewMatrix();
 		mth::Mat3 getProjViewMatrix();
 
-		mth::Vec2 convertWindowPoint(mth::Vec2 point, const RenderTarget& rt);
+		mth::Vec2 convertTargetPoint(mth::Vec2 point, const RenderTarget& rt);
 
 	protected:
 		mth::Vec2 m_perspective;

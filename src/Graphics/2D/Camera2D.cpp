@@ -1,5 +1,6 @@
 #include <Engine/Graphics/2D/Camera2D.hpp>
 
+#include <Engine/Graphics/RenderTarget.hpp>
 #include <Engine/Core/Node2D.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Math/Mat.hpp>
@@ -57,7 +58,7 @@ mth::Mat3 Camera2D::getProjViewMatrix()
 	return getProjectionMatrix()*getViewMatrix();
 }
 
-mth::Vec2 Camera2D::convertWindowPoint(mth::Vec2 point, const RenderTarget& rt)
+mth::Vec2 Camera2D::convertTargetPoint(mth::Vec2 point, const RenderTarget& rt)
 {
 	mth::Vec2 vp_pos  = rt.getViewportPosition();
 	mth::Vec2 vp_size = rt.getViewportSize();

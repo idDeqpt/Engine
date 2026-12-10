@@ -6,6 +6,7 @@
 
 #include <Engine/System/EventManager.hpp>
 #include <Engine/Math/Vec.hpp>
+#include <Engine/RenderWindow.hpp>
 
 class ClassicBallsController : public BallsController
 {
@@ -45,9 +46,9 @@ protected:
 
 	virtual eng::mth::Vec2 computeBallPosition(const eng::mth::Vec2& mouse_pos) override
 	{
-		eng::mth::Vec2 mouse_point = m_context.get<eng::gfx::RenderCanvas>().getActiveCamera().convertWindowPoint(
+		eng::mth::Vec2 mouse_point = m_context.get<eng::gfx::RenderCanvas>().getActiveCamera().convertTargetPoint(
 			mouse_pos,
-			m_context.get<eng::sys::Window>()
+			m_context.get<eng::RenderWindow>()
 		);
 		eng::mth::Vec2 lr = m_left_bound - m_right_bound;
 		eng::mth::Vec2 lp = m_left_bound - mouse_point;
