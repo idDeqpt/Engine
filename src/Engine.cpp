@@ -11,6 +11,7 @@
 #include <Engine/Core/TimeManager.hpp>
 #include <Engine/Core/ConfigManager.hpp>
 #include <Engine/Core/PluginManager.hpp>
+#include <Engine/Core/PluginLoaderInProcess.hpp>
 #include <Engine/Core/ResourceManager.hpp>
 #include <Engine/Core/DefaultAppPlugin.hpp>
 
@@ -47,7 +48,7 @@ namespace eng
 Engine::Engine(std::unique_ptr<core::Node> root)
 {
 	init();
-	m_plugin_manager.loadPlugin(std::make_unique<core::DefaultAppPlugin>(std::move(root)));
+	m_plugin_manager.loadPlugin<core::PluginLoaderInProcess>(std::make_unique<core::DefaultAppPlugin>(std::move(root)));
 }
 
 Engine::Engine()

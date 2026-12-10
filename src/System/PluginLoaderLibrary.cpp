@@ -1,10 +1,10 @@
-#include <Engine/Core/PluginLoaderLibrary.hpp>
+#include <Engine/System/PluginLoaderLibrary.hpp>
 
 #include <Engine/System/DynamicLibrary.hpp>
 #include <Engine/Core/PluginLoader.hpp>
 #include <string>
 
-namespace eng::core
+namespace eng::sys
 {
 
 PluginLoaderLibrary::~PluginLoaderLibrary()
@@ -39,7 +39,7 @@ void PluginLoaderLibrary::unload()
 }
 
 
-Plugin* PluginLoaderLibrary::get() const
+core::Plugin* PluginLoaderLibrary::get() const
 {
 	return m_plugin;
 }
@@ -71,4 +71,4 @@ bool PluginLoaderLibrary::tryLoadAfterOpen()
 	return true;
 }
 
-} //namespace eng::core
+} //namespace eng::sys

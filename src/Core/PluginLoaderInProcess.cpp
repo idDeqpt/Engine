@@ -12,9 +12,13 @@ PluginLoaderInProcess::~PluginLoaderInProcess()
 }
 
 
-void PluginLoaderInProcess::load(std::unique_ptr<Plugin> plugin)
+bool PluginLoaderInProcess::load(std::unique_ptr<Plugin> plugin)
 {
+    if (!plugin)
+        return false;
+	
 	m_plugin = std::move(plugin);
+	return true;
 }
 
 void PluginLoaderInProcess::unload()
