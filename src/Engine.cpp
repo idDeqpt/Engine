@@ -1,5 +1,7 @@
 #include <Engine/Engine.hpp>
 
+#include <Engine/RenderWindow.hpp>
+
 #include <Engine/Core/Context.hpp>
 #include <Engine/Core/Node.hpp>
 #include <Engine/Core/Timer.hpp>
@@ -235,10 +237,10 @@ void Engine::init()
 
 	gfx::gl::Api::createInstance();
 	sys::Window::initialize();
-	m_window = std::make_shared<sys::Window>(900, 600, "Engine");
+	m_window = std::make_shared<RenderWindow>(900, 600, "Engine");
 	gfx::gl::Api::getInstance()->initialize(sys::Window::getProcAddressLoader());
 	
-	m_context.replace<sys::Window>(m_window);
+	m_context.replace<RenderWindow>(m_window);
 	m_context.create<core::SignalBus>();
 	m_context.create<core::ConfigManager>(m_context.get<core::SignalBus>());
 	m_context.create<sys::EventManager>(m_context.get<core::SignalBus>());
@@ -276,9 +278,9 @@ void Engine::init()
 	m_subscriptions.push_back(sbus.subscribe("on_change_config_window_viewport_scaling",
 		[this](std::string mode){
 			if (mode == "fixed")
-				m_window->setViewportScaling(sys::Window::ViewportScaling::FIXED);
+				m_window->setViewportScaling(RenderWindow::ViewportScaling::FIXED);
 			else if (mode == "stretch")
-				m_window->setViewportScaling(sys::Window::ViewportScaling::STRETCH);
+				m_window->setViewportScaling(RenderWindow::ViewportScaling::STRETCH);
 			m_window->updateViewport();
 	}));
 

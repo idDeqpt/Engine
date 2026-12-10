@@ -13,7 +13,7 @@
 
 namespace eng
 {
-	namespace sys {class Window;}
+	class RenderWindow;
 
 	class ENGINE_EXPORT Engine
 	{
@@ -33,11 +33,11 @@ namespace eng
 		core::Node m_root_node;
 		core::PluginHost m_plugin_host;
 		core::PluginManager m_plugin_manager;
-		std::shared_ptr<sys::Window> m_window;
+		std::shared_ptr<RenderWindow> m_window;
 		std::vector<core::SubscriptionId> m_subscriptions;
 
 		void init();
 	};
-} //namespace eng
+}
 
 #endif //ENGINE_CLASS_HEADER
