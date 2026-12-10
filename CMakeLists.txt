@@ -117,9 +117,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE $<BUILD_INTERFACE:${ENGINE_DEPENDE
 
 
 if(BUILD_WITH_OPENGL_3_3)
-	find_package(glad REQUIRED)
-	target_sources(${PROJECT_NAME} PRIVATE $<TARGET_OBJECTS:glad_objects>)
-	target_include_directories(${PROJECT_NAME} PRIVATE "${GLAD_INCLUDE_DIR}")
+	find_package(ogl33 REQUIRED)
+	target_include_directories(${PROJECT_NAME} PRIVATE "${OGL33_INCLUDE_DIR}")
 	target_compile_definitions(${PROJECT_NAME} PRIVATE USE_OPENGL_3_3)
 endif()
 

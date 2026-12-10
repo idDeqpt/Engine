@@ -26,14 +26,14 @@ gl::Api::Type Api::getType()
 
 #include <memory>
 
-#include <glad/gl.h>
+#define GLAD_GL_IMPLEMENTATION
+#include <glad/ogl33.h>
 
 #include "ShaderCompiler.hpp"
 #include "ArrayBuffer.hpp"
 #include "FrameBuffer.hpp"
 #include "Shader.hpp"
 #include "TextureImpl.hpp"
-
 
 namespace eng::gfx::gl::OpenGL33
 {
@@ -103,6 +103,84 @@ GLenum blendFactorToGlBlendFactor(const eng::gfx::gl::BlendFactor& factor)
 	return GL_INVALID_ENUM;
 }
 
+bool loadGL(gl::Api::ProcAddressLoader loader)
+{
+	bool all_loaded = true;
+
+	#define LOAD(name)\
+		do {\
+			::glad_##name = reinterpret_cast<decltype(::glad_##name)>(loader(#name));\
+			if (!::glad_##name)\
+				all_loaded = false;\
+		} while (0)
+
+	LOAD(glClearColor);
+	LOAD(glUniform1ui);
+	LOAD(glViewport);
+	LOAD(glGenFramebuffers);
+	LOAD(glGenTextures);
+	LOAD(glGetShaderInfoLog);
+	LOAD(glScissor);
+	LOAD(glDepthMask);
+	LOAD(glBufferData);
+	LOAD(glDrawArrays);
+	LOAD(glCreateShader);
+	LOAD(glBindVertexArray);
+	LOAD(glDrawArraysInstanced);
+	LOAD(glDeleteBuffers);
+	LOAD(glVertexAttribPointer);
+	LOAD(glClear);
+	LOAD(glBindTexture);
+	LOAD(glTexParameteri);
+	LOAD(glLinkProgram);
+	LOAD(glDeleteFramebuffers);
+	LOAD(glCompileShader);
+	LOAD(glAttachShader);
+	LOAD(glGenBuffers);
+	LOAD(glUniformMatrix4fv);
+	LOAD(glActiveTexture);
+	LOAD(glDeleteVertexArrays);
+	LOAD(glGetProgramInfoLog);
+	LOAD(glBlendFunc);
+	LOAD(glUniform4fv);
+	LOAD(glShaderSource);
+	LOAD(glDrawBuffers);
+	LOAD(glBindFramebuffer);
+	LOAD(glUseProgram);
+	LOAD(glGenRenderbuffers);
+	LOAD(glGetShaderiv);
+	LOAD(glTexImage2D);
+	LOAD(glDeleteProgram);
+	LOAD(glCreateProgram);
+	LOAD(glUniformMatrix3fv);
+	LOAD(glDisable);
+	LOAD(glUniform3fv);
+	LOAD(glUniform1i);
+	LOAD(glBindBuffer);
+	LOAD(glGenVertexArrays);
+	LOAD(glEnableVertexAttribArray);
+	LOAD(glEnable);
+	LOAD(glDeleteShader);
+	LOAD(glUniform1f);
+	LOAD(glDepthFunc);
+	LOAD(glDeleteRenderbuffers);
+	LOAD(glPixelStorei);
+	LOAD(glGetUniformLocation);
+	LOAD(glDrawElements);
+	LOAD(glRenderbufferStorage);
+	LOAD(glDeleteTextures);
+	LOAD(glFramebufferRenderbuffer);
+	LOAD(glVertexAttribDivisor);
+	LOAD(glBindRenderbuffer);
+	LOAD(glGetProgramiv);
+	LOAD(glFramebufferTexture2D);
+	LOAD(glDrawElementsInstanced);
+
+	#undef LOAD
+
+	return all_loaded;
+}
+
 } //namespace
 
 
@@ -110,7 +188,7 @@ Api::Cache Api::s_cache;
 
 bool Api::initialize_impl(gl::Api::ProcAddressLoader loader)
 {
-	if (!gladLoadGL(reinterpret_cast<GLADloadfunc>(loader)))
+	if (!loadGL(loader))
 		return false;
 
 	Capability init_cap(false);

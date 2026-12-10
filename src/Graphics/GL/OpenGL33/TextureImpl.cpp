@@ -3,7 +3,7 @@
 #include <Engine/Graphics/GL/TextureImpl.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
 
-#include <glad/gl.h>
+#include <glad/ogl33.h>
 #include <cstring>
 
 

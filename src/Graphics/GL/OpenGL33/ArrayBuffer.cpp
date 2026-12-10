@@ -6,7 +6,7 @@
 #include <Engine/Graphics/PrimitiveType.hpp>
 #include <Engine/Math/Mat.hpp>
 
-#include <glad/gl.h>
+#include <glad/ogl33.h>
 
 
 namespace eng::gfx::gl::OpenGL33
