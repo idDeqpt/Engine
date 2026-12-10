@@ -3,14 +3,38 @@ cmake_minimum_required(VERSION 3.28)
 set(PROJECT_NAME Engine)
 project(${PROJECT_NAME}
 	VERSION 1.0.0
-	LANGUAGES CXX C)
+	LANGUAGES CXX C
+)
 
 
 option(BUILD_WITH_PCH "Build library with precompiled frequently used headers" ON)
 option(BUILD_WITH_OPENGL_3_3 "Build library with support of OpenGL 3.3"        ON)
 option(BUILD_EXAMPLES        "Build examples for library"                      OFF)
-option(BUILD_SHARED          "Build shared library"                            ON)
+option(BUILD_SHARED          "Build shared libraries"                          ON)
 
+option(BUILD_ENGINE_MONOLITHIC      "Build full monolithic Engine library" ON)
+option(BUILD_ENGINE_MODULE_GRAPHICS "Build Graphics module" OFF)
+option(BUILD_ENGINE_MODULE_PHYSICS  "Build Physics module"  OFF)
+option(BUILD_ENGINE_MODULE_SYSTEM   "Build System module"   OFF)
+option(BUILD_ENGINE_MODULE_CORE     "Build Core module"     OFF)
+option(BUILD_ENGINE_MODULE_MATH     "Build Math module"     OFF)
+
+
+if(BUILD_ENGINE_MONOLITHIC)
+	set(BUILD_ENGINE_MODULE_GRAPHICS ON)
+	set(BUILD_ENGINE_MODULE_PHYSICS  ON)
+	set(BUILD_ENGINE_MODULE_SYSTEM   ON)
+	set(BUILD_ENGINE_MODULE_CORE     ON)
+	set(BUILD_ENGINE_MODULE_MATH     ON)
+endif()
+
+if(BUILD_ENGINE_MODULE_GRAPHICS OR BUILD_ENGINE_MODULE_PHYSICS OR BUILD_ENGINE_MODULE_SYSTEM)
+	set(BUILD_ENGINE_MODULE_CORE ON)
+endif()
+
+if(BUILD_ENGINE_MODULE_CORE)
+	set(BUILD_ENGINE_MODULE_MATH ON)
+endif()
 
 if(BUILD_SHARED)
 	set(BUILD_TYPE_STRING "shared")
@@ -35,103 +59,28 @@ endif()
 set(BUILD_DIR ${CMAKE_BINARY_DIR}/${BUILD_TYPE_STRING}/$<CONFIG>)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${BUILD_DIR})
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${BUILD_DIR})
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${BUILD_DIR})
 
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" ${CMAKE_MODULE_PATH})
-
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-
-
-find_package(stb REQUIRED)
-find_package(GLFW3 REQUIRED)
-find_package(glslang REQUIRED)
-find_package(Freetype REQUIRED)
-find_package(spirv-cross REQUIRED)
-
-
-if(BUILD_SHARED)
-	add_library(${PROJECT_NAME} SHARED)
-	target_link_options(${PROJECT_NAME} PRIVATE
-		$<$<CXX_COMPILER_ID:GNU,Clang>:-Wl,--exclude-libs,ALL>
-		$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
-	)
-else()
-	add_library(${PROJECT_NAME} STATIC)
-	target_link_options(${PROJECT_NAME} INTERFACE
-		$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
-	)
-endif()
-add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+set(ENGINE_EXPORTABLE_TARGETS "" CACHE INTERNAL "")
 
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedShader.cmake")
-embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default2d.frag" "default2d_frag" "default2d-frag.hpp")
-embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default2d.vert" "default2d_vert" "default2d-vert.hpp")
-embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default3d.vert" "default3d_vert" "default3d-vert.hpp")
-embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default3d-deferred.frag" "default3d_deferred_frag" "default3d_deferred-frag.hpp")
-embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default3d-deferred-light.frag" "default3d_deferred_light_frag" "default3d_deferred_light-frag.hpp")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EngineModulesFunctions.cmake")
 
-
-include(GenerateExportHeader)
-generate_export_header(${PROJECT_NAME}
-	BASE_NAME ENGINE
-	EXPORT_FILE_NAME "${CMAKE_CURRENT_BINARY_DIR}/generated/public/Engine/Export.hpp"
-)
-
-set_target_properties(${PROJECT_NAME} PROPERTIES
-	CXX_VISIBILITY_PRESET hidden
-	C_VISIBILITY_PRESET hidden
-	VISIBILITY_INLINES_HIDDEN ON
-)
-
-if(BUILD_WITH_PCH)
-	target_precompile_headers(${PROJECT_NAME} PRIVATE
-		<string>
-		<vector>
-		<memory>
-		<cmath>
-		<algorithm>
-		<Engine/Export.hpp>
-		<Engine/Math/Vec.hpp>
-		<Engine/Math/Mat.hpp>
-	)
-endif()
 
 add_subdirectory(src)
 
-target_include_directories(${PROJECT_NAME}
-	PUBLIC
-		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-		$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/generated/public>
-		$<INSTALL_INTERFACE:include>
-	PRIVATE
-		"${STB_INCLUDE_DIR}"
-		"${CMAKE_CURRENT_BINARY_DIR}/generated/private")
-
-set(ENGINE_DEPENDENCIES
-	spirv-cross::spirv-cross
-	Freetype::Freetype
-	glslang::glslang
-	GLFW3::GLFW3)
-
-target_link_libraries(${PROJECT_NAME} PRIVATE $<BUILD_INTERFACE:${ENGINE_DEPENDENCIES}>)
-
-
-if(BUILD_WITH_OPENGL_3_3)
-	find_package(ogl33 REQUIRED)
-	target_include_directories(${PROJECT_NAME} PRIVATE "${OGL33_INCLUDE_DIR}")
-	target_compile_definitions(${PROJECT_NAME} PRIVATE USE_OPENGL_3_3)
+if(NOT ENGINE_EXPORTABLE_TARGETS)
+	message(FATAL_ERROR "No Engine targets enabled. Enable BUILD_ENGINE_MONOLITHIC or at least one BUILD_ENGINE_MODULE_*.")
 endif()
-
-get_target_property(ENGINE_SOURCES ${PROJECT_NAME} SOURCES)
-source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${ENGINE_SOURCES})
-
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
 
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-install(TARGETS ${PROJECT_NAME}
+install(TARGETS ${ENGINE_EXPORTABLE_TARGETS}
 	EXPORT ${PROJECT_NAME}Targets
 	RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT runtime
 	LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT runtime
@@ -167,11 +116,11 @@ install(FILES
 	DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 	COMPONENT development)
 
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/generated/public/Engine/Export.hpp"
-	DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Engine"
-	COMPONENT development)
-
 if(BUILD_EXAMPLES)
+	if(NOT BUILD_ENGINE_MONOLITHIC)
+		message(FATAL_ERROR "BUILD_EXAMPLES requires BUILD_ENGINE_MONOLITHIC=ON")
+	endif()
+
 	set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${BUILD_DIR}/examples)
 	add_subdirectory(examples)
 endif()

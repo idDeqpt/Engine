@@ -2,4 +2,9 @@
 
 include("${CMAKE_CURRENT_LIST_DIR}/EngineTargets.cmake")
 
-check_required_components(Engine)
+foreach(comp ${Engine_FIND_COMPONENTS})
+	if(NOT TARGET Engine::${comp})
+		set(Engine_FOUND FALSE)
+		set(Engine_NOT_FOUND_MESSAGE "Engine component '${comp}' not found.")
+	endif()
+endforeach()
