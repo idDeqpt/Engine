@@ -1,12 +1,22 @@
 cmake_minimum_required(VERSION 3.28)
 
 set(PROJECT_NAME Engine)
-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-
 project(${PROJECT_NAME}
 	VERSION 1.0.0
 	LANGUAGES CXX C)
 
+
+option(BUILD_WITH_PCH "Build library with precompiled frequently used headers" ON)
+option(BUILD_WITH_OPENGL_3_3 "Build library with support of OpenGL 3.3"        ON)
+option(BUILD_EXAMPLES        "Build examples for library"                      OFF)
+option(BUILD_SHARED          "Build shared library"                            ON)
+
+
+if(BUILD_SHARED)
+	set(BUILD_TYPE_STRING "shared")
+else()
+	set(BUILD_TYPE_STRING "static")
+endif()
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 	set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -14,13 +24,21 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 		Debug Release RelWithDebInfo MinSizeRel)
 endif()
 
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
+if(NOT MSVC)
+	add_compile_options(
+		$<$<CONFIG:Release>:-ffunction-sections>
+		$<$<CONFIG:Release>:-fdata-sections>
+	)
+endif()
 
-option(BUILD_WITH_PCH "Build library with precompiled frequently used headers" ON)
-option(BUILD_WITH_OPENGL_3_3 "Build library with support of OpenGL 3.3"        ON)
-option(BUILD_EXAMPLES        "Build examples for library"                      OFF)
-option(BUILD_SHARED          "Build shared library"                            ON)
+
+set(BUILD_DIR ${CMAKE_BINARY_DIR}/${BUILD_TYPE_STRING}/$<CONFIG>)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${BUILD_DIR})
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${BUILD_DIR})
+
+set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" ${CMAKE_MODULE_PATH})
+
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 
 set(ROOT_SOURCE_FILES
@@ -98,16 +116,6 @@ set(SYSTEM_SOURCE_FILES
 	src/System/Window.cpp)
 
 
-set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" ${CMAKE_MODULE_PATH})
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedShader.cmake")
-
-if(NOT MSVC)
-	add_compile_options(
-		$<$<CONFIG:Release>:-ffunction-sections>
-		$<$<CONFIG:Release>:-fdata-sections>
-	)
-endif()
-
 find_package(stb REQUIRED)
 find_package(GLFW3 REQUIRED)
 find_package(glslang REQUIRED)
@@ -130,6 +138,7 @@ endif()
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedShader.cmake")
 embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default2d.frag" "default2d_frag" "default2d-frag.hpp")
 embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default2d.vert" "default2d_vert" "default2d-vert.hpp")
 embed_shader(${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/shaders/default3d.vert" "default3d_vert" "default3d-vert.hpp")
@@ -250,6 +259,6 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/generated/public/Engine/Export.hpp"
 	COMPONENT development)
 
 if(BUILD_EXAMPLES)
-	set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>/examples)
+	set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${BUILD_DIR}/examples)
 	add_subdirectory(examples)
 endif()
