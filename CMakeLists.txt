@@ -41,81 +41,6 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" ${CMAKE_MODULE
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 
-set(ROOT_SOURCE_FILES
-	src/Engine.cpp)
-
-set(CORE_SOURCE_FILES
-	src/Core/ConfigManager.cpp
-	src/Core/DefaultAppPlugin.cpp
-	src/Core/Logger.cpp
-	src/Core/NameTag.cpp
-	src/Core/Node.cpp
-	src/Core/Node2D.cpp
-	src/Core/Node3D.cpp
-	src/Core/NodeNameTag.cpp
-	src/Core/PluginLoaderInProcess.cpp
-	src/Core/PluginLoaderLibrary.cpp
-	src/Core/PluginManager.cpp
-	src/Core/ResourceManager.cpp
-	src/Core/SignalBus.cpp
-	src/Core/String.cpp
-	src/Core/Timer.cpp
-	src/Core/TimeManager.cpp)
-
-set(GRAPHICS_SOURCE_FILES
-	src/Graphics/GL/Api.cpp
-	src/Graphics/GL/ShaderCompiler.cpp
-	src/Graphics/GL/TextureHandle.cpp
-	src/Graphics/GL/TexturePool.cpp
-	src/Graphics/GL/Null/Api.cpp
-	src/Graphics/GL/Null/ArrayBuffer.cpp
-	src/Graphics/GL/Null/FrameBuffer.cpp
-	src/Graphics/GL/Null/TextureImpl.cpp
-	src/Graphics/2D/Camera2D.cpp
-	src/Graphics/2D/CanvasItem.cpp
-	src/Graphics/2D/Shape2D.cpp
-	src/Graphics/2D/Sprite2D.cpp
-	src/Graphics/2D/Text2D.cpp
-	src/Graphics/2D/RenderCanvas.cpp
-	src/Graphics/3D/Camera3D.cpp
-	src/Graphics/3D/GeometricMesh.cpp
-	src/Graphics/3D/Mesh.cpp
-	src/Graphics/3D/RenderWorld.cpp
-	src/Graphics/Color.cpp
-	src/Graphics/Font.cpp
-	src/Graphics/LightManager.cpp
-	src/Graphics/Material.cpp
-	src/Graphics/RenderScene.cpp
-	src/Graphics/RenderTarget.cpp
-	src/Graphics/Shader.cpp
-	src/Graphics/Texture.cpp)
-
-set(MATH_SOURCE_FILES
-	src/Math/Quaternion.cpp
-	src/Math/Transform2.cpp
-	src/Math/Transform3.cpp)
-
-set(PHYSICS_SOURCE_FILES
-	src/Physics/2D/BVH.cpp
-	src/Physics/2D/BVHNode.cpp
-	src/Physics/2D/CircleCollider2D.cpp
-	src/Physics/2D/Collider2D.cpp
-	src/Physics/2D/CollisionData.cpp
-	src/Physics/2D/CollisionDetector2D.cpp
-	src/Physics/2D/RectangleCollider2D.cpp
-	src/Physics/2D/RigidBody2D.cpp
-	src/Physics/2D/SimpleCollisionDetectors2D.cpp
-	src/Physics/2D/StaticBody2D.cpp
-	src/Physics/PhysicsWorld.cpp)
-
-set(SYSTEM_SOURCE_FILES
-	src/System/DynamicLibrary.cpp
-	src/System/EventManager.cpp
-	src/System/Keyboard.cpp
-	src/System/Mouse.cpp
-	src/System/Window.cpp)
-
-
 find_package(stb REQUIRED)
 find_package(GLFW3 REQUIRED)
 find_package(glslang REQUIRED)
@@ -171,14 +96,7 @@ if(BUILD_WITH_PCH)
 	)
 endif()
 
-
-target_sources(${PROJECT_NAME} PRIVATE
-	${ROOT_SOURCE_FILES}
-	${CORE_SOURCE_FILES}
-	${GRAPHICS_SOURCE_FILES}
-	${MATH_SOURCE_FILES}
-	${PHYSICS_SOURCE_FILES}
-	${SYSTEM_SOURCE_FILES})
+add_subdirectory(src)
 
 target_include_directories(${PROJECT_NAME}
 	PUBLIC
@@ -200,17 +118,13 @@ target_link_libraries(${PROJECT_NAME} PRIVATE $<BUILD_INTERFACE:${ENGINE_DEPENDE
 
 if(BUILD_WITH_OPENGL_3_3)
 	find_package(glad REQUIRED)
-	target_sources(${PROJECT_NAME} PRIVATE
-		src/Graphics/GL/OpenGL33/Api.cpp
-		src/Graphics/GL/OpenGL33/ShaderCompiler.cpp
-		src/Graphics/GL/OpenGL33/ArrayBuffer.cpp
-		src/Graphics/GL/OpenGL33/FrameBuffer.cpp
-		src/Graphics/GL/OpenGL33/Shader.cpp
-		src/Graphics/GL/OpenGL33/TextureImpl.cpp
-		$<TARGET_OBJECTS:glad_objects>)
+	target_sources(${PROJECT_NAME} PRIVATE $<TARGET_OBJECTS:glad_objects>)
 	target_include_directories(${PROJECT_NAME} PRIVATE "${GLAD_INCLUDE_DIR}")
 	target_compile_definitions(${PROJECT_NAME} PRIVATE USE_OPENGL_3_3)
 endif()
+
+get_target_property(ENGINE_SOURCES ${PROJECT_NAME} SOURCES)
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${ENGINE_SOURCES})
 
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
 
