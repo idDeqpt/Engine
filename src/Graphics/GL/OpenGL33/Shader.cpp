@@ -11,7 +11,7 @@
 #include <string>
 #include <memory>
 
-#include <glad/gl.h>
+#include <glad/ogl33.h>
 
 
 namespace eng::gfx::gl::OpenGL33

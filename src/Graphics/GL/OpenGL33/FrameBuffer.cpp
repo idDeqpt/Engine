@@ -12,7 +12,7 @@
 #include <Engine/Graphics/Texture.hpp>
 #include <Engine/Math/Vec.hpp>
 
-#include <glad/gl.h>
+#include <glad/ogl33.h>
 
 
 namespace eng::gfx::gl::OpenGL33
