@@ -5,10 +5,12 @@
 #include <Engine/Graphics/2D/Shape2D.hpp>
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/3D/Camera3D.hpp>
+#include <Engine/Graphics/3D/Mesh.hpp>
 #include <Engine/Graphics/RenderTarget.hpp>
 #include <Engine/Graphics/RenderStates.hpp>
 #include <Engine/Graphics/Shader.hpp>
 #include <Engine/Graphics/Color.hpp>
+#include <Engine/Graphics/Material.hpp>
 
 #include <algorithm>
 
@@ -59,7 +61,12 @@ void RenderWorld::draw(RenderTarget& target)
 
 	for (Drawable* obj : m_objects)
 		if (obj && obj->isVisible())
-			m_framebuffers[0]->draw(*obj, {first_pass.shader});
+		{
+			auto& mesh = *(static_cast<Mesh*>(obj));
+			auto material = mesh.getMaterial();
+			material.bind(*first_pass.shader);
+			m_framebuffers[0]->draw(mesh, {first_pass.shader});
+		}
 
 	// deferred render
 	for (unsigned int i = 1; i < m_pipeline.size(); i++)
