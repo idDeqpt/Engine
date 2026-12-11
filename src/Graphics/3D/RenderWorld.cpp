@@ -22,14 +22,14 @@ RenderWorld::RenderWorld():
 {}
 
 
-void RenderWorld::addObject(Drawable& object)
+bool RenderWorld::addObject(Drawable& object)
 {
-	RenderScene::addObject<Mesh>(m_objects, &object);
+	return RenderScene::addObject<Mesh>(m_objects, &object);
 }
 
-void RenderWorld::removeObject(Drawable& object)
+bool RenderWorld::removeObject(Drawable& object)
 {
-	RenderScene::removeObject<Mesh>(m_objects, &object);
+	return RenderScene::removeObject<Mesh>(m_objects, &object);
 }
 
 

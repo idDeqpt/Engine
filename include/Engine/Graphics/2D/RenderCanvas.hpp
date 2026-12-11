@@ -17,8 +17,8 @@ namespace eng::gfx
 		RenderCanvas();
 		~RenderCanvas() = default;
 
-		void addObject(Drawable& object) override;
-		void removeObject(Drawable& object) override;
+		bool addObject(Drawable& object) override;
+		bool removeObject(Drawable& object) override;
 
 		void setActiveCamera(Camera2D& camera);
 		Camera2D& getActiveCamera();
