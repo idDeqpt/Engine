@@ -5,9 +5,11 @@
 #include <Engine/Graphics/3D/Camera3D.hpp>
 #include <Engine/Graphics/RenderScene.hpp>
 
+#include <vector>
+
 namespace eng::gfx
 {
-	class RenderTarget;
+	class Mesh;
 
 	class ENGINE_EXPORT RenderWorld : public RenderScene
 	{
@@ -15,12 +17,16 @@ namespace eng::gfx
 		RenderWorld();
 		~RenderWorld() = default;
 
+		void addObject(Drawable& object) override;
+		void removeObject(Drawable& object) override;
+
 		void setActiveCamera(Camera3D& camera);
 		Camera3D& getActiveCamera();
 
 		bool draw() override;
 
 	protected:
+		std::vector<Mesh*> m_objects;
 		Camera3D* m_active_camera;
 		Camera3D m_default_camera;
 	};

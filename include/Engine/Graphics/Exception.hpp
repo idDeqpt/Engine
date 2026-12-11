@@ -15,6 +15,10 @@ namespace eng::gfx
 	class ENGINE_EXPORT ShaderError : virtual public Error {
         public: using Error::Error;
     };
+
+	class ENGINE_EXPORT RenderSceneError : virtual public Error {
+        public: using Error::Error;
+    };
 }
 
 #endif //GRAPHICS_EXCEPTION_CLASS_HEADER

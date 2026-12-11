@@ -23,6 +23,17 @@ RenderCanvas::RenderCanvas():
 {}
 
 
+void RenderCanvas::addObject(Drawable& object)
+{
+	RenderScene::addObject<CanvasItem>(m_objects, &object);
+}
+
+void RenderCanvas::removeObject(Drawable& object)
+{
+	RenderScene::removeObject<CanvasItem>(m_objects, &object);
+}
+
+
 void RenderCanvas::setActiveCamera(Camera2D& camera)
 {
 	m_active_camera = &camera;
@@ -62,15 +73,14 @@ bool RenderCanvas::draw()
 	transparent.reserve(m_objects.size());
 
 	//check transparency
-	for (Drawable* obj : m_objects)
+	for (auto* obj : m_objects)
 		if (obj && obj->isVisible())
 		{
-			CanvasItem* item = static_cast<CanvasItem*>(obj);
-			Texture* texture = item->getTexture();
+			Texture* texture = obj->getTexture();
 			if (texture && texture->isTransparent())
-				transparent.push_back(item);
+				transparent.push_back(obj);
 			else
-				opaque.push_back(item);
+				opaque.push_back(obj);
 		}
 	std::sort(transparent.begin(), transparent.end(), [](CanvasItem* a, CanvasItem* b){
 		return a->getLayer() < b->getLayer();
