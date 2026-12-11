@@ -39,7 +39,7 @@ namespace eng::gfx
 		bool setRenderPipeline(const std::vector<RenderPass>& new_pipeline);
 		std::vector<RenderPass>& getRenderPipeline();
 
-		virtual void draw(RenderTarget& target) = 0;
+		virtual bool draw() = 0;
 
 		void render(RenderTarget& target);
 
