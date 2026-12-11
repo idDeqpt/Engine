@@ -11,8 +11,6 @@
 #include <Engine/Graphics/Shader.hpp>
 #include <Engine/Graphics/Color.hpp>
 
-#include <algorithm>
-
 
 namespace eng::gfx
 {
@@ -25,24 +23,6 @@ RenderScene::RenderScene()
 	m_deferred_quad.setType(Shape2D::Type::RECTANGLE);
 	m_deferred_quad.setPosition(m_deferred_quad.getSize()/2);
 	m_deferred_quad.setScale(mth::Vec2(1, -1));
-}
-
-
-void RenderScene::addObject(Drawable& object)
-{
-	auto it = std::find(m_objects.begin(), m_objects.end(), &object);
-	if (it != m_objects.end()) return;
-	
-	m_objects.push_back(&object);
-}
-
-
-void RenderScene::removeObject(Drawable& object)
-{
-	auto it = std::find(m_objects.begin(), m_objects.end(), &object);
-	if (it == m_objects.end()) return;
-	
-	m_objects.erase(it);
 }
 
 

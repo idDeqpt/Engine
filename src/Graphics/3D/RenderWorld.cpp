@@ -12,8 +12,6 @@
 #include <Engine/Graphics/Color.hpp>
 #include <Engine/Graphics/Material.hpp>
 
-#include <algorithm>
-
 
 namespace eng::gfx
 {
@@ -22,6 +20,17 @@ RenderWorld::RenderWorld():
 	RenderScene(),
 	m_active_camera(&m_default_camera)
 {}
+
+
+void RenderWorld::addObject(Drawable& object)
+{
+	RenderScene::addObject<Mesh>(m_objects, &object);
+}
+
+void RenderWorld::removeObject(Drawable& object)
+{
+	RenderScene::removeObject<Mesh>(m_objects, &object);
+}
 
 
 void RenderWorld::setActiveCamera(Camera3D& camera)
@@ -57,13 +66,12 @@ bool RenderWorld::draw()
 
 	if (m_framebuffers.size() > 1) m_framebuffers[0]->clear(Color(0, 0, 0, 0));
 
-	for (Drawable* obj : m_objects)
+	for (auto* obj : m_objects)
 		if (obj && obj->isVisible())
 		{
-			auto& mesh = *(static_cast<Mesh*>(obj));
-			auto material = mesh.getMaterial();
+			auto material = obj->getMaterial();
 			material.bind(*first_pass.shader);
-			m_framebuffers[0]->draw(mesh, {first_pass.shader});
+			m_framebuffers[0]->draw(*obj, {first_pass.shader});
 		}
 	
 	return true;

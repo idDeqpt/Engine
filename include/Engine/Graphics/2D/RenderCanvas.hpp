@@ -5,9 +5,11 @@
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/RenderScene.hpp>
 
+#include <vector>
+
 namespace eng::gfx
 {
-	class RenderTarget;
+	class CanvasItem;
 
 	class ENGINE_EXPORT RenderCanvas : public RenderScene
 	{
@@ -15,12 +17,16 @@ namespace eng::gfx
 		RenderCanvas();
 		~RenderCanvas() = default;
 
+		void addObject(Drawable& object) override;
+		void removeObject(Drawable& object) override;
+
 		void setActiveCamera(Camera2D& camera);
 		Camera2D& getActiveCamera();
 
 		bool draw() override;
 
 	protected:
+		std::vector<CanvasItem*> m_objects;
 		Camera2D* m_active_camera;
 		Camera2D m_default_camera;
 	};
