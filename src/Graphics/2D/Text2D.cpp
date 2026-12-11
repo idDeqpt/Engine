@@ -6,13 +6,12 @@
 #include <Engine/Math/Vec.hpp>
 
 #include <string>
-#include <iostream>
 
 
-namespace eng
+namespace eng::gfx
 {
 
-gfx::Text2D::Text2D():
+Text2D::Text2D():
 	m_font(nullptr),
 	m_text_need_update(false),
 	m_last_font_characters_count(0),
@@ -23,44 +22,44 @@ gfx::Text2D::Text2D():
 }
 
 
-void gfx::Text2D::setFont(Font& new_font)
+void Text2D::setFont(Font& new_font)
 {
 	m_font = &new_font;
 	m_text_need_update = true;
 }
 
-void gfx::Text2D::setString(const std::string& new_text)
+void Text2D::setString(const std::string& new_text)
 {
 	m_text = new_text;
 	m_text_need_update = true;
 }
 
-void gfx::Text2D::setCharacterSize(unsigned int new_size)
+void Text2D::setCharacterSize(unsigned int new_size)
 {
 	m_character_size = new_size;
 	m_text_need_update = true;
 }
 
 
-std::string gfx::Text2D::getString()
+std::string Text2D::getString()
 {
 	return m_text;
 }
 
-unsigned int gfx::Text2D::getCharacterSize()
+unsigned int Text2D::getCharacterSize()
 {
 	return m_character_size;
 }
 
 
-void gfx::Text2D::draw(RenderTarget* target, const RenderStates& states)
+void Text2D::draw(RenderTarget* target, const RenderStates& states)
 {
 	this->updateString();
 	CanvasItem::draw(target, states);
 }
 
 
-void gfx::Text2D::updateString()
+void Text2D::updateString()
 {
 	if (!m_font) return;
 
@@ -137,4 +136,4 @@ void gfx::Text2D::updateString()
 	m_text_need_update = false;
 }
 
-} //namespace eng
+} //namespace eng::gfx

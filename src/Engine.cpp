@@ -38,7 +38,6 @@
 #include <default-shaders/default3d_deferred-frag.hpp>
 #include <default-shaders/default3d_deferred_light-frag.hpp>
 
-#include <iostream>
 #include <string>
 
 

@@ -3,7 +3,6 @@
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Core/Logger.hpp>
 
-#include <algorithm>
 #include <GLFW/glfw3.h>
 
 
