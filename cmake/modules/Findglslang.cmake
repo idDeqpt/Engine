@@ -13,12 +13,12 @@ set(ENABLE_NV_EXTENSIONS    OFF CACHE BOOL "" FORCE)
 set(ENABLE_RTTI             OFF CACHE BOOL "" FORCE)
 set(ENABLE_EXCEPTIONS       OFF CACHE BOOL "" FORCE)
 set(SKIP_GLSLANG_INSTALL    ON  CACHE BOOL "" FORCE)
-set(BUILD_SHARED_LIBS       OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS       OFF)
 
 FetchContent_Declare(
 	glslang
 	URL https://github.com/KhronosGroup/glslang/archive/refs/tags/16.7.0.tar.gz
-	TIMEOUT 10
+	TIMEOUT 60
 	DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 	OVERRIDE_FIND_PACKAGE
 	EXCLUDE_FROM_ALL
@@ -34,7 +34,7 @@ endif()
 
 if(NOT TARGET glslang::glslang)
 	add_library(glslang::glslang INTERFACE IMPORTED)
-	target_link_libraries(glslang::glslang INTERFACE glslang)
+	target_link_libraries(glslang::glslang INTERFACE glslang SPIRV)
 	target_include_directories(glslang::glslang INTERFACE
 		"${glslang_SOURCE_DIR}"
 		"${glslang_BINARY_DIR}/include"
