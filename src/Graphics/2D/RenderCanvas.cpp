@@ -23,14 +23,14 @@ RenderCanvas::RenderCanvas():
 {}
 
 
-void RenderCanvas::addObject(Drawable& object)
+bool RenderCanvas::addObject(Drawable& object)
 {
-	RenderScene::addObject<CanvasItem>(m_objects, &object);
+	return RenderScene::addObject<CanvasItem>(m_objects, &object);
 }
 
-void RenderCanvas::removeObject(Drawable& object)
+bool RenderCanvas::removeObject(Drawable& object)
 {
-	RenderScene::removeObject<CanvasItem>(m_objects, &object);
+	return RenderScene::removeObject<CanvasItem>(m_objects, &object);
 }
 
 

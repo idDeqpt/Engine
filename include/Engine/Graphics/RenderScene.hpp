@@ -5,7 +5,6 @@
 #include <Engine/Graphics/GL/PixelFormat.hpp>
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/2D/Shape2D.hpp>
-#include <Engine/Graphics/Exception.hpp>
 #include <Engine/Graphics/Color.hpp>
 
 #include <functional>
@@ -35,8 +34,8 @@ namespace eng::gfx
 		RenderScene();
 		virtual ~RenderScene() = default;
 
-		virtual void addObject(Drawable& object) = 0;
-		virtual void removeObject(Drawable& object) = 0;
+		virtual bool addObject(Drawable& object) = 0;
+		virtual bool removeObject(Drawable& object) = 0;
 
 		bool setRenderPipeline(const std::vector<RenderPass>& new_pipeline);
 		std::vector<RenderPass>& getRenderPipeline();
@@ -52,32 +51,34 @@ namespace eng::gfx
 		Camera2D m_quad_view;
 		Shape2D m_deferred_quad;
 
-		template <class T> void addObject(std::vector<T*>& buffer, Drawable* object);
-		template <class T> void removeObject(std::vector<T*>& buffer, Drawable* object);
+		template <class T> bool addObject(std::vector<T*>& buffer, Drawable* object);
+		template <class T> bool removeObject(std::vector<T*>& buffer, Drawable* object);
 	};
 
 		template <class T>
-		void RenderScene::addObject(std::vector<T*>& buffer, Drawable* object)
+		bool RenderScene::addObject(std::vector<T*>& buffer, Drawable* object)
 		{
 			auto* obj = dynamic_cast<T*>(object);
-			if (!obj) throw RenderSceneError("Wrong type of added object");
+			if (!obj) return false;
 
 			auto it = std::find(buffer.begin(), buffer.end(), obj);
-			if (it != buffer.end()) return;
+			if (it != buffer.end()) return true;
 			
 			buffer.push_back(obj);
+			return true;
 		}
 		
 		template <class T>
-		void RenderScene::removeObject(std::vector<T*>& buffer, Drawable* object)
+		bool RenderScene::removeObject(std::vector<T*>& buffer, Drawable* object)
 		{
 			auto* obj = dynamic_cast<T*>(object);
-			if (!obj) throw RenderSceneError("Wrong type of removed object");
+			if (!obj) return false;
 
 			auto it = std::find(buffer.begin(), buffer.end(), obj);
-			if (it == buffer.end()) return;
+			if (it == buffer.end()) return true;
 			
 			buffer.erase(it);
+			return true;
 		}
 }
 
