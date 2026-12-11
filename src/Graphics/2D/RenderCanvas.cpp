@@ -34,18 +34,16 @@ Camera2D& RenderCanvas::getActiveCamera()
 }
 
 
-void RenderCanvas::draw(RenderTarget& target)
+bool RenderCanvas::draw()
 {
-	if (m_objects.empty() || m_pipeline.empty())
-		return;
+	if (m_objects.empty())
+		return false;
 
 	gl::Capability cap;
 	cap.blend = gl::Capability::Mode::ENABLED;
 	gl::Api::getInstance()->setCapability(cap);
 	gl::Api::getInstance()->setDepthFunction(gl::DepthFunction::ALWAYS);
 	gl::Api::getInstance()->setBlendFunction(gl::BlendFactor::SRC_ALPHA, gl::BlendFactor::ONE_MINUS_SRC_ALPHA);
-
-	m_framebuffers.back() = &target;
 
 	//render scene
 	auto& first_pass = m_pipeline.front();
@@ -98,30 +96,8 @@ void RenderCanvas::draw(RenderTarget& target)
 	cap.blend = gl::Capability::Mode::DISABLED;
 	gl::Api::getInstance()->setCapability(cap);
 	gl::Api::getInstance()->useDepthMask(false);
-	for (unsigned int i = 1; i < m_pipeline.size(); i++)
-	{
-		if (m_framebuffers[i] != &target) m_framebuffers[i]->clear(Color(0, 0, 0, 0));
-		auto& pass = m_pipeline[i];
 
-		pass.shader->use();
-
-		// bind last textures
-		for (int j = 0; j < pass.input_buffers_names.size(); j++)
-		{
-			gfx::gl::Api::getInstance()->setActiveTexture(j);
-			m_framebuffers[i - 1]->getTexture(j)->bind();
-			pass.shader->setUniform(pass.input_buffers_names[j], j);
-		}
-
-		// bind user uniforms
-		if (pass.uniforms_handler) pass.uniforms_handler(pass.shader);
-
-		// draw computed quad
-		pass.shader->setUniform("uVertParams2D.uProjection", m_quad_view.getProjectionMatrix());
-		pass.shader->setUniform("uVertParams2D.uView",       m_quad_view.getViewMatrix());
-
-		m_framebuffers[i]->draw(m_deferred_quad, {pass.shader});
-	}
+	return true;
 }
 
 } // namespace eng::gfx

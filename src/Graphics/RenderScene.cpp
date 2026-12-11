@@ -82,7 +82,39 @@ std::vector<RenderScene::RenderPass>& RenderScene::getRenderPipeline()
 
 void RenderScene::render(RenderTarget& target)
 {
-	draw(target);
+	if (m_pipeline.empty())
+		return;
+
+	m_framebuffers.back() = &target;
+
+	if (!draw())
+		return;
+
+	// deferred render
+	for (unsigned int i = 1; i < m_pipeline.size(); i++)
+	{
+		if (m_framebuffers[i] != &target) m_framebuffers[i]->clear(Color(0, 0, 0, 0));
+		auto& pass = m_pipeline[i];
+
+		pass.shader->use();
+
+		// bind last textures
+		for (int j = 0; j < pass.input_buffers_names.size(); j++)
+		{
+			gfx::gl::Api::getInstance()->setActiveTexture(j);
+			m_framebuffers[i - 1]->getTexture(j)->bind();
+			pass.shader->setUniform(pass.input_buffers_names[j], j);
+		}
+
+		// bind user uniforms
+		if (pass.uniforms_handler) pass.uniforms_handler(pass.shader);
+
+		// draw computed quad
+		pass.shader->setUniform("uVertParams2D.uProjection", m_quad_view.getProjectionMatrix());
+		pass.shader->setUniform("uVertParams2D.uView",       m_quad_view.getViewMatrix());
+
+		m_framebuffers[i]->draw(m_deferred_quad, {pass.shader});
+	}
 }
 
 } // namespace eng::gfx

@@ -18,7 +18,7 @@ namespace eng::gfx
 		void setActiveCamera(Camera3D& camera);
 		Camera3D& getActiveCamera();
 
-		void draw(RenderTarget& target) override;
+		bool draw() override;
 
 	protected:
 		Camera3D* m_active_camera;
