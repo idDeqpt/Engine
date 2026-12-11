@@ -1,7 +1,4 @@
-#include <chrono>
-#include <iostream>
 #include "Api.hpp"
-
 
 namespace eng::gfx::gl::OpenGL33
 {
