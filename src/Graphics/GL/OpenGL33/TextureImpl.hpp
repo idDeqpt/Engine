@@ -17,6 +17,7 @@ namespace eng::gfx::gl::OpenGL33
 
 		bool setSmooth(bool flag) override;
 		void setFlip(bool flip_x, bool flip_y) override;
+		void generateMipmaps() override;
 
 		bool loadFromBuffer(void* image_data, unsigned int width, unsigned int height) override;
 		bool loadSubTexture(void* subimage_data, int x, int y, unsigned int width, unsigned int height) override;
@@ -34,7 +35,11 @@ namespace eng::gfx::gl::OpenGL33
 		void bind() override;
 
 	protected:
-		unsigned int m_handle;
+		unsigned int m_handle = 0;
+		bool m_is_smooth = false;
+		bool m_has_mipmaps = false;
+
+		void updateFilter();
 	};
 }
 

@@ -129,6 +129,7 @@ bool loadGL(gl::Api::ProcAddressLoader loader)
 	LOAD(glClear);
 	LOAD(glBindTexture);
 	LOAD(glTexParameteri);
+	LOAD(glGenerateMipmap);
 	LOAD(glLinkProgram);
 	LOAD(glDeleteFramebuffers);
 	LOAD(glCompileShader);

@@ -59,6 +59,12 @@ void Texture::setFlip(bool flip_x, bool flip_y)
 	if (tex) tex->setFlip(flip_x, flip_y);
 }
 
+void Texture::generateMipmaps()
+{
+	auto tex = m_texture_pool.getTexture(m_texture_handle);
+	if (tex) tex->generateMipmaps();
+}
+
 
 bool Texture::loadFromFile(std::initializer_list<std::string> paths)
 {

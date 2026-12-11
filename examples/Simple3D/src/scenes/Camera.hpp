@@ -13,14 +13,14 @@ class Camera : public eng::gfx::Camera3D
 public:
 	void onSetup() override
 	{
-		setPerspective(3.14*0.25, float(900)/600, 1, 100);
+		setPerspective(3.14*0.25, float(900)/600, 0.8, 100);
 	}
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
 		auto event_manager = m_context.get<eng::sys::EventManager>();
 		eng::mth::Vec3 vel;
-		constexpr float speed = 30;
+		constexpr float speed = 10;
 		if (event_manager.getKeyboard().isPressed(eng::sys::Keyboard::Key::W))
 			vel.z -= speed;
 		if (event_manager.getKeyboard().isPressed(eng::sys::Keyboard::Key::S))

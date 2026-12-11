@@ -95,6 +95,7 @@ void TextureImpl::create(gl::PixelFormat pixel_format)
 	m_width  = 0;
 	m_height = 0;
 	m_format = pixel_format;
+	m_has_mipmaps = false;
 
 	setSmooth(false);
 }
@@ -106,22 +107,30 @@ void TextureImpl::remove()
 }
 
 
-bool TextureImpl::setSmooth(bool flag)
+void TextureImpl::updateFilter()
 {
-	if (!m_handle) return false;
+	if (!m_handle) return;
 
 	glBindTexture(GL_TEXTURE_2D, m_handle);
-	if (flag)
+	if (m_is_smooth)
 	{
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, m_has_mipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	}
 	else
 	{
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, m_has_mipmaps ? GL_NEAREST_MIPMAP_NEAREST : GL_NEAREST);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	}
 	glBindTexture(GL_TEXTURE_2D, 0);
+
+}
+
+bool TextureImpl::setSmooth(bool flag)
+{
+	if (!m_handle) return false;
+	m_is_smooth = flag;
+	updateFilter();
 	return true;
 }
 
@@ -129,6 +138,18 @@ void TextureImpl::setFlip(bool flip_x, bool flip_y)
 {
 	m_flip_x = flip_x;
 	m_flip_y = flip_y;
+}
+
+void TextureImpl::generateMipmaps()
+{
+	if (!m_handle || m_width == 0 || m_height == 0) return;
+
+	glBindTexture(GL_TEXTURE_2D, m_handle);
+	glGenerateMipmap(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	m_has_mipmaps = true;
+	updateFilter();
 }
 
 

@@ -89,7 +89,7 @@ bool Mesh::loadData(MeshData data)
 			vertex.position  = data.unique_posisions[pos_id];
 			vertex.tex_coord = has_tex_coords ? data.unique_tex_coords[tex_id] : mth::Vec2(1, 1);
 			vertex.normal    = has_normals    ? data.unique_normals[nor_id]    : mth::Vec3(0, 1, 0);
-			vertex.tangent   = has_tangents   ? data.unique_tangents[nor_id]   : mth::Vec3(1, 0, 0);
+			vertex.tangent   = has_tangents   ? data.unique_tangents[tan_id]   : mth::Vec3(1, 0, 0);
 
 			vertex_index                 = last_vertex++;
 			final_vertices[vertex_index] = vertex;

@@ -23,14 +23,12 @@ void main()
 	fTexCoord = aTexCoord;
 
 	mat3 normal_matrix = transpose(inverse(mat3(result_model)));
-	vec3 normal  = normalize(normal_matrix*aNormal);
-	vec3 tangent = normalize(normal_matrix*aTangent);
+	vec3 N  = normalize(normal_matrix*aNormal);
+	vec3 T = normalize(mat3(result_model)*aTangent);
+	T = normalize(T - dot(T, N)*N);
+	vec3 B = cross(N, T);
 
-	fTBN = mat3(
-		normal_matrix*tangent,
-		normal_matrix*cross(tangent, normal),
-		normal_matrix*normal
-	);
+	fTBN = mat3(T, B, N);
 
 	gl_Position = uProjection*uView*vec4(fFragPos, 1.0f);
 }
