@@ -32,6 +32,7 @@ namespace eng::gfx
 
 		bool setSmooth(bool flag);
 		void setFlip(bool flip_x, bool flip_y);
+		void generateMipmaps();
 
 		bool loadFromFile(std::initializer_list<std::string> paths) override;
 		bool loadFromFile(const std::string& path);

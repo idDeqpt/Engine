@@ -17,6 +17,7 @@ namespace eng::gfx::gl
 
 		virtual bool setSmooth(bool flag) = 0;
 		virtual void setFlip(bool flip_x, bool flip_y) = 0;
+		virtual void generateMipmaps() = 0;
 
 		virtual bool loadFromBuffer(void* image_data, unsigned int width, unsigned int height) = 0;
 		virtual bool loadSubTexture(void* subimage_data, int x, int y, unsigned int width, unsigned int height) = 0;

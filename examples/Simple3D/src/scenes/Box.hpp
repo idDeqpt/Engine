@@ -5,6 +5,7 @@
 #include <Engine/Graphics/GL/PixelFormat.hpp>
 #include <Engine/Graphics/Material.hpp>
 #include <Engine/Graphics/Texture.hpp>
+#include <Engine/Core/ResourceManager.hpp>
 
 class Box : public eng::gfx::GeometricMesh
 {
@@ -13,21 +14,18 @@ public:
 
 	void onSetup() override
 	{
-		unsigned char colors[] = {
-			255, 255, 255, 255,
-			255, 0,   0,   255,
-			0,   255, 0,   255,
-			0,   0,   255, 255
-		};
-		m_tex.create(eng::gfx::gl::PixelFormat::RGBA);
-		m_tex.loadFromBuffer(colors, 2, 2);
-		eng::gfx::Material mat;
-		mat.albedo = &m_tex;
-		setMaterial(mat);
+		auto& RM = m_context.get<eng::core::ResourceManager>();
+
+		m_material.albedo = RM.load<eng::gfx::Texture>({"resources/bricks/redbricks2b-albedo.png"}).second;
+		m_material.normal = RM.load<eng::gfx::Texture>({"resources/bricks/redbricks2b-normal.png"}).second;
+		//m_material.normal->setSmooth(true);
+		m_material.normal->generateMipmaps();
+		
+		setMaterial(m_material);
 	}
 
 protected:
-	eng::gfx::Texture m_tex;
+	eng::gfx::Material m_material;
 };
 
 #endif //BOX_CLASS_HEADER

@@ -17,6 +17,7 @@ namespace eng::gfx::gl::Null
 
 		bool setSmooth(bool flag) override;
 		void setFlip(bool flip_x, bool flip_y) override;
+		void generateMipmaps() override {}
 
 		bool loadFromBuffer(void* image_data, unsigned int width, unsigned int height) override;
 		bool loadSubTexture(void* subimage_data, int x, int y, unsigned int width, unsigned int height) override;
