@@ -2,22 +2,32 @@
 #define MATERIAL_CLASS_HEADER
 
 #include <Engine/Export.hpp>
-#include <Engine/Graphics/Texture.hpp>
 
 namespace eng::gfx
 {
+	class Shader;
+	class Texture;
+
 	struct ENGINE_EXPORT Material
 	{
-		Texture* albedo;
-		Texture* normal;
-		Texture* metallic;
-		Texture* roughness;
-		Texture* height;
-		Texture* ao;
-		Texture* emission;
+		Texture* albedo    = nullptr;
+		Texture* normal    = nullptr;
+		Texture* metallic  = nullptr;
+		Texture* roughness = nullptr;
+		Texture* height    = nullptr;
+		Texture* ao        = nullptr;
+		Texture* emission  = nullptr;
 
 		Material();
-		Material(Texture* albedo, Texture* normal, Texture* metallic, Texture* roughness, Texture* height, Texture* ao, Texture* emission);
+		~Material();
+
+		Material(const Material& other);
+		Material& operator=(const Material& other);
+
+		Material(Material&& other) noexcept = default;
+		Material& operator=(Material&& other) noexcept = default;
+
+		void bind(Shader& shader);
 	};
 }
 

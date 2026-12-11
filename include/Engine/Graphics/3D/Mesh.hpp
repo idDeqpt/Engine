@@ -56,6 +56,8 @@ namespace eng::gfx
 		void loadInstances(mth::Mat4* transforms, unsigned int transforms_count);
 		void setMaterial(const Material& new_material);
 
+		const Material& getMaterial();
+
 		void draw(RenderTarget* target, const RenderStates& states);
 
 	protected:

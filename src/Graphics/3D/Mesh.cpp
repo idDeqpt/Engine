@@ -129,6 +129,11 @@ void Mesh::setMaterial(const Material& new_material)
 	m_material = new_material;
 }
 
+const Material& Mesh::getMaterial()
+{
+	return m_material;
+}
+
 
 void Mesh::draw(RenderTarget* target, const RenderStates& states)
 {
@@ -136,64 +141,6 @@ void Mesh::draw(RenderTarget* target, const RenderStates& states)
 
 	states.shader->use();
 	states.shader->setUniform("uVertParams3D.uModel", getGlobalTransform().getMatrix());
-
-	gl::Api::getInstance()->setActiveTexture(0);
-		m_material.albedo->bind();
-		states.shader->setUniform("uAlbedoTex", static_cast<int>(0));
-
-	gl::Api::getInstance()->setActiveTexture(1);
-	bool use_normal_map = m_material.normal;
-	states.shader->setUniform("uMaterialParams.uUseNormal", static_cast<unsigned int>(use_normal_map));
-	if (use_normal_map)
-	{
-		m_material.normal->bind();
-		states.shader->setUniform("uNormalTex", static_cast<int>(1));
-	}
-
-	gl::Api::getInstance()->setActiveTexture(2);
-	bool use_metallic_map = m_material.metallic;
-	states.shader->setUniform("uMaterialParams.uUseMetallic", static_cast<unsigned int>(use_metallic_map));
-	if (use_metallic_map)
-	{
-		m_material.metallic->bind();
-		states.shader->setUniform("uMetallicTex", static_cast<int>(2));
-	}
-
-	gl::Api::getInstance()->setActiveTexture(3);
-	bool use_roughness_map = m_material.roughness;
-	states.shader->setUniform("uMaterialParams.uUseRoughness", static_cast<unsigned int>(use_roughness_map));
-	if (use_roughness_map)
-	{
-		m_material.roughness->bind();
-		states.shader->setUniform("uRoughnessTex", static_cast<int>(3));
-	}
-
-	gl::Api::getInstance()->setActiveTexture(4);
-	bool use_height_map = m_material.height;
-	states.shader->setUniform("uMaterialParams.uUseHeight", static_cast<unsigned int>(use_height_map));
-	if (use_height_map)
-	{
-		m_material.height->bind();
-		states.shader->setUniform("uHeightTex", static_cast<int>(4));
-	}
-
-	gl::Api::getInstance()->setActiveTexture(5);
-	bool use_ao_map = m_material.ao;
-	states.shader->setUniform("uMaterialParams.uUseAo", static_cast<unsigned int>(use_ao_map));
-	if (use_ao_map)
-	{
-		m_material.ao->bind();
-		states.shader->setUniform("uAoTex", static_cast<int>(5));
-	}
-
-	gl::Api::getInstance()->setActiveTexture(6);
-	bool use_emission_map = m_material.emission;
-	states.shader->setUniform("uMaterialParams.uUseEmission", static_cast<unsigned int>(use_emission_map));
-	if (use_emission_map)
-	{
-		m_material.emission->bind();
-		states.shader->setUniform("uEmissionTex", static_cast<int>(6));
-	}
 
 	m_array_buffer->draw(PrimitiveType::TRIANGLES, 0, 0);
 }
