@@ -18,7 +18,7 @@ namespace OpenGL33
 	class Shader : public gl::Shader
 	{
 	public:
-		Shader();
+		Shader() = default;
 		~Shader() = default;
 
 		void loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer) override;
@@ -38,7 +38,6 @@ namespace OpenGL33
 	protected:
 		unsigned int m_shader_program_id = 0;
 		std::unordered_map<std::string, int> m_locations_dictionary;
-		std::unique_ptr<gl::ShaderCompiler> m_shader_compiler;
 
 		int getUniformLocation(const std::string& name);
 	};

@@ -115,6 +115,19 @@ const TBuiltInResource& getCustomResources()
 namespace eng::gfx::gl
 {
 
+ShaderCompiler::ShaderCompiler()
+{
+	if (!s_instancies_count++)
+		glslang::InitializeProcess();
+}
+
+ShaderCompiler::~ShaderCompiler()
+{
+	if (!--s_instancies_count)
+		glslang::FinalizeProcess();
+}
+
+
 void ShaderCompiler::compileSpirV(ShaderType type, const char* glsl_450_buffer)
 {
 	clear();

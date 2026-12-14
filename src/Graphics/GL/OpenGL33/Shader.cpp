@@ -17,10 +17,6 @@
 namespace eng::gfx::gl::OpenGL33
 {
 
-Shader::Shader():
-	m_shader_compiler(Api::getInstance()->createShaderCompiler())
-{}
-
 void Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buffer)
 {
 	if (m_shader_program_id)
@@ -36,10 +32,12 @@ void Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buff
 	std::string shader_source;
 	const GLchar* shader_source_ptr;
 
+	auto compiler = Api::getInstance()->createShaderCompiler();
+
 	try
 	{
-		m_shader_compiler->compileSpirV(ShaderCompiler::ShaderType::VERTEX, vertex_buffer);
-		shader_source = m_shader_compiler->compileTarget();
+		compiler->compileSpirV(ShaderCompiler::ShaderType::VERTEX, vertex_buffer);
+		shader_source = compiler->compileTarget();
 		shader_source_ptr = shader_source.data();
 	}
 	catch (const ShaderCompilerError& e)
@@ -60,8 +58,8 @@ void Shader::loadFromBuffer(const char* vertex_buffer, const char* fragment_buff
 
 	try
 	{
-		m_shader_compiler->compileSpirV(ShaderCompiler::ShaderType::FRAGMENT, fragment_buffer);
-		shader_source = m_shader_compiler->compileTarget();
+		compiler->compileSpirV(ShaderCompiler::ShaderType::FRAGMENT, fragment_buffer);
+		shader_source = compiler->compileTarget();
 		shader_source_ptr = shader_source.data();
 	}
 	catch (const ShaderCompilerError& e)

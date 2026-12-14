@@ -20,6 +20,7 @@
 
 #include <Engine/Graphics/GL/Api.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
+#include <Engine/Graphics/GL/ShaderCompiler.hpp>
 #include <Engine/Graphics/2D/RenderCanvas.hpp>
 #include <Engine/Graphics/3D/Camera3D.hpp>
 #include <Engine/Graphics/3D/RenderWorld.hpp>
@@ -82,37 +83,37 @@ void Engine::setup()
 	core::Logger::debug("Start setup");
 
 	static gfx::Shader shader2d;
-	try
-	{
-		shader2d.loadFromBuffer(core::shader::default2d_vert.data(), core::shader::default2d_frag.data());
-		core::Logger::debug(core::String("Default shader 2D loaded successfully"));
-	}
-	catch (const gfx::ShaderError& e)
-	{
-		core::Logger::error(core::String("Default shader 2D loaded with error: ") << e.what());
-	}
-
 	static gfx::Shader shader3d_deferred;
-	try
-	{
-		shader3d_deferred.loadFromBuffer(core::shader::default3d_vert.data(), core::shader::default3d_deferred_frag.data());
-		core::Logger::debug(core::String("Default shader 3D deferred loaded successfully"));
-	}
-	catch (const gfx::ShaderError& e)
-	{
-		core::Logger::error(core::String("Default shader 3D deferred loaded with error: ") << e.what());
-	}
-
-
 	static gfx::Shader shader2d_deferred_light;
-	try
 	{
-		shader2d_deferred_light.loadFromBuffer(core::shader::default2d_vert.data(), core::shader::default3d_deferred_light_frag.data());
-		core::Logger::debug(core::String("Default shader 2D deferred light loaded successfully"));
-	}
-	catch (const gfx::ShaderError& e)
-	{
-		core::Logger::error(core::String("Default shader 2D deferred light loaded with error: ") << e.what());
+		auto compiler_keep_alive = gfx::gl::Api::getInstance()->createShaderCompiler();
+		try
+		{
+			shader2d.loadFromBuffer(core::shader::default2d_vert.data(), core::shader::default2d_frag.data());
+			core::Logger::debug(core::String("Default shader 2D loaded successfully"));
+		}
+		catch (const gfx::ShaderError& e)
+		{
+			core::Logger::error(core::String("Default shader 2D loaded with error: ") << e.what());
+		}
+		try
+		{
+			shader3d_deferred.loadFromBuffer(core::shader::default3d_vert.data(), core::shader::default3d_deferred_frag.data());
+			core::Logger::debug(core::String("Default shader 3D deferred loaded successfully"));
+		}
+		catch (const gfx::ShaderError& e)
+		{
+			core::Logger::error(core::String("Default shader 3D deferred loaded with error: ") << e.what());
+		}
+		try
+		{
+			shader2d_deferred_light.loadFromBuffer(core::shader::default2d_vert.data(), core::shader::default3d_deferred_light_frag.data());
+			core::Logger::debug(core::String("Default shader 2D deferred light loaded successfully"));
+		}
+		catch (const gfx::ShaderError& e)
+		{
+			core::Logger::error(core::String("Default shader 2D deferred light loaded with error: ") << e.what());
+		}
 	}
 
 

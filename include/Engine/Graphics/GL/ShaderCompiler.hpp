@@ -18,8 +18,8 @@ namespace eng::gfx::gl
 			FRAGMENT,
 		};
 
-		ShaderCompiler() = default;
-		virtual ~ShaderCompiler() = default;
+		ShaderCompiler();
+		virtual ~ShaderCompiler();
 
 		virtual void compileSpirV(ShaderType type, const char* glsl_450_buffer);
 		virtual std::string compileTarget() = 0;
@@ -28,6 +28,7 @@ namespace eng::gfx::gl
 
 	protected:
 		std::vector<unsigned int> m_spirv_source;
+		static inline unsigned int s_instancies_count = 0;
 	};
 }
 
