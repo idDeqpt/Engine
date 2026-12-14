@@ -8,18 +8,51 @@
 #include <GLFW/glfw3.h>
 
 
-namespace eng
+namespace
 {
 
-sys::EventManager::EventManager(core::SignalBus& sbus):
+void window_resize_callback(GLFWwindow* window_ptr, int width, int height)
+{
+	eng::sys::EventManager* self = static_cast<eng::sys::EventManager*>(glfwGetWindowUserPointer(window_ptr));
+	if (self)
+		self->getSignalBus().emit("on_change_config_window_size", eng::mth::Vec2(width, height));
+}
+
+void key_callback(GLFWwindow* window_ptr, int key, int scancode, int action, int mode)
+{
+	eng::sys::EventManager* self = static_cast<eng::sys::EventManager*>(glfwGetWindowUserPointer(window_ptr));
+	if (self)
+		self->getKeyboard().action_handler(key, scancode, action, mode);
+}
+
+void mouse_button_callback(GLFWwindow* window_ptr, int button, int action, int mode)
+{
+	eng::sys::EventManager* self = static_cast<eng::sys::EventManager*>(glfwGetWindowUserPointer(window_ptr));
+	if (self)
+		self->getMouse().click_handler(button, action, mode);
+}
+
+void cursor_position_callback(GLFWwindow* window_ptr, double xpos, double ypos)
+{
+	eng::sys::EventManager* self = static_cast<eng::sys::EventManager*>(glfwGetWindowUserPointer(window_ptr));
+	if (self)
+		self->getMouse().move_handler(xpos, ypos);
+}
+
+} //namespace
+
+namespace eng::sys
+{
+
+EventManager::EventManager(core::SignalBus& sbus):
 	m_sbus(sbus),
 	m_keyboard(sbus),
 	m_mouse(sbus),
-	m_cursor_mode(sys::Mouse::CursorMode::NORMAL),
+	m_cursor_mode(Mouse::CursorMode::NORMAL),
 	m_active_window(nullptr) {};
 
 
-void sys::EventManager::setActiveWindow(sys::Window& window)
+void EventManager::setActiveWindow(Window& window)
 {
 	m_active_window = &window;
 
@@ -32,7 +65,7 @@ void sys::EventManager::setActiveWindow(sys::Window& window)
 	glfwSetCursorPosCallback(  handle, cursor_position_callback);
 }
 
-void sys::EventManager::pull()
+void EventManager::pull()
 {
 	m_keyboard.nextFrame();
 	m_mouse.nextFrame();
@@ -41,56 +74,31 @@ void sys::EventManager::pull()
 }
 
 
-sys::Keyboard& sys::EventManager::getKeyboard()
+Keyboard& EventManager::getKeyboard()
 {
 	return m_keyboard;
 }
 
-sys::Mouse& sys::EventManager::getMouse()
+Mouse& EventManager::getMouse()
 {
 	return m_mouse;
 }
 
+core::SignalBus& EventManager::getSignalBus()
+{
+	return m_sbus;
+}
 
-void sys::EventManager::setCursorMode(Mouse::CursorMode mode)
+
+void EventManager::setCursorMode(Mouse::CursorMode mode)
 {
 	m_cursor_mode = mode;
 	glfwSetInputMode(m_active_window->getHandler(), GLFW_CURSOR, mode);
 }
 
-sys::Mouse::CursorMode sys::EventManager::getCursorMode()
+Mouse::CursorMode EventManager::getCursorMode()
 {
 	return m_cursor_mode;
 }
 
-
-
-void sys::EventManager::window_resize_callback(GLFWwindow* window_ptr, int width, int height)
-{
-	EventManager* self = static_cast<EventManager*>(glfwGetWindowUserPointer(window_ptr));
-	if (self)
-		self->m_sbus.emit("on_change_config_window_size", mth::Vec2(width, height));
-}
-
-void sys::EventManager::key_callback(GLFWwindow* window_ptr, int key, int scancode, int action, int mode)
-{
-	EventManager* self = static_cast<EventManager*>(glfwGetWindowUserPointer(window_ptr));
-	if (self)
-		self->m_keyboard.action_handler(key, scancode, action, mode);
-}
-
-void sys::EventManager::mouse_button_callback(GLFWwindow* window_ptr, int button, int action, int mode)
-{
-	EventManager* self = static_cast<EventManager*>(glfwGetWindowUserPointer(window_ptr));
-	if (self)
-		self->m_mouse.click_handler(button, action, mode);
-}
-
-void sys::EventManager::cursor_position_callback(GLFWwindow* window_ptr, double xpos, double ypos)
-{
-	EventManager* self = static_cast<EventManager*>(glfwGetWindowUserPointer(window_ptr));
-	if (self)
-		self->m_mouse.move_handler(xpos, ypos);
-}
-
-} //namespace eng
+} //namespace eng::sys

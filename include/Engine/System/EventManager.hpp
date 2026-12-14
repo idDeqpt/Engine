@@ -5,14 +5,15 @@
 #include <Engine/System/Keyboard.hpp>
 #include <Engine/System/Mouse.hpp>
 
-struct GLFWwindow;
+namespace eng
+{
 
-namespace eng::core
+namespace core
 {
 	class SignalBus;
-}
+} //namespace core
 
-namespace eng::sys
+namespace sys
 {
 	class Window;
 
@@ -26,6 +27,7 @@ namespace eng::sys
 
 		Keyboard& getKeyboard();
 		Mouse&    getMouse();
+		core::SignalBus& getSignalBus();
 
 		void setCursorMode(Mouse::CursorMode mode);
 		Mouse::CursorMode getCursorMode();
@@ -36,12 +38,8 @@ namespace eng::sys
 		Keyboard   m_keyboard;
 		Mouse      m_mouse;
 		Mouse::CursorMode m_cursor_mode;
-
-		static void window_resize_callback(GLFWwindow* window_ptr, int width, int height);
-		static void key_callback(GLFWwindow* window_ptr, int key, int scancode, int action, int mode);
-		static void mouse_button_callback(GLFWwindow* window_ptr, int button, int action, int mode);
-		static void cursor_position_callback(GLFWwindow* window_ptr, double xpos, double ypos);
 	};
-}
+} //namespace sys
+} //namespace eng
 
 #endif //EVENT_MANAGER_CLASS_HEADER
