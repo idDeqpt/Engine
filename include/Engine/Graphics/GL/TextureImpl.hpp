@@ -19,8 +19,8 @@ namespace eng::gfx::gl
 		virtual void setFlip(bool flip_x, bool flip_y) = 0;
 		virtual void generateMipmaps() = 0;
 
-		virtual bool loadFromBuffer(void* image_data, unsigned int width, unsigned int height) = 0;
-		virtual bool loadSubTexture(void* subimage_data, int x, int y, unsigned int width, unsigned int height) = 0;
+		virtual bool loadFromBuffer(const void* image_data, unsigned int width, unsigned int height) = 0;
+		virtual bool loadSubTexture(const void* subimage_data, int x, int y, unsigned int width, unsigned int height) = 0;
 
 		virtual bool resize(unsigned int width, unsigned int y) = 0;
 
@@ -39,7 +39,6 @@ namespace eng::gfx::gl
 		unsigned int m_width{0};
 		unsigned int m_height{0};
 		PixelFormat  m_format{gl::PixelFormat::RED};
-		unsigned char* m_pixels{nullptr};
 	};
 }
 

@@ -7,6 +7,7 @@ find_package(spirv-cross REQUIRED)
 
 target_sources(EngineGraphics PRIVATE
 	Color.cpp
+	Image.cpp
 	Font.cpp
 	LightManager.cpp
 	Material.cpp

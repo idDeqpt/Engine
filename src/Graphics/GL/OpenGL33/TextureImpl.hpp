@@ -19,8 +19,8 @@ namespace eng::gfx::gl::OpenGL33
 		void setFlip(bool flip_x, bool flip_y) override;
 		void generateMipmaps() override;
 
-		bool loadFromBuffer(void* image_data, unsigned int width, unsigned int height) override;
-		bool loadSubTexture(void* subimage_data, int x, int y, unsigned int width, unsigned int height) override;
+		bool loadFromBuffer(const void* image_data, unsigned int width, unsigned int height) override;
+		bool loadSubTexture(const void* subimage_data, int x, int y, unsigned int width, unsigned int height) override;
 
 		bool resize(unsigned int width, unsigned int y) override;
 

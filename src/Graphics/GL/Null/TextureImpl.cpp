@@ -13,8 +13,8 @@ void TextureImpl::remove() {}
 bool TextureImpl::setSmooth(bool flag) {return true;}
 void TextureImpl::setFlip(bool flip_x, bool flip_y) {}
 
-bool TextureImpl::loadFromBuffer(void* image_data, unsigned int width, unsigned int height) {return true;}
-bool TextureImpl::loadSubTexture(void* subimage_data, int x, int y, unsigned int width, unsigned int height) {return true;}
+bool TextureImpl::loadFromBuffer(const void* image_data, unsigned int width, unsigned int height) {return true;}
+bool TextureImpl::loadSubTexture(const void* subimage_data, int x, int y, unsigned int width, unsigned int height) {return true;}
 
 bool TextureImpl::resize(unsigned int width, unsigned int height) {return true;}
 

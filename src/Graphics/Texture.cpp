@@ -5,15 +5,12 @@
 #include <Engine/Graphics/GL/TextureImpl.hpp>
 #include <Engine/Graphics/GL/TextureHandle.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
-#include "GL/OpenGL33/TextureImpl.hpp"
+#include <Engine/Graphics/Image.hpp>
 
 #include <Engine/Core/Resource.hpp>
 #include <Engine/Math/Vec.hpp>
 
 #include <string>
-
-#define STB_IMAGE_IMPLEMENTATION
-#include <stb/stb_image.h>
 
 
 namespace eng::gfx
@@ -73,38 +70,23 @@ bool Texture::loadFromFile(std::initializer_list<std::string> paths)
 
 bool Texture::loadFromFile(const std::string& path)
 {
-	int width, height, channels;
-	unsigned char* image_data = stbi_load(path.c_str(), &width, &height, &channels, 0);
-	if (!image_data)
+	Image img;
+	if (img.loadFromFile(path))
 	{
-		m_last_error = Texture::Error::FILE_NOT_FOUND;
-		return false;
+		create(img.getPixelFormat());
+		return loadFromBuffer(img.getPixels(), img.getWidth(), img.getHeight());
 	}
-
-	static constexpr gl::PixelFormat formats[] = {
-		gl::PixelFormat::RED,
-		gl::PixelFormat::RED,
-		gl::PixelFormat::RED,
-		gl::PixelFormat::RGB,
-		gl::PixelFormat::RGBA
-	};
-	gl::PixelFormat format = formats[channels];
-
-	create(format);
-	bool result = loadFromBuffer(image_data, width, height);
-
-	stbi_image_free(image_data);
-	return result;
+	return false;
 }
 
-bool Texture::loadFromBuffer(void* image_data, unsigned int width, unsigned int height)
+bool Texture::loadFromBuffer(const void* image_data, unsigned int width, unsigned int height)
 {
 	auto tex = m_texture_pool.getTexture(m_texture_handle);
 	if (tex) return tex->loadFromBuffer(image_data, width, height);
 	return false;
 }
 
-bool Texture::loadSubTexture(void* subimage_data, mth::Vec2 position, unsigned int width, unsigned int height)
+bool Texture::loadSubTexture(const void* subimage_data, mth::Vec2 position, unsigned int width, unsigned int height)
 {
 	auto tex = m_texture_pool.getTexture(m_texture_handle);
 	if (tex) return tex->loadSubTexture(subimage_data, position.x, position.y, width, height);

@@ -102,8 +102,11 @@ void TextureImpl::create(gl::PixelFormat pixel_format)
 
 void TextureImpl::remove()
 {
-	if (m_handle) {glDeleteTextures(1, &m_handle); m_handle = 0;}
-	if (m_pixels != nullptr) {delete[] m_pixels;   m_pixels = nullptr;}
+	if (m_handle)
+	{
+		glDeleteTextures(1, &m_handle);
+		m_handle = 0;
+	}
 }
 
 
@@ -153,82 +156,131 @@ void TextureImpl::generateMipmaps()
 }
 
 
-bool TextureImpl::loadFromBuffer(void* image_data, unsigned int width, unsigned int height)
+bool TextureImpl::loadFromBuffer(const void* image_data, unsigned int width, unsigned int height)
 {
 	if ((image_data == nullptr) || !m_handle)
 		return false;
 
 	const int format_index = int(m_format);
-	const GLenum pixel_format[3] = {
-		OPENGL_TEXTURE_FORMATS[format_index][0],
-		OPENGL_TEXTURE_FORMATS[format_index][1],
-		OPENGL_TEXTURE_FORMATS[format_index][2]
-	};
-	const unsigned int type_size = OPENGL_TEXTURE_TYPE_SIZES[format_index];
+	const GLenum internal_format = OPENGL_TEXTURE_FORMATS[format_index][0];
+	const GLenum pixel_format    = OPENGL_TEXTURE_FORMATS[format_index][1];
+	const GLenum pixel_type      = OPENGL_TEXTURE_FORMATS[format_index][2];
 
 	glBindTexture(GL_TEXTURE_2D, m_handle);
-	glTexImage2D(GL_TEXTURE_2D, 0, pixel_format[0], width, height, 0, pixel_format[1], pixel_format[2], image_data);
+	glTexImage2D(GL_TEXTURE_2D, 0, internal_format, width, height, 0, pixel_format, pixel_type, image_data);
 	glBindTexture(GL_TEXTURE_2D, 0);
-
-	unsigned int data_size     = width*height*ChannelEnumToChannelCount(m_format)*type_size;
-	unsigned int old_data_size = m_width*m_height*ChannelEnumToChannelCount(m_format)*OPENGL_TEXTURE_TYPE_SIZES[int(m_format)];
-
-	if (data_size > old_data_size)
-	{
-		if (m_pixels != nullptr) delete[] m_pixels;
-		m_pixels = new unsigned char[data_size];
-	}
-	memcpy(m_pixels, image_data, data_size);
 
 	m_width  = width;
 	m_height = height;
 	return true;
 }
 
-bool TextureImpl::loadSubTexture(void* subimage_data, int x, int y, unsigned int width, unsigned int height)
+bool TextureImpl::loadSubTexture(const void* subimage_data, int x, int y, unsigned int width, unsigned int height)
 {
 	if (!m_handle ||
 		(subimage_data == nullptr) ||
 		(x < 0) ||
 		(y < 0) ||
 		((x + width) > m_width) ||
-		((y + height) > m_height)) return false;
+		((y + height) > m_height))
+		return false;
 
-	const unsigned int type_size    = OPENGL_TEXTURE_TYPE_SIZES[int(m_format)];
-	unsigned int pixel_size         = ChannelEnumToChannelCount(m_format)*type_size;
-	unsigned int pixel_row_size     = width*pixel_size;
-	unsigned int old_pixel_row_size = m_width*pixel_size;
+	const int format_index = int(m_format);
+	const GLenum pixel_format = OPENGL_TEXTURE_FORMATS[format_index][1];
+	const GLenum pixel_type   = OPENGL_TEXTURE_FORMATS[format_index][2];
 
-	unsigned char* subimage_bytes = static_cast<unsigned char*>(subimage_data);
-	for (unsigned int py = 0; py < height; py++)
-		memcpy(m_pixels + int((y + py)*old_pixel_row_size) + int(x*pixel_size), subimage_bytes + int(py*pixel_row_size), pixel_row_size);
+	glBindTexture(GL_TEXTURE_2D, m_handle);
+	glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, pixel_format, pixel_type, subimage_data);
+	glBindTexture(GL_TEXTURE_2D, 0);
 
-	return loadFromBuffer(m_pixels, m_width, m_height);
+	return true;
 }
 
 
 bool TextureImpl::resize(unsigned int width, unsigned int height)
 {
-	const unsigned int type_size     = OPENGL_TEXTURE_TYPE_SIZES[int(m_format)];
-	unsigned int pixel_bytes         = ChannelEnumToChannelCount(m_format)*type_size;
-	unsigned int pixel_row_bytes     = width*pixel_bytes;
-	unsigned int old_pixel_row_bytes = m_width*pixel_bytes;
-	unsigned int pixels_bytes        = pixel_row_bytes*height;
+	if (!m_handle || width == 0 || height == 0)
+		return false;
 
-	unsigned char* new_pixels = new unsigned char[pixels_bytes];
-	if ((width > m_width) || (height > m_height))
-		memset(new_pixels, 0, pixels_bytes);
+	if (width == m_width && height == m_height)
+		return true;
 
-	unsigned int min_row_bytes  = (pixel_row_bytes < old_pixel_row_bytes) ? pixel_row_bytes : old_pixel_row_bytes;
-	unsigned int min_rows_count = (height          < m_height)            ? height          : m_height;
+	const int format_index = int(m_format);
+	const GLenum internal_format = OPENGL_TEXTURE_FORMATS[format_index][0];
+	const GLenum pixel_format    = OPENGL_TEXTURE_FORMATS[format_index][1];
+	const GLenum pixel_type      = OPENGL_TEXTURE_FORMATS[format_index][2];
 
-	for (unsigned int y = 0; y < min_rows_count; y++)
-		memcpy(new_pixels + int(y*pixel_row_bytes), m_pixels + int(y*old_pixel_row_bytes), min_row_bytes);
+	if (m_width == 0 || m_height == 0)
+	{
+		glBindTexture(GL_TEXTURE_2D, m_handle);
+		glTexImage2D(GL_TEXTURE_2D, 0, internal_format, width, height, 0, pixel_format, pixel_type, nullptr);
+		glBindTexture(GL_TEXTURE_2D, 0);
 
-	bool result = loadFromBuffer(new_pixels, width, height);
-	
-	delete[] new_pixels;
-	return result;
+		m_width  = width;
+		m_height = height;
+		return true;
+	}
+
+	GLuint temp_texture = 0;
+	glGenTextures(1, &temp_texture);
+	glBindTexture(GL_TEXTURE_2D, temp_texture);
+	glTexImage2D(GL_TEXTURE_2D, 0, internal_format, m_width, m_height, 0, pixel_format, pixel_type, nullptr);
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	GLint prev_read_fbo = 0, prev_draw_fbo = 0;
+	glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prev_read_fbo);
+	glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prev_draw_fbo);
+
+	GLuint fbos[2] = { 0, 0 };
+	glGenFramebuffers(2, fbos);
+
+	glBindFramebuffer(GL_READ_FRAMEBUFFER, fbos[0]);
+	glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_handle, 0);
+
+	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbos[1]);
+	glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, temp_texture, 0);
+
+	glBlitFramebuffer(
+		0, 0, m_width, m_height,
+		0, 0, m_width, m_height,
+		GL_COLOR_BUFFER_BIT, GL_NEAREST
+	);
+
+	glBindTexture(GL_TEXTURE_2D, m_handle);
+	glTexImage2D(GL_TEXTURE_2D, 0, internal_format, width, height, 0, pixel_format, pixel_type, nullptr);
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	glBindFramebuffer(GL_READ_FRAMEBUFFER, fbos[1]);
+	glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, temp_texture, 0);
+
+	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbos[0]);
+	glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_handle, 0);
+
+	if (width > m_width || height > m_height)
+	{
+		glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+		glClear(GL_COLOR_BUFFER_BIT);
+	}
+
+	const unsigned int copy_width  = (width  < m_width)  ? width  : m_width;
+	const unsigned int copy_height = (height < m_height) ? height : m_height;
+
+	glBlitFramebuffer(
+		0, 0, copy_width, copy_height,
+		0, 0, copy_width, copy_height,
+		GL_COLOR_BUFFER_BIT, GL_NEAREST
+	);
+
+	glDeleteFramebuffers(2, fbos);
+	glDeleteTextures(1, &temp_texture);
+
+	glBindFramebuffer(GL_READ_FRAMEBUFFER, prev_read_fbo);
+	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prev_draw_fbo);
+
+	m_width  = width;
+	m_height = height;
+
+	return true;
 }
 
 
