@@ -89,10 +89,8 @@ float Node2D::getRotation() const
 
 mth::Vec2 Node2D::getGlobalPosition()
 {
-	if (!m_parent) return m_position;
-
-	mth::Vec3 pos = getGlobalTransform().getMatrix()*mth::Vec3(m_position.x, m_position.y, 1);
-	return mth::Vec2(pos.x, pos.y);
+	const auto& mat = getGlobalTransform().getMatrix();
+	return mth::Vec2(mat[0][2], mat[1][2]);
 }
 
 float Node2D::getGlobalRotation()
