@@ -54,22 +54,9 @@ phy::CollisionData phy::CircleCollider2D::collideWithCircle(CircleCollider2D& ot
 
 	float radius1 = getRadius();
 	float radius2 = other.getRadius();
-
-	mth::Vec2 local_center1;
-	mth::Vec2 local_center2;
-
-	float angle1 = getGlobalRotation();
-	float angle2 = other.getGlobalRotation();
-	float cos1 = std::cos(angle1);
-	float sin1 = std::sin(angle1);
-	float cos2 = std::cos(angle2);
-	float sin2 = std::sin(angle2);
 	
-	mth::Vec2 rotated_center1 = mth::Vec2(local_center1.x*cos1 - local_center1.y*sin1, local_center1.x*sin1 + local_center1.y*cos1);
-	mth::Vec2 rotated_center2 = mth::Vec2(local_center2.x*cos2 - local_center2.y*sin2, local_center2.x*sin2 + local_center2.y*cos2);
-	
-	mth::Vec2 center1 = getGlobalPosition()       + rotated_center1;
-	mth::Vec2 center2 = other.getGlobalPosition() + rotated_center2;
+	mth::Vec2 center1 = getAABB().getCenter();
+	mth::Vec2 center2 = other.getAABB().getCenter();
 
 	mth::Vec2 delta = center2 - center1;
 	float distance_squared = delta.x*delta.x + delta.y*delta.y;
@@ -98,7 +85,7 @@ phy::CollisionData phy::CircleCollider2D::collideWithCircle(CircleCollider2D& ot
 	result.normal = delta / distance;
 	result.penetration_depth = radius_sum - distance;
 	
-	result.contact_point = center1 + result.normal*((radius1 + radius2)*0.5);
+	result.contact_point = center1 + result.normal*radius_sum*0.5;
 	
 	return result;
 }

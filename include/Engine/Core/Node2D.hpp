@@ -37,7 +37,7 @@ namespace eng::core
 
 	protected:
 		virtual void computeTransform();
-		void invalidateTransform();
+		virtual void invalidateTransform();
 
 	private:
 		mth::Vec2 m_origin;

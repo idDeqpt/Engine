@@ -57,6 +57,11 @@ namespace eng::phy
 			core::Node2D::computeTransform();
 			m_collider->getLocalTransform();
 		}
+		void invalidateTransform() override
+		{
+			core::Node2D::invalidateTransform();
+			if (m_collider) m_collider->invalidateAABB();
+		}
 	};
 
 	template<typename T, typename... Args>

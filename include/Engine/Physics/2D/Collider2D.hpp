@@ -44,6 +44,7 @@ namespace eng::phy
 		std::mutex& getMutex() {return m_aabb_mutex;}
 
 		virtual AABB getAABB() = 0;
+		void invalidateAABB() {m_aabb_need_update = true;}
 
 		virtual CollisionData collideWith(Collider2D& other) = 0;
 		virtual CollisionData collideWithCircle(CircleCollider2D& other) = 0;
