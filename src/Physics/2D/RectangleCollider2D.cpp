@@ -101,10 +101,10 @@ phy::CollisionData phy::RectangleCollider2D::collideWithCircle(CircleCollider2D&
 	float distance = std::sqrt(distance_squared);
 	if (distance < 0.0001f)
 	{
-		float left_dist   = std::abs(closest_local.x + rect_origin.x);
-		float right_dist  = std::abs(closest_local.x - (m_size.x - rect_origin.x));
-		float top_dist    = std::abs(closest_local.y + rect_origin.y);
-		float bottom_dist = std::abs(closest_local.y - (m_size.y - rect_origin.y));
+		float left_dist   = std::abs(half_size.x + local_delta.x);
+		float right_dist  = std::abs(half_size.x - local_delta.x);
+		float top_dist    = std::abs(half_size.y + local_delta.y);
+		float bottom_dist = std::abs(half_size.y - local_delta.y);
 		float min_dist = std::min({left_dist, right_dist, top_dist, bottom_dist});
 		
 		mth::Vec2 local_normal;
@@ -119,10 +119,11 @@ phy::CollisionData phy::RectangleCollider2D::collideWithCircle(CircleCollider2D&
 		
 		result.normal.x = local_normal.x*cos_a - local_normal.y*sin_a;
 		result.normal.y = local_normal.x*sin_a + local_normal.y*cos_a;
-		result.penetration_depth = circle_radius - min_dist;
+		result.penetration_depth = circle_radius + min_dist;
 		result.contact_point = closest_world;
 		return result;
 	}
+
 	
 	result.normal = diff/distance;
 	result.penetration_depth = circle_radius - distance;

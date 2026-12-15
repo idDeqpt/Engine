@@ -113,7 +113,9 @@ void PhysicsWorld::step(float delta)
 	m_in_step = true;
 	std::unordered_set<Pair2D, PairHash, PairEqual> current_frame_bodies_set;
 
-	//physics
+	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
+		m_bodies2d[i]->integrateVel(delta);
+
 	m_collision_detector->rebuildTree(m_bodies2d);
 	m_collision_detector->updateCollisions();
 
@@ -121,18 +123,16 @@ void PhysicsWorld::step(float delta)
 	for (unsigned int i = 0; i < first_collisions.size(); i++)
 		current_frame_bodies_set.insert({first_collisions[i].bodies[0], first_collisions[i].bodies[1]});
 
-	unsigned int VELOCITY_ITERATIONS = 8;
+	const unsigned int VELOCITY_ITERATIONS = 12;
 	for (unsigned int v = 0; v < VELOCITY_ITERATIONS; v++)
 		for (unsigned int j = 0; j < first_collisions.size(); j++)
 			first_collisions[j].bodies[0]->resolveCollisionVelWith(first_collisions[j], *first_collisions[j].bodies[1]);
 
 	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
-		m_bodies2d[i]->integrateVel(delta);
-
-	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
 		m_bodies2d[i]->integratePos(delta);
 	
-	unsigned int POSITION_ITERATIONS = 8;
+	const unsigned int POSITION_ITERATIONS = 16;
+	const float POS_CORRECTION_FACTOR = 0.5;
 	for (unsigned int p = 0; p < POSITION_ITERATIONS; p++)
 	{
 		m_collision_detector->updateTree();
@@ -144,9 +144,8 @@ void PhysicsWorld::step(float delta)
 		
 		if (collisions.empty()) break;
 		
-		float iter_ratio = 1.0 - (float(p)/POSITION_ITERATIONS);
 		for (unsigned int i = 0; i < collisions.size(); i++)
-			collisions[i].bodies[0]->resolveCollisionPosWith(collisions[i], iter_ratio, *collisions[i].bodies[1]);
+			collisions[i].bodies[0]->resolveCollisionPosWith(collisions[i], POS_CORRECTION_FACTOR, *collisions[i].bodies[1]);
 	}
 
 	//triggers
