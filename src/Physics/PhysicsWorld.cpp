@@ -184,8 +184,8 @@ void PhysicsWorld::step(float delta)
 	for (auto b : m_pending_remove)
 	{
 		for (auto it = current_frame_bodies_set.begin(); it != current_frame_bodies_set.end(); )
-			if ((b->isDestroyed()) || (it->first == b) || (it->second == b))
-				current_frame_bodies_set.erase(it);
+			if (it->first->isDestroyed() || it->second->isDestroyed() || (it->first == b) || (it->second == b))
+				it = current_frame_bodies_set.erase(it);
 			else
 				it++;
 		removeBody(*b);
