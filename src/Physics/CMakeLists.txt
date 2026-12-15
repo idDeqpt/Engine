@@ -9,7 +9,6 @@ target_sources(EnginePhysics PRIVATE
 	2D/CircleCollider2D.cpp
 	2D/Collider2D.cpp
 	2D/CollisionData.cpp
-	2D/CollisionDetector2D.cpp
 	2D/RectangleCollider2D.cpp
 	2D/RigidBody2D.cpp
 	2D/SimpleCollisionDetectors2D.cpp

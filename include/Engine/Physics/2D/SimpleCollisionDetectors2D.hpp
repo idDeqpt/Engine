@@ -19,8 +19,9 @@ namespace eng::phy
 
 		void rebuildTree(std::vector<PhysicsBody2D*>& bodies) override;
 		void updateTree() override;
-		
-		void updateCollisions() override;
+
+		void updateBroadphase() override;
+		void updateNarrowphase() override;
 
 	protected:
 		unsigned int m_frame;
@@ -35,8 +36,9 @@ namespace eng::phy
 
 		void rebuildTree(std::vector<PhysicsBody2D*>& bodies) override;
 		void updateTree() override;
-		
-		void updateCollisions() override;
+
+		void updateBroadphase() override;
+		void updateNarrowphase() override;
 
 	protected:
 		std::vector<PhysicsBody2D*> m_bodies;

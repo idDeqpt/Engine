@@ -153,7 +153,8 @@ void PhysicsWorld::step(float delta)
 		m_bodies2d[i]->integrateVel(delta);
 
 	m_collision_detector->rebuildTree(m_bodies2d);
-	m_collision_detector->updateCollisions();
+	m_collision_detector->updateBroadphase();
+	m_collision_detector->updateNarrowphase();
 
 	const auto& first_collisions = m_collision_detector->getCollisions();
 	current_frame_bodies.reserve(first_collisions.size());
@@ -168,12 +169,14 @@ void PhysicsWorld::step(float delta)
 	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
 		m_bodies2d[i]->integratePos(delta);
 	
+	m_collision_detector->updateTree();
+	m_collision_detector->updateBroadphase();
+
 	const unsigned int POSITION_ITERATIONS = 16;
 	const float POS_CORRECTION_FACTOR = 0.5;
 	for (unsigned int p = 0; p < POSITION_ITERATIONS; p++)
 	{
-		m_collision_detector->updateTree();
-		m_collision_detector->updateCollisions();
+		m_collision_detector->updateNarrowphase();
 		
 		const auto& collisions = m_collision_detector->getCollisions();
 		for (unsigned int i = 0; i < collisions.size(); i++)

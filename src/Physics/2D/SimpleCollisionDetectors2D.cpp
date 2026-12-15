@@ -9,28 +9,32 @@
 #include <vector>
 
 
-namespace eng
+namespace eng::phy
 {
 
-phy::BVHCollisionDetector2D::BVHCollisionDetector2D():
+BVHCollisionDetector2D::BVHCollisionDetector2D():
 	m_frame(0) {}
 
 
-void phy::BVHCollisionDetector2D::rebuildTree(std::vector<PhysicsBody2D*>& bodies)
+void BVHCollisionDetector2D::rebuildTree(std::vector<PhysicsBody2D*>& bodies)
 {
 	m_bvh.rebuild(bodies);
 }
 
-void phy::BVHCollisionDetector2D::updateTree()
+void BVHCollisionDetector2D::updateTree()
 {
 	m_bvh.expand();
 }
 
 
-void phy::BVHCollisionDetector2D::updateCollisions()
+void BVHCollisionDetector2D::updateBroadphase()
+{
+	m_bvh.updateAABBCollisions();
+}
+
+void BVHCollisionDetector2D::updateNarrowphase()
 {
 	m_collisions_buffer.clear();
-	m_bvh.updateAABBCollisions();
 	const auto& pairs = m_bvh.getLastAABBCollisions();
 	
 	for (unsigned int i = 0; i < pairs.size(); i++)
@@ -47,23 +51,29 @@ void phy::BVHCollisionDetector2D::updateCollisions()
 
 
 
-phy::MultiThreadCollisionDetector2D::MultiThreadCollisionDetector2D(unsigned int threads_count)
+MultiThreadCollisionDetector2D::MultiThreadCollisionDetector2D(unsigned int threads_count)
 {
 	m_threads.resize(threads_count);
 }
 
 
-void phy::MultiThreadCollisionDetector2D::rebuildTree(std::vector<PhysicsBody2D*>& bodies)
+void MultiThreadCollisionDetector2D::rebuildTree(std::vector<PhysicsBody2D*>& bodies)
 {
 	m_bodies = bodies;
 }
 
-void phy::MultiThreadCollisionDetector2D::updateTree()
+void MultiThreadCollisionDetector2D::updateTree()
 {
+
 }
 
 
-void phy::MultiThreadCollisionDetector2D::updateCollisions()
+void MultiThreadCollisionDetector2D::updateBroadphase()
+{
+	
+}
+
+void MultiThreadCollisionDetector2D::updateNarrowphase()
 {
 	if (m_bodies.size() != m_last_bodies_count)
 	{
@@ -112,7 +122,7 @@ void phy::MultiThreadCollisionDetector2D::updateCollisions()
 		);
 }
 
-void phy::MultiThreadCollisionDetector2D::updateThreadsIndexes(unsigned int bodies_count)
+void MultiThreadCollisionDetector2D::updateThreadsIndexes(unsigned int bodies_count)
 {
 	m_threads_last_indexes.resize(m_threads.size() + 1);
 	m_threads_last_indexes[0] = 0;
@@ -130,4 +140,4 @@ void phy::MultiThreadCollisionDetector2D::updateThreadsIndexes(unsigned int bodi
 	}
 }
 
-} //namespace eng
+} //namespace eng::phy

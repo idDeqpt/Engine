@@ -101,7 +101,8 @@ void phy::BVH::expandRecursive(int node_id)
 
 	if (node.isLeaf())
 	{
-		node.setAABB(node.getBody()->getAABB());
+		const auto& aabb = node.getBody()->getAABB();
+		node.setAABB(Collider2D::AABB(aabb.getMin() - 2, aabb.getMax() + 2));
 		return;
 	}
 

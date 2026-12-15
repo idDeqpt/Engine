@@ -40,7 +40,8 @@ void phy::BVHNode::setRightId(const int& right)
 void phy::BVHNode::setBody(PhysicsBody2D* body)
 {
 	m_body = body;
-	m_aabb = body->getAABB();
+	const auto& aabb = body->getAABB();
+	m_aabb = Collider2D::AABB(aabb.getMin() - 2, aabb.getMax() + 2);
 }
 
 void phy::BVHNode::setAABB(const Collider2D::AABB& aabb)

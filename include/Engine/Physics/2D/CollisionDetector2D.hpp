@@ -17,8 +17,10 @@ namespace eng::phy
 		virtual void rebuildTree(std::vector<PhysicsBody2D*>& bodies) = 0;
 		virtual void updateTree() = 0;
 
-		virtual void updateCollisions() = 0;
-		const std::vector<CollisionData>& getCollisions() const;
+		virtual void updateBroadphase() = 0;
+		virtual void updateNarrowphase() = 0;
+
+		const std::vector<CollisionData>& getCollisions() const {return m_collisions_buffer;}
 
 	protected:
 		std::vector<CollisionData> m_collisions_buffer;
