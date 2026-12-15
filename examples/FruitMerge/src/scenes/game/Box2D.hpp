@@ -29,6 +29,7 @@ public:
 	{
 		const float border_width = 20;
 		const float w_size = m_right_bound - m_left_bound;
+		const float restitution = 0.3;
 
 		auto col = setCollider<eng::phy::RectangleCollider2D>();
 		col->setSize(eng::mth::Vec2(w_size*1.2, m_height*1.3));
@@ -40,6 +41,7 @@ public:
 
 		auto b = addChild<eng::phy::StaticBody2D>("floor");
 		b->setPosition(eng::mth::Vec2(0, 200 + border_width/2));
+		b->setRestitution(restitution);
 		sh = b->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::RECTANGLE);
 		sh->setSize(eng::mth::Vec2(w_size + border_width, border_width));
 		sh->setColor(eng::gfx::Color(0, 0, 255));
@@ -48,6 +50,7 @@ public:
 
 		b = addChild<eng::phy::StaticBody2D>("left_side");
 		b->setPosition(eng::mth::Vec2(m_left_bound - border_width/2, border_width/4));
+		b->setRestitution(restitution);
 		sh = b->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::RECTANGLE);
 		sh->setSize(eng::mth::Vec2(border_width, m_height + border_width/2));
 		sh->setColor(eng::gfx::Color(0, 0, 255));
@@ -56,6 +59,7 @@ public:
 
 		b = addChild<eng::phy::StaticBody2D>("right_side");
 		b->setPosition(eng::mth::Vec2(m_right_bound + border_width/2, border_width/4));
+		b->setRestitution(restitution);
 		sh = b->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::RECTANGLE);
 		sh->setSize(eng::mth::Vec2(border_width, m_height + border_width/2));
 		sh->setColor(eng::gfx::Color(0, 0, 255));
