@@ -5,49 +5,52 @@
 #include <Engine/System/ButtonDevice.hpp>
 
 
-namespace eng
+namespace eng::sys
 {
 
-sys::Keyboard::Keyboard(core::SignalBus& sbus):
+Keyboard::Keyboard(core::SignalBus& sbus):
 	m_sbus(sbus),
-	sys::ButtonDevice<348>() {}
+	ButtonDevice<349>() {}
 
 
-bool sys::Keyboard::isPressed(Keyboard::Key key)
+bool Keyboard::isPressed(Keyboard::Key key)
 {
 	return ButtonDevice::isPressed(int(key));
 }
 
-bool sys::Keyboard::isJustPressed(Keyboard::Key key)
+bool Keyboard::isJustPressed(Keyboard::Key key)
 {
 	return ButtonDevice::isJustPressed(int(key));
 }
 
-bool sys::Keyboard::isReleased(Keyboard::Key key)
+bool Keyboard::isReleased(Keyboard::Key key)
 {
 	return ButtonDevice::isReleased(int(key));
 }
 
-bool sys::Keyboard::isJustReleased(Keyboard::Key key)
+bool Keyboard::isJustReleased(Keyboard::Key key)
 {
 	return ButtonDevice::isJustReleased(int(key));
 }
 
 
-void sys::Keyboard::action_handler(int key, int scancode, int action, int mode)
+void Keyboard::action_handler(int key, int scancode, int action, int mode)
 {
+	unsigned int key_i = key;
+	if (key == -1) key_i = 0;
+
 	if (action == Action::PRESSED)
 	{
-		m_buttons_states[key] = {true,  m_current_frame};
-		m_sbus.emit<Keyboard::Key>("keyboard_just_pressed", Keyboard::Key(key));
+		m_buttons_states[key_i] = {true,  m_current_frame};
+		m_sbus.emit<Keyboard::Key>("keyboard_just_pressed", static_cast<Keyboard::Key>(key_i));
 	}
 	else if (action == Action::RELEASED)
 	{
-		m_buttons_states[key] = {false, m_current_frame};
-		m_sbus.emit<Keyboard::Key>("keyboard_just_released", Keyboard::Key(key));
+		m_buttons_states[key_i] = {false, m_current_frame};
+		m_sbus.emit<Keyboard::Key>("keyboard_just_released", static_cast<Keyboard::Key>(key_i));
 	}
 	else if (action == Action::REPEATED)
-		m_sbus.emit<Keyboard::Key>("keyboard_repeated", Keyboard::Key(key));
+		m_sbus.emit<Keyboard::Key>("keyboard_repeated", static_cast<Keyboard::Key>(key_i));
 }
 
-} //namespace eng>
+} //namespace eng::sys

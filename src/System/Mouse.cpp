@@ -6,70 +6,70 @@
 #include <Engine/Math/Vec.hpp>
 
 
-namespace eng
+namespace eng::sys
 {
 
-sys::Mouse::Mouse(core::SignalBus& sbus):
+Mouse::Mouse(core::SignalBus& sbus):
 	m_moved(false),
 	m_sbus(sbus),
-	sys::ButtonDevice<8>(),
-	sys::AxisDevice<3>() {}
+	ButtonDevice<8>(),
+	AxisDevice<3>() {}
 
 
-bool sys::Mouse::isPressed(Mouse::Button button)
+bool Mouse::isPressed(Mouse::Button button)
 {
 	return ButtonDevice::isPressed(int(button));
 }
 
-bool sys::Mouse::isJustPressed(Mouse::Button button)
+bool Mouse::isJustPressed(Mouse::Button button)
 {
 	return ButtonDevice::isJustPressed(int(button));
 }
 
-bool sys::Mouse::isReleased(Mouse::Button button)
+bool Mouse::isReleased(Mouse::Button button)
 {
 	return ButtonDevice::isReleased(int(button));
 }
 
-bool sys::Mouse::isJustReleased(Mouse::Button button)
+bool Mouse::isJustReleased(Mouse::Button button)
 {
 	return ButtonDevice::isJustReleased(int(button));
 }
 
 
-bool sys::Mouse::moved()
+bool Mouse::moved()
 {
 	return ((m_axes_states[Mouse::Axis::X].last_change_frame == m_current_frame) || (m_axes_states[Mouse::Axis::Y].last_change_frame == m_current_frame));
 }
 
-mth::Vec2 sys::Mouse::getPosition()
+mth::Vec2 Mouse::getPosition()
 {
 	return mth::Vec2(m_axes_states[Mouse::Axis::X].value, m_axes_states[Mouse::Axis::Y].value);
 }
 
-mth::Vec2 sys::Mouse::getDelta()
+mth::Vec2 Mouse::getDelta()
 {
 	return mth::Vec2(m_axes_states[Mouse::Axis::X].delta, m_axes_states[Mouse::Axis::Y].delta);
 }
 
 
-bool sys::Mouse::axisChanged(Mouse::Axis axis)
+bool Mouse::axisChanged(Mouse::Axis axis)
 {
 	return AxisDevice::axisChanged(int(axis));
 }
 
-float sys::Mouse::getValue(Mouse::Axis axis)
+float Mouse::getValue(Mouse::Axis axis)
 {
 	return AxisDevice::getValue(int(axis));
 }
 
-float sys::Mouse::getDelta(Mouse::Axis axis)
+float Mouse::getDelta(Mouse::Axis axis)
 {
 	return AxisDevice::getDelta(int(axis));
 }
 
 
-void sys::Mouse::click_handler(int button, int action, int mode)
+void Mouse::click_handler(int button, int action, int mode)
 {
 	if (action == Action::PRESSED)
 	{
@@ -81,13 +81,13 @@ void sys::Mouse::click_handler(int button, int action, int mode)
 	else if (action == Action::RELEASED)
 	{
 		m_buttons_states[button] = {false, m_current_frame};
-		m_sbus.emit<Mouse::Button>("mouse_pressed", Mouse::Button(button));
+		m_sbus.emit<Mouse::Button>("mouse_released", Mouse::Button(button));
 		if (isJustReleased(Mouse::Button(button)))
-			m_sbus.emit<Mouse::Button>("mouse_just_pressed", Mouse::Button(button));
+			m_sbus.emit<Mouse::Button>("mouse_just_released", Mouse::Button(button));
 	}
 }
 
-void sys::Mouse::move_handler(int x, int y)
+void Mouse::move_handler(int x, int y)
 {
 	float last_x = m_axes_states[Mouse::Axis::X].value;
 	float last_y = m_axes_states[Mouse::Axis::Y].value;
@@ -110,10 +110,10 @@ void sys::Mouse::move_handler(int x, int y)
 	m_sbus.emit<mth::Vec2, mth::Vec2>("mouse_moved", pos, delta);
 }
 
-void sys::Mouse::nextFrame()
+void Mouse::nextFrame()
 {
 	InputDevice::nextFrame();
 	m_moved = false;
 }
 
-} //namespace eng>
+} //namespace eng::sys

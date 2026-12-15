@@ -11,11 +11,13 @@ namespace eng::core
 
 namespace eng::sys
 {
-	class ENGINE_EXPORT Keyboard : public ButtonDevice<348>
+	class ENGINE_EXPORT Keyboard : public ButtonDevice<349>
 	{
 	public:
-		enum Key
+		enum class Key
 		{
+			UNKNOWN = 0,
+
 			//Printable keys
 			SPACE      = 32,
 			APOSTROPHE = 39,
