@@ -38,10 +38,6 @@ phy::Collider2D::AABB phy::CircleCollider2D::getAABB()
 
 phy::CollisionData phy::CircleCollider2D::collideWith(Collider2D& other)
 {
-	std::unique_lock<std::mutex> lock1(m_aabb_mutex, std::defer_lock);
-    std::unique_lock<std::mutex> lock2(other.getMutex(), std::defer_lock);
-    std::lock(lock1, lock2);
-    
 	CollisionData data = other.collideWithCircle(*this);
 	if (data.colliders[0] == this) 
 		return data;
@@ -98,23 +94,19 @@ phy::CollisionData phy::CircleCollider2D::collideWithRectangle(RectangleCollider
 
 void phy::CircleCollider2D::updateAABB()
 {
-	if (m_aabb_need_update.load())
+	if (m_aabb_need_update)
 	{
-		std::lock_guard<std::mutex> lock(m_aabb_mutex);
-		if (m_aabb_need_update.load())
+		mth::Vec2 local_center = getOrigin();
+		mth::Vec2 global_center = getGlobalPosition();
+		if ((local_center.x != 0) || (local_center.y != 0))
 		{
-			mth::Vec2 local_center = getOrigin();
-			mth::Vec2 global_center = getGlobalPosition();
-			if ((local_center.x != 0) || (local_center.y != 0))
-			{
-				float cos = std::cos(getGlobalRotation());
-				float sin = std::sin(getGlobalRotation());
-				mth::Vec2 rotated_center = mth::Vec2(local_center.x*cos - local_center.y*sin, local_center.x*sin + local_center.y*cos);
-				global_center += rotated_center;
-			}
-			m_cached_aabb = AABB(global_center - m_radius, global_center + m_radius);
-			m_aabb_need_update = false;
+			float cos = std::cos(getGlobalRotation());
+			float sin = std::sin(getGlobalRotation());
+			mth::Vec2 rotated_center = mth::Vec2(local_center.x*cos - local_center.y*sin, local_center.x*sin + local_center.y*cos);
+			global_center += rotated_center;
 		}
+		m_cached_aabb = AABB(global_center - m_radius, global_center + m_radius);
+		m_aabb_need_update = false;
 	}
 }
 

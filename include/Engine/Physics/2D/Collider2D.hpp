@@ -6,9 +6,6 @@
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Math/Vec.hpp>
 
-#include <atomic>
-#include <mutex>
-
 namespace eng::phy
 {
 	class CircleCollider2D;
@@ -40,8 +37,6 @@ namespace eng::phy
 
 		Collider2D() : core::Node2D() {}
 		virtual ~Collider2D() = default;
-		
-		std::mutex& getMutex() {return m_aabb_mutex;}
 
 		virtual AABB getAABB() = 0;
 		void invalidateAABB() {m_aabb_need_update = true;}
@@ -51,9 +46,8 @@ namespace eng::phy
 		virtual CollisionData collideWithRectangle(RectangleCollider2D& other) = 0;
 
 	protected:
-		std::atomic<bool> m_aabb_need_update = true;
+		bool m_aabb_need_update = true;
 		AABB m_cached_aabb;
-		std::mutex m_aabb_mutex;
 
 		virtual void updateAABB() = 0;
 

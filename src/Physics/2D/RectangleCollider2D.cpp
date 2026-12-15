@@ -37,10 +37,6 @@ phy::Collider2D::AABB phy::RectangleCollider2D::getAABB()
 
 phy::CollisionData phy::RectangleCollider2D::collideWith(Collider2D& other)
 {
-	std::unique_lock<std::mutex> lock1(m_aabb_mutex, std::defer_lock);
-    std::unique_lock<std::mutex> lock2(other.getMutex(), std::defer_lock);
-    std::lock(lock1, lock2);
-
 	CollisionData data = other.collideWithRectangle(*this);
 	if (data.colliders[0] == this) 
 		return data;
@@ -141,40 +137,36 @@ phy::CollisionData phy::RectangleCollider2D::collideWithRectangle(RectangleColli
 
 void phy::RectangleCollider2D::updateAABB()
 {
-	if (m_aabb_need_update.load())
+	if (m_aabb_need_update)
 	{
-		std::lock_guard<std::mutex> lock(m_aabb_mutex);
-		if (m_aabb_need_update.load())
+		mth::Vec2 local_points[4] = {
+			mth::Vec2(-m_size.x*0.5, -m_size.y*0.5),
+			mth::Vec2( m_size.x*0.5, -m_size.y*0.5),
+			mth::Vec2( m_size.x*0.5,  m_size.y*0.5),
+			mth::Vec2(-m_size.x*0.5,  m_size.y*0.5)
+		};
+		
+		mth::Vec2 global_points[4];
+		for (int i = 0; i < 4; ++i)
 		{
-			mth::Vec2 local_points[4] = {
-				mth::Vec2(-m_size.x*0.5, -m_size.y*0.5),
-				mth::Vec2( m_size.x*0.5, -m_size.y*0.5),
-				mth::Vec2( m_size.x*0.5,  m_size.y*0.5),
-				mth::Vec2(-m_size.x*0.5,  m_size.y*0.5)
-			};
-			
-			mth::Vec2 global_points[4];
-			for (int i = 0; i < 4; ++i)
-			{
-				mth::Vec3 point(local_points[i].x, local_points[i].y, 1.0f);
-				mth::Vec3 transformed = getGlobalTransform().getMatrix()*point;
-				global_points[i] = mth::Vec2(transformed.x, transformed.y);
-			}
-			
-			mth::Vec2 min = global_points[0];
-			mth::Vec2 max = global_points[0];
-			
-			for (int i = 1; i < 4; ++i)
-			{
-				min.x = std::min(min.x, global_points[i].x);
-				min.y = std::min(min.y, global_points[i].y);
-				max.x = std::max(max.x, global_points[i].x);
-				max.y = std::max(max.y, global_points[i].y);
-			}
-			
-			m_cached_aabb = {min, max};
-			m_aabb_need_update = false;
+			mth::Vec3 point(local_points[i].x, local_points[i].y, 1.0f);
+			mth::Vec3 transformed = getGlobalTransform().getMatrix()*point;
+			global_points[i] = mth::Vec2(transformed.x, transformed.y);
 		}
+		
+		mth::Vec2 min = global_points[0];
+		mth::Vec2 max = global_points[0];
+		
+		for (int i = 1; i < 4; ++i)
+		{
+			min.x = std::min(min.x, global_points[i].x);
+			min.y = std::min(min.y, global_points[i].y);
+			max.x = std::max(max.x, global_points[i].x);
+			max.y = std::max(max.y, global_points[i].y);
+		}
+		
+		m_cached_aabb = {min, max};
+		m_aabb_need_update = false;
 	}
 }
 

@@ -75,6 +75,9 @@ void phy::MultiThreadCollisionDetector2D::updateCollisions()
 	m_collisions_buffer.reserve(m_bodies.size());
 	
 	if (m_bodies.size() <= 1) return;
+
+	for (unsigned int i = 0; i < m_bodies.size(); i++)
+		(void)m_bodies[i]->getAABB();
 	
 	std::vector<std::vector<CollisionData>> thread_results(m_threads.size());
 	
