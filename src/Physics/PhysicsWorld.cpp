@@ -36,9 +36,45 @@ struct PairEqual
 {
 	bool operator()(const eng::phy::PhysicsWorld::Pair2D& lhs, const eng::phy::PhysicsWorld::Pair2D& rhs) const
 	{
-		return (((lhs.first == rhs.first) && (lhs.second == rhs.second)) ||
+		return (((lhs.first == rhs.first)  && (lhs.second == rhs.second)) ||
 				((lhs.first == rhs.second) && (lhs.second == rhs.first)));
 	}
+};
+
+class PairsCollector
+{
+public:
+	using Pair2D = eng::phy::PhysicsWorld::Pair2D;
+	using iterator       = std::vector<Pair2D>::iterator;
+	using const_iterator = std::vector<Pair2D>::const_iterator;
+
+	iterator       begin()        { return m_pairs.begin();  }
+	iterator       end()          { return m_pairs.end();    }
+	const_iterator begin()  const { return m_pairs.begin();  }
+	const_iterator end()    const { return m_pairs.end();    }
+
+	iterator erase(iterator it)
+	{
+		m_set.erase(*it);
+		return m_pairs.erase(it);
+	}
+
+	void reserve(std::size_t n) { m_pairs.reserve(n); m_set.reserve(n); }
+
+	void add(const Pair2D& pair)
+	{
+		if (m_set.insert(pair).second)
+			m_pairs.push_back(pair);
+	}
+
+	bool has(const Pair2D& pair) const
+	{
+		return m_set.find(pair) != m_set.end();
+	}
+
+private:
+	std::vector<Pair2D> m_pairs;
+	std::unordered_set<Pair2D, PairHash, PairEqual> m_set;
 };
 
 } //namespace
@@ -111,7 +147,7 @@ void PhysicsWorld::update(float delta)
 void PhysicsWorld::step(float delta)
 {
 	m_in_step = true;
-	std::unordered_set<Pair2D, PairHash, PairEqual> current_frame_bodies_set;
+	PairsCollector current_frame_bodies;
 
 	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
 		m_bodies2d[i]->integrateVel(delta);
@@ -120,8 +156,9 @@ void PhysicsWorld::step(float delta)
 	m_collision_detector->updateCollisions();
 
 	const auto& first_collisions = m_collision_detector->getCollisions();
+	current_frame_bodies.reserve(first_collisions.size());
 	for (unsigned int i = 0; i < first_collisions.size(); i++)
-		current_frame_bodies_set.insert({first_collisions[i].bodies[0], first_collisions[i].bodies[1]});
+		current_frame_bodies.add({first_collisions[i].bodies[0], first_collisions[i].bodies[1]});
 
 	const unsigned int VELOCITY_ITERATIONS = 12;
 	for (unsigned int v = 0; v < VELOCITY_ITERATIONS; v++)
@@ -140,7 +177,7 @@ void PhysicsWorld::step(float delta)
 		
 		const auto& collisions = m_collision_detector->getCollisions();
 		for (unsigned int i = 0; i < collisions.size(); i++)
-			current_frame_bodies_set.insert({collisions[i].bodies[0], collisions[i].bodies[1]});
+			current_frame_bodies.add({collisions[i].bodies[0], collisions[i].bodies[1]});
 		
 		if (collisions.empty()) break;
 		
@@ -149,24 +186,25 @@ void PhysicsWorld::step(float delta)
 	}
 
 	//triggers
-	std::unordered_set<Pair2D, PairHash, PairEqual> prev_set;
+	PairsCollector prev_set;
+	prev_set.reserve(m_previous_frame_bodies2d.size());
 	for (const auto& p : m_previous_frame_bodies2d)
-		prev_set.insert(p);
+		prev_set.add(p);
 
 	for (const auto& p : prev_set)
 	{
 		if (p.first->isDestroyed() || p.second->isDestroyed()) continue;
-		if (current_frame_bodies_set.find(p) == current_frame_bodies_set.end())
+		if (!current_frame_bodies.has(p))
 		{
 			p.first->onCollisionExit(*p.second);
 			p.second->onCollisionExit(*p.first);
 		}
 	}
 
-	for (const auto& p : current_frame_bodies_set)
+	for (const auto& p : current_frame_bodies)
 	{
 		if (p.first->isDestroyed() || p.second->isDestroyed()) continue;
-		if (prev_set.find(p) != prev_set.end())
+		if (prev_set.has(p))
 		{
 			p.first->onCollisionStay(*p.second);
 			p.second->onCollisionStay(*p.first);
@@ -182,9 +220,9 @@ void PhysicsWorld::step(float delta)
 	for (auto b : m_pending_add) addBody(*b);
 	for (auto b : m_pending_remove)
 	{
-		for (auto it = current_frame_bodies_set.begin(); it != current_frame_bodies_set.end(); )
+		for (auto it = current_frame_bodies.begin(); it != current_frame_bodies.end(); )
 			if (it->first->isDestroyed() || it->second->isDestroyed() || (it->first == b) || (it->second == b))
-				it = current_frame_bodies_set.erase(it);
+				it = current_frame_bodies.erase(it);
 			else
 				it++;
 		removeBody(*b);
@@ -192,7 +230,7 @@ void PhysicsWorld::step(float delta)
 	m_pending_add.clear();
 	m_pending_remove.clear();
 
-	m_previous_frame_bodies2d.assign(current_frame_bodies_set.begin(), current_frame_bodies_set.end());
+	m_previous_frame_bodies2d.assign(current_frame_bodies.begin(), current_frame_bodies.end());
 }
 
 } //namespace eng::phy
