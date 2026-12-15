@@ -9,9 +9,7 @@
 #include <vector>
 #include <map>
 
-struct FT_LibraryRec_;
 struct FT_FaceRec_;
-typedef struct FT_LibraryRec_* FT_Library;
 typedef struct FT_FaceRec_*  FT_Face;
 
 namespace eng::gfx
@@ -56,13 +54,6 @@ namespace eng::gfx
 
 		void createFrame(unsigned int size);
 		bool loadChar(unsigned char character, unsigned int size);
-
-		static bool s_inited;
-		static unsigned int s_fonts_count;
-		static FT_Library s_lib;
-
-		static void initialize();
-		static void finalize();
 	};
 }
 

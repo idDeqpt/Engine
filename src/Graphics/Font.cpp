@@ -12,43 +12,53 @@
 #include <map>
 
 
-namespace eng
+namespace
 {
 
-bool gfx::Font::s_inited = false;
-unsigned int gfx::Font::s_fonts_count = 0;
-FT_Library gfx::Font::s_lib;
-
-
-void gfx::Font::initialize()
+class
 {
-	if (!s_inited)
-		FT_Init_FreeType(&s_lib);
-}
+public:
+	void incFont()
+	{
+		if (!m_fonts_count++)
+			FT_Init_FreeType(&m_lib);
+	}
+	void decFont()
+	{
+		if (!--m_fonts_count)
+			FT_Done_FreeType(m_lib);
+	}
 
-void gfx::Font::finalize()
+	FT_Library getLibrary()
+	{
+		return m_lib;
+	}
+
+protected:
+	unsigned int m_fonts_count;
+	FT_Library m_lib;
+} FreetypeScopeInst;
+
+} //namespace
+
+
+namespace eng::gfx
 {
-	if (!s_fonts_count)
-		FT_Done_FreeType(s_lib);
-}
 
-
-gfx::Font::Font():
+Font::Font():
 	m_face(nullptr)
 {
-	s_fonts_count++;
-	Font::initialize();
+	FreetypeScopeInst.incFont();
 }
 
-gfx::Font::~Font()
+Font::~Font()
 {
-
-	s_fonts_count--;
-	Font::finalize();
+	remove();
+	FreetypeScopeInst.decFont();
 }
 
 
-void gfx::Font::remove()
+void Font::remove()
 {
 	if (m_face != nullptr)
 	{
@@ -58,17 +68,17 @@ void gfx::Font::remove()
 }
 
 
-bool gfx::Font::loadFromFile(std::initializer_list<std::string> paths)
+bool Font::loadFromFile(std::initializer_list<std::string> paths)
 {
 	return loadFromFile(*paths.begin());
 }
 
-bool gfx::Font::loadFromFile(const std::string& path)
+bool Font::loadFromFile(const std::string& path)
 {
 	remove();
 
 	FT_Face face;
-	if (FT_New_Face(s_lib, path.c_str(), 0, &face))
+	if (FT_New_Face(FreetypeScopeInst.getLibrary(), path.c_str(), 0, &face))
 		return false;
 	m_face = face;
 
@@ -76,13 +86,13 @@ bool gfx::Font::loadFromFile(const std::string& path)
 }
 
 
-gfx::Texture* gfx::Font::getTexture(unsigned int size)
+Texture* Font::getTexture(unsigned int size)
 {
 	createFrame(size);
 	return &(m_frames[size].texture);
 }
 
-gfx::Font::Character gfx::Font::getCharacter(unsigned char character, unsigned int size)
+Font::Character Font::getCharacter(unsigned char character, unsigned int size)
 {
 	createFrame(size);
 	for (unsigned int i = 0; i < m_frames[size].characters.size(); i++)
@@ -95,7 +105,7 @@ gfx::Font::Character gfx::Font::getCharacter(unsigned char character, unsigned i
 	return Font::Character();
 }
 
-unsigned int gfx::Font::getLoadedCharactersCount(unsigned int size)
+unsigned int Font::getLoadedCharactersCount(unsigned int size)
 {
 	createFrame(size);
 	return m_frames[size].characters.size();
@@ -103,7 +113,7 @@ unsigned int gfx::Font::getLoadedCharactersCount(unsigned int size)
 
 
 
-void gfx::Font::createFrame(unsigned int size)
+void Font::createFrame(unsigned int size)
 {
 	auto it = m_frames.find(size);
 	if (it != m_frames.end())
@@ -114,11 +124,15 @@ void gfx::Font::createFrame(unsigned int size)
 }
 
 
-bool gfx::Font::loadChar(unsigned char character, unsigned int size)
+bool Font::loadChar(unsigned char character, unsigned int size)
 {
+	if (!m_face)
+		return false;
+
 	createFrame(size);
 	FT_Set_Pixel_Sizes(m_face, 0, size);
-	if (FT_Load_Char(m_face, character, FT_LOAD_RENDER)) return false;
+	if (FT_Load_Char(m_face, character, FT_LOAD_RENDER))
+		return false;
 
 	unsigned int right_pos = m_frames[size].texture.getSize().x;
 	unsigned int new_size = right_pos + m_face->glyph->bitmap.width;
@@ -157,7 +171,7 @@ bool gfx::Font::loadChar(unsigned char character, unsigned int size)
 }
 
 
-gfx::Font::Character::Character():
+Font::Character::Character():
 	value(0),
 	bearingX(0),
 	bearingY(0),
@@ -166,4 +180,4 @@ gfx::Font::Character::Character():
 	advance(0),
 	shift_into_tex(0) {}
 
-} //namespace eng
+} //namespace eng::gfx

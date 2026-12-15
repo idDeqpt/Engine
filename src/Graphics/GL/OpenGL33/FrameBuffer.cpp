@@ -79,9 +79,10 @@ void FrameBuffer::create(unsigned int buffers_count, gl::PixelFormat* formats)
 
 void FrameBuffer::remove()
 {
-	if (m_handle)              glDeleteFramebuffers(1, &m_handle);
-	if (m_depth_buffer_handle) glDeleteRenderbuffers(1, &m_depth_buffer_handle);
-	if (m_buffer_textures)     delete[] m_buffer_textures;
+	if (m_handle)              {glDeleteFramebuffers(1,  &m_handle);              m_handle = 0;}
+	if (m_depth_buffer_handle) {glDeleteRenderbuffers(1, &m_depth_buffer_handle); m_depth_buffer_handle = 0;}
+	if (m_buffer_textures)     {delete[] m_buffer_textures;                       m_buffer_textures = nullptr;}
+	m_color_buffers_count = 0;
 }
 
 

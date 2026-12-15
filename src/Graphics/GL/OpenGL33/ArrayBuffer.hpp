@@ -23,12 +23,12 @@ namespace eng::gfx::gl::OpenGL33
         void draw(PrimitiveType p_type, unsigned int first, unsigned int count) override;
 
 	protected:
-        unsigned int m_VAO;
-        unsigned int m_VBO;
-        unsigned int m_EBO;
-        unsigned int m_instance_VBO;
-        unsigned int m_indexes_count;
-        unsigned int m_instances_count;
+        unsigned int m_VAO = 0;
+        unsigned int m_VBO = 0;
+        unsigned int m_EBO = 0;
+        unsigned int m_instance_VBO = 0;
+        unsigned int m_indexes_count = 0;
+        unsigned int m_instances_count = 0;
 	};
 } //namespace eng::gfx::gl::OpenGL33
 

@@ -29,10 +29,10 @@ namespace gl::OpenGL33
 		void bind() override;
 
 	protected:
-		unsigned int m_handle;
-		unsigned int m_depth_buffer_handle;
-		unsigned int m_color_buffers_count;
-		Texture* m_buffer_textures;
+		unsigned int m_handle = 0;
+		unsigned int m_depth_buffer_handle = 0;
+		unsigned int m_color_buffers_count = 0;
+		Texture* m_buffer_textures = nullptr;
 	};
 }
 }
