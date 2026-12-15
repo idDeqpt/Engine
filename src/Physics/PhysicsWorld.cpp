@@ -119,7 +119,7 @@ void PhysicsWorld::step(float delta)
 	m_collision_detector->rebuildTree(m_bodies2d);
 	m_collision_detector->updateCollisions();
 
-	std::vector<CollisionData> first_collisions = m_collision_detector->getCollisions();
+	const auto& first_collisions = m_collision_detector->getCollisions();
 	for (unsigned int i = 0; i < first_collisions.size(); i++)
 		current_frame_bodies_set.insert({first_collisions[i].bodies[0], first_collisions[i].bodies[1]});
 
@@ -138,7 +138,7 @@ void PhysicsWorld::step(float delta)
 		m_collision_detector->updateTree();
 		m_collision_detector->updateCollisions();
 		
-		std::vector<CollisionData>& collisions = m_collision_detector->getCollisions();
+		const auto& collisions = m_collision_detector->getCollisions();
 		for (unsigned int i = 0; i < collisions.size(); i++)
 			current_frame_bodies_set.insert({collisions[i].bodies[0], collisions[i].bodies[1]});
 		

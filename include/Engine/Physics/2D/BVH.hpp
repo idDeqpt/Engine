@@ -27,7 +27,7 @@ namespace eng::phy
 		void clear();
 
 		void updateAABBCollisions();
-		std::vector<Pair>& getLastAABBCollisions();
+		const std::vector<Pair>& getLastAABBCollisions();
 
 	protected:
 		std::vector<BVHNode> m_nodes_pool;

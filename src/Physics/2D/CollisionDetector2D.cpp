@@ -7,7 +7,7 @@
 namespace eng
 {
 
-std::vector<phy::CollisionData>& phy::CollisionDetector2D::getCollisions()
+const std::vector<phy::CollisionData>& phy::CollisionDetector2D::getCollisions() const
 {
 	return m_collisions_buffer;
 }

@@ -18,7 +18,7 @@ namespace eng::phy
 		virtual void updateTree() = 0;
 
 		virtual void updateCollisions() = 0;
-		std::vector<CollisionData>& getCollisions();
+		const std::vector<CollisionData>& getCollisions() const;
 
 	protected:
 		std::vector<CollisionData> m_collisions_buffer;

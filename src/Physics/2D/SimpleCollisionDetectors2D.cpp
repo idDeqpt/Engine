@@ -31,7 +31,7 @@ void phy::BVHCollisionDetector2D::updateCollisions()
 {
 	m_collisions_buffer.clear();
 	m_bvh.updateAABBCollisions();
-	std::vector<BVH::Pair> pairs = m_bvh.getLastAABBCollisions();
+	const auto& pairs = m_bvh.getLastAABBCollisions();
 	
 	for (unsigned int i = 0; i < pairs.size(); i++)
 	{

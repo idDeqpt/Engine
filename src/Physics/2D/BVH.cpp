@@ -46,7 +46,7 @@ void phy::BVH::updateAABBCollisions()
 	if (m_nodes_pool.size()) checkSelfCollisionsRecursive(0);
 }
 
-std::vector<phy::BVH::Pair>& phy::BVH::getLastAABBCollisions()
+const std::vector<phy::BVH::Pair>& phy::BVH::getLastAABBCollisions()
 {
 	return m_last_collisions;
 }
