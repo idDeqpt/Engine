@@ -1,22 +1,22 @@
-#ifndef GAME_SCENE_CLASS_HEADER
-#define GAME_SCENE_CLASS_HEADER
+#ifndef GRAPHICS_SCENE_CLASS_HEADER
+#define GRAPHICS_SCENE_CLASS_HEADER
 
 #include <scenes/SceneLayer.hpp>
-#include <scenes/game/Camera.hpp>
 
 #include <Engine/Physics/2D/RectangleCollider2D.hpp>
 #include <Engine/Graphics/2D/RenderCanvas.hpp>
 #include <Engine/Graphics/2D/Sprite2D.hpp>
+#include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Core/ResourceManager.hpp>
 #include <Engine/Core/ConfigManager.hpp>
 #include <Engine/Core/SignalBus.hpp>
 #include <Engine/Core/Delta.hpp>
 #include <Engine/Math/Vec.hpp>
 
-class GameScene : public SceneLayer
+class GraphicsScene : public SceneLayer
 {
 protected:
-	Camera* m_camera2d = nullptr;
+	eng::gfx::Camera2D* m_camera2d = nullptr;
 	std::vector<eng::gfx::Sprite2D*> m_sprites;
 
 public:
@@ -24,7 +24,7 @@ public:
 	{
 		eng::mth::Vec2 box_pos(0, 50);
 
-		m_camera2d   = addChild<Camera>("camera");
+		m_camera2d   = addChild<eng::gfx::Camera2D>("camera");
 
 		const int left = -800;
 		const int right = 800;
@@ -81,4 +81,4 @@ protected:
 	eng::core::SubscriptionId m_camera_signal_id;
 };
 
-#endif //GAME_SCENE_CLASS_HEADER
+#endif //GRAPHICS_SCENE_CLASS_HEADER
