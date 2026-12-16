@@ -103,22 +103,28 @@ void phy::RigidBody2D::resolveCollisionVelWithRigid(const CollisionData& d, doub
 	
 	if (velocity_along_normal < 0) return;
 
-	const float SLOP = 0.05;
-	const float BAUMGARTE = 0.25;
-	const float MAX_BIAS = 40.0;
+	const float SLOP = 0.15;
+	const float BAUMGARTE = 0.15;
+	const float MAX_BIAS = 20;
 
-	float bias = 0.0;
+	float bias = 0;
 	if (data.penetration_depth > SLOP)
 	{
-		bias = (BAUMGARTE/delta)*(data.penetration_depth - SLOP);
+		bias = (BAUMGARTE/static_cast<float>(delta))*(data.penetration_depth - SLOP);
 		if (bias > MAX_BIAS) bias = MAX_BIAS;
 	}
 
 	if (velocity_along_normal < -bias) return;
 
-	float rest_a = getRestitution();
-	float rest_b = other.getRestitution();
-	float restitution = (rest_a < rest_b) ? rest_a : rest_b;
+	float restitution;
+	if (velocity_along_normal < 5)
+    	restitution = 0;
+	else
+	{
+		float rest_a = getRestitution();
+		float rest_b = other.getRestitution();
+		restitution = (rest_a < rest_b) ? rest_a : rest_b;
+	}
 	
 	float impulse_magnitude = -((1 + restitution)*velocity_along_normal + bias);
 	impulse_magnitude /= inv_mass_sum;
@@ -151,22 +157,28 @@ void phy::RigidBody2D::resolveCollisionVelWithStatic(const CollisionData& d, dou
 	
 	if (velocity_along_normal < 0) return;
 
-	const float SLOP = 0.05;
-	const float BAUMGARTE = 0.25;
-	const float MAX_BIAS = 40.0;
+	const float SLOP = 0.15;
+	const float BAUMGARTE = 0.15;
+	const float MAX_BIAS = 20;
 
-	float bias = 0.0;
+	float bias = 0;
 	if (data.penetration_depth > SLOP)
 	{
-		bias = (BAUMGARTE / delta) * (data.penetration_depth - SLOP);
+		bias = (BAUMGARTE/static_cast<float>(delta))*(data.penetration_depth - SLOP);
 		if (bias > MAX_BIAS) bias = MAX_BIAS;
 	}
 
 	if (velocity_along_normal < -bias) return;
 
-	float rest_a = getRestitution();
-	float rest_b = other.getRestitution();
-	float restitution = (rest_a < rest_b) ? rest_a : rest_b;
+	float restitution;
+	if (velocity_along_normal < 15)
+    	restitution = 0;
+	else
+	{
+		float rest_a = getRestitution();
+		float rest_b = other.getRestitution();
+		restitution = (rest_a < rest_b) ? rest_a : rest_b;
+	}
 	
 	float impulse_magnitude = -((1 + restitution)*velocity_along_normal + bias);
 	impulse_magnitude /= inv_mass_a;
