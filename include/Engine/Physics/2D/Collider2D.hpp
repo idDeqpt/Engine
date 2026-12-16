@@ -20,15 +20,35 @@ namespace eng::phy
 			AABB() = default;
 			AABB(mth::Vec2 min, mth::Vec2 max);
 			
+			void set(mth::Vec2 new_min, mth::Vec2 new_max);
 			void expand(const AABB& other);
 
-			void set(mth::Vec2 new_min, mth::Vec2 new_max);
+			mth::Vec2 getMin() const {return m_min;}
+			mth::Vec2 getMax() const {return m_max;}
+			mth::Vec2 getCenter() const {return m_center;}
+			float getPerimeter() const
+			{
+				float wx = m_max.x - m_min.x;
+				float wy = m_max.y - m_min.y;
+				return 2*(wx + wy);
+			}
 
-			mth::Vec2 getMin() const;
-			mth::Vec2 getMax() const;
-			mth::Vec2 getCenter() const;
+			bool contains(const AABB& other) const
+			{
+				return (m_min.x <= other.m_min.x) && (m_min.y <= other.m_min.y) &&
+				       (m_max.x >= other.m_max.x) && (m_max.y >= other.m_max.y);
+			}
 
-			bool checkCollision(const AABB& other) const;
+			bool checkCollision(const AABB& other) const
+			{
+				if (m_max.x < other.m_min.x || other.m_max.x < m_min.x)
+					return false;
+				
+				if (m_max.y < other.m_min.y || other.m_max.y < m_min.y)
+					return false;
+				
+				return true;
+			}
 
 		protected:
 			mth::Vec2 m_min, m_max;
@@ -53,17 +73,6 @@ namespace eng::phy
 
 		void computeTransform() override;
 	};
-
-	inline bool Collider2D::AABB::checkCollision(const AABB& other) const
-	{
-		if (m_max.x < other.m_min.x || other.m_max.x < m_min.x)
-			return false;
-		
-		if (m_max.y < other.m_min.y || other.m_max.y < m_min.y)
-			return false;
-		
-		return true;
-	}
 }
 
 #endif //COLLIDER_2D_CLASS_HEADER

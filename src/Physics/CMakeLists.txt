@@ -5,7 +5,6 @@ find_package(Threads REQUIRED)
 target_sources(EnginePhysics PRIVATE
 	PhysicsWorld.cpp
 	2D/BVH.cpp
-	2D/BVHNode.cpp
 	2D/CircleCollider2D.cpp
 	2D/Collider2D.cpp
 	2D/CollisionData.cpp

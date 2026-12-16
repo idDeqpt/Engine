@@ -3,23 +3,30 @@
 #include <Engine/Core/Node2D.hpp>
 
 
-namespace eng
+namespace eng::phy
 {
 
-void phy::Collider2D::computeTransform()
+void Collider2D::computeTransform()
 {
 	core::Node2D::computeTransform();
 	m_aabb_need_update = true;
 }
 
 
-phy::Collider2D::AABB::AABB(mth::Vec2 min, mth::Vec2 max)
+Collider2D::AABB::AABB(mth::Vec2 min, mth::Vec2 max)
 {
 	set(min, max);
 }
 
 
-void phy::Collider2D::AABB::expand(const AABB& other)
+void Collider2D::AABB::set(mth::Vec2 new_min, mth::Vec2 new_max)
+{
+	m_min = new_min;
+	m_max = new_max;
+	m_center = (m_max + m_min)/2;
+}
+
+void Collider2D::AABB::expand(const AABB& other)
 {
 	set(
 		mth::Vec2(
@@ -33,28 +40,4 @@ void phy::Collider2D::AABB::expand(const AABB& other)
 	);
 }
 
-
-void phy::Collider2D::AABB::set(mth::Vec2 new_min, mth::Vec2 new_max)
-{
-	m_min = new_min;
-	m_max = new_max;
-	m_center = (m_max + m_min)/2;
-}
-
-
-mth::Vec2 phy::Collider2D::AABB::getMin() const
-{
-	return m_min;
-}
-
-mth::Vec2 phy::Collider2D::AABB::getMax() const
-{
-	return m_max;
-}
-
-mth::Vec2 phy::Collider2D::AABB::getCenter() const
-{
-	return m_center;
-}
-
-} //namespace eng
+} //namespace eng::phy

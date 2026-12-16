@@ -5,6 +5,7 @@
 #include <Engine/Physics/2D/CollisionDetector2D.hpp>
 #include <Engine/Physics/2D/BVH.hpp>
 
+#include <unordered_map>
 #include <thread>
 #include <vector>
 
@@ -24,7 +25,15 @@ namespace eng::phy
 		void updateNarrowphase() override;
 
 	protected:
+		struct BodyEntry
+		{
+			int node_id = -1;
+			mth::Vec2 last_pos;
+			bool seen = false;
+		};
+
 		BVH m_bvh;
+		std::unordered_map<PhysicsBody2D*, BodyEntry> m_entries;
 	};
 
 	class MultiThreadCollisionDetector2D : public CollisionDetector2D

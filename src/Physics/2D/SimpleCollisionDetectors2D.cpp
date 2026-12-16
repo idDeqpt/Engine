@@ -14,12 +14,53 @@ namespace eng::phy
 
 void BVHCollisionDetector2D::rebuildTree(std::vector<PhysicsBody2D*>& bodies)
 {
-	m_bvh.rebuild(bodies);
+	for (auto& [body, entry] : m_entries)
+		entry.seen = false;
+
+	for (PhysicsBody2D* body : bodies)
+	{
+		mth::Vec2 current_pos = body->getGlobalPosition();
+		auto it = m_entries.find(body);
+
+		if (it == m_entries.end())
+		{
+			int id = m_bvh.insertBody(body);
+			m_entries.emplace(body, BodyEntry{id, current_pos, true});
+		}
+		else
+		{
+			BodyEntry& entry = it->second;
+			entry.seen = true;
+
+			mth::Vec2 displacement = current_pos - entry.last_pos;
+			entry.last_pos = current_pos;
+
+			m_bvh.updateBody(entry.node_id, body->getAABB(), displacement);
+		}
+	}
+
+	for (auto it = m_entries.begin(); it != m_entries.end(); )
+	{
+		if (!it->second.seen)
+		{
+			m_bvh.removeBody(it->second.node_id);
+			it = m_entries.erase(it);
+		}
+		else
+			it++;
+	}
 }
 
 void BVHCollisionDetector2D::updateTree()
 {
-	m_bvh.expand();
+	for (auto& [body, entry] : m_entries)
+	{
+		mth::Vec2 current_pos = body->getGlobalPosition();
+		mth::Vec2 displacement = current_pos - entry.last_pos;
+		entry.last_pos = current_pos;
+
+		m_bvh.updateBody(entry.node_id, body->getAABB(), displacement);
+	}
 }
 
 
