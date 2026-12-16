@@ -36,6 +36,8 @@ namespace eng::core
 		const mth::Transform2& getGlobalTransform();
 
 	protected:
+		Node2D* m_nearest_2d = nullptr;
+		
 		virtual void computeTransform();
 		virtual void invalidateTransform();
 
@@ -48,7 +50,6 @@ namespace eng::core
 		bool m_local_transform_need_update = true;
 
 		bool m_global_valid = false;
-		Node2D* m_nearest_2d = nullptr;
 		unsigned int m_subtree_revision = 1;
 		unsigned int m_cached_against_revision = 0;
 		mth::Transform2 m_global_transform;

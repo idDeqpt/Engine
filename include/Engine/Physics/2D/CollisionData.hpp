@@ -20,7 +20,8 @@ namespace eng::phy
 		PhysicsBody2D* bodies[2]    = {nullptr, nullptr};
 
 		CollisionData() = default;
-		CollisionData(const CollisionData& cd);
+
+		void swap();
 		CollisionData swapped() const;
 	};
 }

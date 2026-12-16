@@ -1,22 +1,19 @@
 #include <Engine/Physics/2D/CollisionData.hpp>
 
+#include <utility>
 
-namespace eng
+
+namespace eng::phy
 {
 
-phy::CollisionData::CollisionData(const CollisionData& cd):
-	has_collision(cd.has_collision),
-	penetration_depth(cd.penetration_depth),
-	normal(cd.normal),
-	contact_point(cd.contact_point)
+void CollisionData::swap()
 {
-	colliders[0] = cd.colliders[0];
-	colliders[1] = cd.colliders[1];
-	bodies[0] = cd.bodies[0];
-	bodies[1] = cd.bodies[1];
+	normal = -normal;
+	std::swap(colliders[0], colliders[1]);
+	std::swap(bodies[0], bodies[1]);
 }
 
-phy::CollisionData phy::CollisionData::swapped() const
+CollisionData CollisionData::swapped() const
 {
 	CollisionData copy(*this);
 	copy.normal = -normal;
