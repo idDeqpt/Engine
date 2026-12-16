@@ -132,10 +132,10 @@ void PhysicsWorld::update(double delta)
 void PhysicsWorld::step(double delta)
 {
 	m_in_step = true;
-	double substep_delta = delta/m_substeps_count;
+	double substep_delta = delta/m_presets.substeps_count;
 	PairsCollector current_frame_bodies;
 
-	for (unsigned int s = 0; s < m_substeps_count; s++)
+	for (unsigned int s = 0; s < m_presets.substeps_count; s++)
 	{
 		for (unsigned int i = 0; i < m_bodies2d.size(); i++)
 			m_bodies2d[i]->integrateVel(substep_delta);
@@ -149,8 +149,7 @@ void PhysicsWorld::step(double delta)
 		m_collision_detector->updateNarrowphase();
 
 		const auto& first_collisions = m_collision_detector->getCollisions();
-		const unsigned int VELOCITY_ITERATIONS = 6;
-		for (unsigned int v = 0; v < VELOCITY_ITERATIONS; v++)
+		for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
 			for (unsigned int j = 0; j < first_collisions.size(); j++)
 				first_collisions[j].bodies[0]->resolveCollisionVelWith(first_collisions[j], substep_delta, *first_collisions[j].bodies[1]);
 
@@ -160,15 +159,13 @@ void PhysicsWorld::step(double delta)
 		m_collision_detector->updateTree();
 		m_collision_detector->updateBroadphase();
 
-		const unsigned int POSITION_ITERATIONS = 8;
-		const float POS_CORRECTION_FACTOR = 0.5;
-		for (unsigned int p = 0; p < POSITION_ITERATIONS; p++)
+		for (unsigned int p = 0; p < m_presets.position_iterations; p++)
 		{
 			m_collision_detector->updateNarrowphase();
 			
 			const auto& collisions = m_collision_detector->getCollisions();
 
-			if ((s == (m_substeps_count - 1)) && (p == 0))
+			if ((s == (m_presets.substeps_count - 1)) && (p == 0))
 			{
 				current_frame_bodies.reserve(collisions.size());
 				for (unsigned int i = 0; i < collisions.size(); i++)
@@ -178,7 +175,7 @@ void PhysicsWorld::step(double delta)
 			if (collisions.empty()) break;
 			
 			for (unsigned int i = 0; i < collisions.size(); i++)
-				collisions[i].bodies[0]->resolveCollisionPosWith(collisions[i], POS_CORRECTION_FACTOR, *collisions[i].bodies[1]);
+				collisions[i].bodies[0]->resolveCollisionPosWith(collisions[i], m_presets.position_correction_factor, *collisions[i].bodies[1]);
 		}
 	}
 

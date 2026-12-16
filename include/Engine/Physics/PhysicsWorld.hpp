@@ -16,6 +16,15 @@ namespace eng::phy
 	{
 	public:
 		using Pair2D = std::pair<PhysicsBody2D*, PhysicsBody2D*>;
+
+		struct Presets
+		{
+			unsigned int substeps_count = 4;
+			unsigned int velocity_iterations = 6;
+			unsigned int position_iterations = 8;
+			float position_correction_factor = 0.5;
+		};
+
 		PhysicsWorld();
 
 		template <class T, typename... Args>
@@ -23,7 +32,7 @@ namespace eng::phy
 
 		void setFixedDelta(double delta) {m_fixed_delta = delta;}
 		void setMaxStepsPerFrame(unsigned int steps) {m_max_steps_per_frame = steps;}
-		void setSubstepsCount(unsigned int count) {m_substeps_count = count;}
+		void setPresets(const Presets& presets) {m_presets = presets;}
 
 		void addBody(PhysicsBody2D& body);
 		void removeBody(PhysicsBody2D& body);
@@ -35,7 +44,7 @@ namespace eng::phy
 		double m_accumulator = 0;
 		double m_fixed_delta = 1/50.0;
 		unsigned int m_max_steps_per_frame = 1;
-		unsigned int m_substeps_count = 4;
+		Presets m_presets;
 		std::vector<PhysicsBody2D*> m_bodies2d;
 		std::unique_ptr<CollisionDetector2D> m_collision_detector;
 		std::vector<Pair2D> m_previous_frame_bodies2d;
