@@ -30,17 +30,19 @@ namespace eng::phy
 		Collider2D* getCollider() {return m_collider.get();}
 		Collider2D::AABB getAABB() {return m_collider->getAABB();}
 
-		virtual void integrateVel(float delta) {};
-		virtual void integratePos(float delta) {};
+		virtual void integrateVel(double delta) {};
+		virtual void integratePos(double delta) {};
+
+		virtual void clearForces() {};
 
 		virtual void onCollisionEnter(PhysicsBody2D& other) {};
 		virtual void onCollisionStay(PhysicsBody2D& other) {};
 		virtual void onCollisionExit(PhysicsBody2D& other) {};
 
-		virtual void resolveCollisionVelWith(const CollisionData& data, PhysicsBody2D& other) {};
-		virtual void resolveCollisionVelWithRigid(const CollisionData& data, RigidBody2D& other) {};
-		virtual void resolveCollisionVelWithStatic(const CollisionData& data, StaticBody2D& other) {};
-		virtual void resolveCollisionVelWithArea(const CollisionData& data, AreaBody2D& other) {};
+		virtual void resolveCollisionVelWith(const CollisionData& data, double delta, PhysicsBody2D& other) {};
+		virtual void resolveCollisionVelWithRigid(const CollisionData& data, double delta, RigidBody2D& other) {};
+		virtual void resolveCollisionVelWithStatic(const CollisionData& data, double delta, StaticBody2D& other) {};
+		virtual void resolveCollisionVelWithArea(const CollisionData& data, double delta, AreaBody2D& other) {};
 
 		virtual void resolveCollisionPosWith(const CollisionData& data, float iter_ratio, PhysicsBody2D& other) {};
 		virtual void resolveCollisionPosWithRigid(const CollisionData& data, float iter_ratio, RigidBody2D& other) {};

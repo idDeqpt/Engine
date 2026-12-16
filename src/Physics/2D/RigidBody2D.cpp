@@ -50,18 +50,17 @@ mth::Vec2 phy::RigidBody2D::getLinearVelocity()
 }
 
 
-void phy::RigidBody2D::integrateVel(float delta)
+void phy::RigidBody2D::integrateVel(double delta)
 {
 	if ((delta <= 0) || (m_mass == 0)) return;
 
 	mth::Vec2 acceleration = m_accumulated_force/m_mass;
 	
 	m_linear_velocity += acceleration*delta;
-	m_linear_velocity = m_linear_velocity*m_damping;
-	m_accumulated_force = mth::Vec2(0);
+	m_linear_velocity = m_linear_velocity/(1 + m_damping*delta);
 }
 
-void phy::RigidBody2D::integratePos(float delta)
+void phy::RigidBody2D::integratePos(double delta)
 {
 	if ((delta <= 0) || (m_mass == 0)) return;
 
@@ -69,13 +68,19 @@ void phy::RigidBody2D::integratePos(float delta)
 }
 
 
-void phy::RigidBody2D::resolveCollisionVelWith(const CollisionData& data, PhysicsBody2D& other)
+void phy::RigidBody2D::clearForces()
 {
-	if (!data.has_collision) return;
-	other.resolveCollisionVelWithRigid(data, *this);
+	m_accumulated_force = mth::Vec2(0);
 }
 
-void phy::RigidBody2D::resolveCollisionVelWithRigid(const CollisionData& d, RigidBody2D& other)
+
+void phy::RigidBody2D::resolveCollisionVelWith(const CollisionData& data, double delta, PhysicsBody2D& other)
+{
+	if (!data.has_collision) return;
+	other.resolveCollisionVelWithRigid(data, delta, *this);
+}
+
+void phy::RigidBody2D::resolveCollisionVelWithRigid(const CollisionData& d, double delta, RigidBody2D& other)
 {
 	if (!d.has_collision) return;
 
@@ -98,10 +103,24 @@ void phy::RigidBody2D::resolveCollisionVelWithRigid(const CollisionData& d, Rigi
 	
 	if (velocity_along_normal < 0) return;
 
+	const float SLOP = 0.05;
+	const float BAUMGARTE = 0.25;
+	const float MAX_BIAS = 40.0;
+
+	float bias = 0.0;
+	if (data.penetration_depth > SLOP)
+	{
+		bias = (BAUMGARTE/delta)*(data.penetration_depth - SLOP);
+		if (bias > MAX_BIAS) bias = MAX_BIAS;
+	}
+
+	if (velocity_along_normal < -bias) return;
+
 	float rest_a = getRestitution();
 	float rest_b = other.getRestitution();
 	float restitution = (rest_a < rest_b) ? rest_a : rest_b;
-	float impulse_magnitude = -(1 + restitution)*velocity_along_normal;
+	
+	float impulse_magnitude = -((1 + restitution)*velocity_along_normal + bias);
 	impulse_magnitude /= inv_mass_sum;
 
 	mth::Vec2 impulse_v = data.normal*impulse_magnitude;
@@ -112,7 +131,7 @@ void phy::RigidBody2D::resolveCollisionVelWithRigid(const CollisionData& d, Rigi
 		other.applyImpulse(-impulse_v);
 }
 
-void phy::RigidBody2D::resolveCollisionVelWithStatic(const CollisionData& d, StaticBody2D& other)
+void phy::RigidBody2D::resolveCollisionVelWithStatic(const CollisionData& d, double delta, StaticBody2D& other)
 {
 	if (!d.has_collision) return;
 
@@ -132,10 +151,24 @@ void phy::RigidBody2D::resolveCollisionVelWithStatic(const CollisionData& d, Sta
 	
 	if (velocity_along_normal < 0) return;
 
+	const float SLOP = 0.05;
+	const float BAUMGARTE = 0.25;
+	const float MAX_BIAS = 40.0;
+
+	float bias = 0.0;
+	if (data.penetration_depth > SLOP)
+	{
+		bias = (BAUMGARTE / delta) * (data.penetration_depth - SLOP);
+		if (bias > MAX_BIAS) bias = MAX_BIAS;
+	}
+
+	if (velocity_along_normal < -bias) return;
+
 	float rest_a = getRestitution();
 	float rest_b = other.getRestitution();
 	float restitution = (rest_a < rest_b) ? rest_a : rest_b;
-	float impulse_magnitude = -(1 + restitution)*velocity_along_normal;
+	
+	float impulse_magnitude = -((1 + restitution)*velocity_along_normal + bias);
 	impulse_magnitude /= inv_mass_a;
 
 	mth::Vec2 impulse_v = data.normal*impulse_magnitude;

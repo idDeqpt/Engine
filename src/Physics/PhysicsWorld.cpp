@@ -80,26 +80,11 @@ private:
 } //namespace
 
 
-PhysicsWorld::PhysicsWorld():
-	m_accumulator(0),
-	m_fixed_delta(1/50.0),
-	m_max_steps_per_frame(1),
-	m_in_step(false)
+PhysicsWorld::PhysicsWorld()
 {
 	m_bodies2d.clear();
 	setCollisionDetector<BVHCollisionDetector2D>();
 	//setCollisionDetector<MultiThreadCollisionDetector2D>(std::thread::hardware_concurrency());
-}
-
-
-void PhysicsWorld::setFixedDelta(float delta)
-{
-	m_fixed_delta = delta;
-}
-
-void PhysicsWorld::setMaxStepsPerFrame(unsigned int steps)
-{
-	m_max_steps_per_frame = steps;
 }
 
 
@@ -131,7 +116,7 @@ void PhysicsWorld::removeBody(PhysicsBody2D& body)
 }
 
 
-void PhysicsWorld::update(float delta)
+void PhysicsWorld::update(double delta)
 {
 	m_accumulator += delta;
 	unsigned int steps_count = 0;
@@ -144,51 +129,62 @@ void PhysicsWorld::update(float delta)
 }
 
 
-void PhysicsWorld::step(float delta)
+void PhysicsWorld::step(double delta)
 {
 	m_in_step = true;
+	double substep_delta = delta/m_substeps_count;
 	PairsCollector current_frame_bodies;
 
-	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
-		m_bodies2d[i]->integrateVel(delta);
-
-	m_collision_detector->rebuildTree(m_bodies2d);
-	m_collision_detector->updateBroadphase();
-	m_collision_detector->updateNarrowphase();
-
-	const auto& first_collisions = m_collision_detector->getCollisions();
-	current_frame_bodies.reserve(first_collisions.size());
-	for (unsigned int i = 0; i < first_collisions.size(); i++)
-		current_frame_bodies.add({first_collisions[i].bodies[0], first_collisions[i].bodies[1]});
-
-	const unsigned int VELOCITY_ITERATIONS = 12;
-	for (unsigned int v = 0; v < VELOCITY_ITERATIONS; v++)
-		for (unsigned int j = 0; j < first_collisions.size(); j++)
-			first_collisions[j].bodies[0]->resolveCollisionVelWith(first_collisions[j], *first_collisions[j].bodies[1]);
-
-	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
-		m_bodies2d[i]->integratePos(delta);
-	
-	m_collision_detector->updateTree();
-	m_collision_detector->updateBroadphase();
-
-	const unsigned int POSITION_ITERATIONS = 16;
-	const float POS_CORRECTION_FACTOR = 0.5;
-	for (unsigned int p = 0; p < POSITION_ITERATIONS; p++)
+	for (unsigned int s = 0; s < m_substeps_count; s++)
 	{
+		for (unsigned int i = 0; i < m_bodies2d.size(); i++)
+			m_bodies2d[i]->integrateVel(substep_delta);
+
+		if (s == 0)
+		{
+			m_collision_detector->rebuildTree(m_bodies2d);
+			m_collision_detector->updateBroadphase();
+		}
+
 		m_collision_detector->updateNarrowphase();
+
+		const auto& first_collisions = m_collision_detector->getCollisions();
+		const unsigned int VELOCITY_ITERATIONS = 6;
+		for (unsigned int v = 0; v < VELOCITY_ITERATIONS; v++)
+			for (unsigned int j = 0; j < first_collisions.size(); j++)
+				first_collisions[j].bodies[0]->resolveCollisionVelWith(first_collisions[j], substep_delta, *first_collisions[j].bodies[1]);
+
+		for (unsigned int i = 0; i < m_bodies2d.size(); i++)
+			m_bodies2d[i]->integratePos(substep_delta);
 		
-		const auto& collisions = m_collision_detector->getCollisions();
-		for (unsigned int i = 0; i < collisions.size(); i++)
-			current_frame_bodies.add({collisions[i].bodies[0], collisions[i].bodies[1]});
-		
-		if (collisions.empty()) break;
-		
-		for (unsigned int i = 0; i < collisions.size(); i++)
-			collisions[i].bodies[0]->resolveCollisionPosWith(collisions[i], POS_CORRECTION_FACTOR, *collisions[i].bodies[1]);
+		m_collision_detector->updateTree();
+		m_collision_detector->updateBroadphase();
+
+		const unsigned int POSITION_ITERATIONS = 8;
+		const float POS_CORRECTION_FACTOR = 0.5;
+		for (unsigned int p = 0; p < POSITION_ITERATIONS; p++)
+		{
+			m_collision_detector->updateNarrowphase();
+			
+			const auto& collisions = m_collision_detector->getCollisions();
+
+			if ((s == (m_substeps_count - 1)) && (p == 0))
+			{
+				current_frame_bodies.reserve(collisions.size());
+				for (unsigned int i = 0; i < collisions.size(); i++)
+					current_frame_bodies.add({collisions[i].bodies[0], collisions[i].bodies[1]});
+			}
+
+			if (collisions.empty()) break;
+			
+			for (unsigned int i = 0; i < collisions.size(); i++)
+				collisions[i].bodies[0]->resolveCollisionPosWith(collisions[i], POS_CORRECTION_FACTOR, *collisions[i].bodies[1]);
+		}
 	}
 
-	//triggers
+	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
+			m_bodies2d[i]->clearForces();
+
 	PairsCollector prev_set;
 	prev_set.reserve(m_previous_frame_bodies2d.size());
 	for (const auto& p : m_previous_frame_bodies2d)

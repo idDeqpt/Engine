@@ -21,27 +21,28 @@ namespace eng::phy
 		template <class T, typename... Args>
 		void setCollisionDetector(Args&&... args);
 
-		void setFixedDelta(float delta);
-		void setMaxStepsPerFrame(unsigned int steps);
+		void setFixedDelta(double delta) {m_fixed_delta = delta;}
+		void setMaxStepsPerFrame(unsigned int steps) {m_max_steps_per_frame = steps;}
+		void setSubstepsCount(unsigned int count) {m_substeps_count = count;}
 
 		void addBody(PhysicsBody2D& body);
 		void removeBody(PhysicsBody2D& body);
 
-		void update(float delta);
+		void update(double delta);
+		void step(double delta);
 
 	protected:
-		float m_accumulator;
-		float m_fixed_delta;
-		unsigned int m_max_steps_per_frame;
+		double m_accumulator = 0;
+		double m_fixed_delta = 1/50.0;
+		unsigned int m_max_steps_per_frame = 1;
+		unsigned int m_substeps_count = 4;
 		std::vector<PhysicsBody2D*> m_bodies2d;
 		std::unique_ptr<CollisionDetector2D> m_collision_detector;
 		std::vector<Pair2D> m_previous_frame_bodies2d;
 
-		bool m_in_step;
+		bool m_in_step = false;
 		std::vector<PhysicsBody2D*> m_pending_add;
 		std::vector<PhysicsBody2D*> m_pending_remove;
-
-		void step(float delta);
 	};
 
 	template <class T, typename... Args>

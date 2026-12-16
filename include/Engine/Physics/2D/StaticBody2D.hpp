@@ -14,10 +14,8 @@ namespace eng::phy
 	public:
 		StaticBody2D();
 
-		void updateState(float delta);
-
-		void resolveCollisionVelWith(const CollisionData& data, PhysicsBody2D& other);
-		void resolveCollisionVelWithRigid(const CollisionData& data, RigidBody2D& other);
+		void resolveCollisionVelWith(const CollisionData& data, double delta, PhysicsBody2D& other);
+		void resolveCollisionVelWithRigid(const CollisionData& data, double delta, RigidBody2D& other);
 
 		void resolveCollisionPosWith(const CollisionData& data, float iter_ratio, PhysicsBody2D& other);
 		void resolveCollisionPosWithRigid(const CollisionData& data, float iter_ratio, RigidBody2D& other);

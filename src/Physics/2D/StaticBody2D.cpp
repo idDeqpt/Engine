@@ -11,20 +11,14 @@ namespace eng
 phy::StaticBody2D::StaticBody2D() : phy::PhysicsBody2D() {}
 
 
-void phy::StaticBody2D::updateState(float delta)
+void phy::StaticBody2D::resolveCollisionVelWith(const CollisionData& data, double delta, PhysicsBody2D& other)
 {
-
+	other.resolveCollisionVelWithStatic(data, delta, *this);
 }
 
-
-void phy::StaticBody2D::resolveCollisionVelWith(const CollisionData& data, PhysicsBody2D& other)
+void phy::StaticBody2D::resolveCollisionVelWithRigid(const CollisionData& data, double delta, RigidBody2D& other)
 {
-	other.resolveCollisionVelWithStatic(data, *this);
-}
-
-void phy::StaticBody2D::resolveCollisionVelWithRigid(const CollisionData& data, RigidBody2D& other)
-{
-	other.resolveCollisionVelWithStatic(data, *this);
+	other.resolveCollisionVelWithStatic(data, delta, *this);
 }
 
 void phy::StaticBody2D::resolveCollisionPosWith(const CollisionData& data, float iter_ratio, PhysicsBody2D& other)

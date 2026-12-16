@@ -25,13 +25,14 @@ namespace eng::phy
 
 		mth::Vec2 getLinearVelocity();
 
-		void integrateVel(float delta) override;
-		void integratePos(float delta) override;
+		void integrateVel(double delta) override;
+		void integratePos(double delta) override;
 
-		void resolveCollisionVelWith(const CollisionData& data, PhysicsBody2D& other) override;
-		void resolveCollisionVelWithRigid(const CollisionData& data, RigidBody2D& other) override;
-		void resolveCollisionVelWithStatic(const CollisionData& data, StaticBody2D& other) override;
+		void clearForces() override;
 
+		void resolveCollisionVelWith(const CollisionData& data, double delta, PhysicsBody2D& other) override;
+		void resolveCollisionVelWithRigid(const CollisionData& data, double delta, RigidBody2D& other) override;
+		void resolveCollisionVelWithStatic(const CollisionData& data, double delta, StaticBody2D& other) override;
 
 		void resolveCollisionPosWith(const CollisionData& data, float iter_ratio, PhysicsBody2D& other) override;
 		void resolveCollisionPosWithRigid(const CollisionData& data, float iter_ratio, RigidBody2D& other) override;
