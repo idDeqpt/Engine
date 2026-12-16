@@ -9,16 +9,16 @@
 #include <algorithm>
 
 
-namespace eng
+namespace eng::phy
 {
 
-phy::BVH::~BVH()
+BVH::~BVH()
 {
 	clear();
 }
 
 
-void phy::BVH::rebuild(std::vector<PhysicsBody2D*>& bodies)
+void BVH::rebuild(std::vector<PhysicsBody2D*>& bodies)
 {
 	clear();
 	if (bodies.empty()) return;
@@ -29,31 +29,31 @@ void phy::BVH::rebuild(std::vector<PhysicsBody2D*>& bodies)
 	buildRecursive(bodies, 0, bodies.size());
 }
 
-void phy::BVH::expand()
+void BVH::expand()
 {
 	if (m_nodes_pool.size()) expandRecursive(0);
 }
 
-void phy::BVH::clear()
+void BVH::clear()
 {
 	m_nodes_pool.clear();
 	m_last_collisions.clear();
 }
 
-void phy::BVH::updateAABBCollisions()
+void BVH::updateAABBCollisions()
 {
 	m_last_collisions.clear();
 	if (m_nodes_pool.size()) checkSelfCollisionsRecursive(0);
 }
 
-const std::vector<phy::BVH::Pair>& phy::BVH::getLastAABBCollisions()
+const std::vector<BVH::Pair>& BVH::getLastAABBCollisions() const
 {
 	return m_last_collisions;
 }
 
 
 
-int phy::BVH::buildRecursive(std::vector<PhysicsBody2D*>& bodies, unsigned int start, unsigned int end)
+int BVH::buildRecursive(std::vector<PhysicsBody2D*>& bodies, unsigned int start, unsigned int end)
 {
 	m_nodes_pool.emplace_back();
 	BVHNode& node = m_nodes_pool.back();
@@ -94,7 +94,7 @@ int phy::BVH::buildRecursive(std::vector<PhysicsBody2D*>& bodies, unsigned int s
 	return self_id;
 }
 
-void phy::BVH::expandRecursive(int node_id)
+void BVH::expandRecursive(int node_id)
 {
 	if (node_id == -1) return;
 	BVHNode& node = m_nodes_pool[node_id];
@@ -115,7 +115,7 @@ void phy::BVH::expandRecursive(int node_id)
 }
 
 
-void phy::BVH::checkSelfCollisionsRecursive(int node_id)
+void BVH::checkSelfCollisionsRecursive(int node_id)
 {
 	if (node_id == -1) return;
 	BVHNode& node = m_nodes_pool[node_id];
@@ -128,7 +128,7 @@ void phy::BVH::checkSelfCollisionsRecursive(int node_id)
 	checkCollisionsRecursive(node.getLeftId(), node.getRightId());
 }
 
-void phy::BVH::checkCollisionsRecursive(int left_id, int right_id)
+void BVH::checkCollisionsRecursive(int left_id, int right_id)
 {
 	if ((left_id == -1) || (right_id == -1)) return;
 	BVHNode& left  = m_nodes_pool[left_id];
@@ -166,4 +166,4 @@ void phy::BVH::checkCollisionsRecursive(int left_id, int right_id)
 	checkCollisionsRecursive(left.getRightId(), right.getRightId());
 }
 
-} //namespace eng
+} //namespace eng::phy

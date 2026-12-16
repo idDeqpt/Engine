@@ -15,7 +15,7 @@ phy::BVHNode::BVHNode():
 	m_body(nullptr) {}
 
 
-bool phy::BVHNode::isLeaf()
+bool phy::BVHNode::isLeaf() const
 {
 	return (m_left == -1) && (m_right == -1);
 }
@@ -50,17 +50,17 @@ void phy::BVHNode::setAABB(const Collider2D::AABB& aabb)
 }
 
 
-const int& phy::BVHNode::getLeftId()
+int phy::BVHNode::getLeftId() const
 {
 	return m_left;
 }
 
-const int& phy::BVHNode::getRightId()
+int phy::BVHNode::getRightId() const
 {
 	return m_right;
 }
 
-phy::PhysicsBody2D* phy::BVHNode::getBody()
+phy::PhysicsBody2D* phy::BVHNode::getBody() const
 {
 	return m_body;
 }

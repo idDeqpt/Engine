@@ -12,10 +12,6 @@
 namespace eng::phy
 {
 
-BVHCollisionDetector2D::BVHCollisionDetector2D():
-	m_frame(0) {}
-
-
 void BVHCollisionDetector2D::rebuildTree(std::vector<PhysicsBody2D*>& bodies)
 {
 	m_bvh.rebuild(bodies);

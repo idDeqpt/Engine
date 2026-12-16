@@ -13,7 +13,7 @@ namespace eng::phy
 	public:
 		BVHNode();
 
-		bool isLeaf();
+		bool isLeaf() const;
 
 		void expand(const Collider2D::AABB& aabb);
 
@@ -22,9 +22,9 @@ namespace eng::phy
 		void setBody(PhysicsBody2D* body);
 		void setAABB(const Collider2D::AABB& aabb);
 
-		const int& getLeftId();
-		const int& getRightId();
-		PhysicsBody2D* getBody();
+		int getLeftId() const;
+		int getRightId() const;
+		PhysicsBody2D* getBody() const;
 		const Collider2D::AABB& getAABB() const;
 
 	protected:
