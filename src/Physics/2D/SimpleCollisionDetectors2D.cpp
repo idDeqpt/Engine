@@ -86,8 +86,10 @@ void MultiThreadCollisionDetector2D::updateNarrowphase()
 	
 	if (m_bodies.size() <= 1) return;
 
+	std::vector<Collider2D::AABB> aabbs;
+	aabbs.reserve(m_bodies.size());
 	for (unsigned int i = 0; i < m_bodies.size(); i++)
-		(void)m_bodies[i]->getAABB();
+		aabbs.push_back(m_bodies[i]->getAABB());
 	
 	std::vector<std::vector<CollisionData>> thread_results(m_threads.size());
 	
@@ -95,7 +97,7 @@ void MultiThreadCollisionDetector2D::updateNarrowphase()
 	{
 		for (unsigned int i = start_pair; i < end_pair; i++)
 			for (unsigned int j = i + 1; j < m_bodies.size(); j++)
-				if (m_bodies[i]->getAABB().checkCollision(m_bodies[j]->getAABB()))
+				if (aabbs[i].checkCollision(aabbs[j]))
 				{
 					CollisionData data = m_bodies[i]->getCollider()->collideWith(*m_bodies[j]->getCollider());
 					if (data.has_collision)
