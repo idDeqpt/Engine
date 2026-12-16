@@ -24,7 +24,6 @@ namespace eng::phy
 		void updateNarrowphase() override;
 
 	protected:
-		unsigned int m_frame;
 		BVH m_bvh;
 	};
 

@@ -138,44 +138,42 @@ void PhysicsWorld::step(double delta)
 	for (unsigned int s = 0; s < m_presets.substeps_count; s++)
 	{
 		for (unsigned int i = 0; i < m_bodies2d.size(); i++)
-			m_bodies2d[i]->integrateVel(substep_delta);
-
-		if (s == 0)
 		{
-			m_collision_detector->rebuildTree(m_bodies2d);
-			m_collision_detector->updateBroadphase();
+			m_bodies2d[i]->integrateVel(substep_delta);
+			m_bodies2d[i]->integratePos(substep_delta);
 		}
 
+		if (s == 0)
+			m_collision_detector->rebuildTree(m_bodies2d);
+		else
+			m_collision_detector->updateTree();
+
+		m_collision_detector->updateBroadphase();
 		m_collision_detector->updateNarrowphase();
 
-		const auto& first_collisions = m_collision_detector->getCollisions();
-		for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
-			for (unsigned int j = 0; j < first_collisions.size(); j++)
-				first_collisions[j].bodies[0]->resolveCollisionVelWith(first_collisions[j], substep_delta, *first_collisions[j].bodies[1]);
+		const auto& collisions = m_collision_detector->getCollisions();
 
-		for (unsigned int i = 0; i < m_bodies2d.size(); i++)
-			m_bodies2d[i]->integratePos(substep_delta);
-		
-		m_collision_detector->updateTree();
-		m_collision_detector->updateBroadphase();
+		if (s == (m_presets.substeps_count - 1))
+		{
+			current_frame_bodies.reserve(collisions.size());
+			for (unsigned int i = 0; i < collisions.size(); i++)
+				current_frame_bodies.add({collisions[i].bodies[0], collisions[i].bodies[1]});
+		}
+
+		if (collisions.empty()) continue;
+
+		for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
+			for (unsigned int j = 0; j < collisions.size(); j++)
+				collisions[j].bodies[0]->resolveCollisionVelWith(collisions[j], substep_delta, *collisions[j].bodies[1]);
 
 		for (unsigned int p = 0; p < m_presets.position_iterations; p++)
 		{
 			m_collision_detector->updateNarrowphase();
-			
-			const auto& collisions = m_collision_detector->getCollisions();
+			const auto& pos_collisions = m_collision_detector->getCollisions();
+			if (pos_collisions.empty()) break;
 
-			if ((s == (m_presets.substeps_count - 1)) && (p == 0))
-			{
-				current_frame_bodies.reserve(collisions.size());
-				for (unsigned int i = 0; i < collisions.size(); i++)
-					current_frame_bodies.add({collisions[i].bodies[0], collisions[i].bodies[1]});
-			}
-
-			if (collisions.empty()) break;
-			
-			for (unsigned int i = 0; i < collisions.size(); i++)
-				collisions[i].bodies[0]->resolveCollisionPosWith(collisions[i], m_presets.position_correction_factor, *collisions[i].bodies[1]);
+			for (unsigned int i = 0; i < pos_collisions.size(); i++)
+				pos_collisions[i].bodies[0]->resolveCollisionPosWith(pos_collisions[i], m_presets.position_correction_factor, *pos_collisions[i].bodies[1]);
 		}
 	}
 

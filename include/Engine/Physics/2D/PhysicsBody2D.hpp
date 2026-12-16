@@ -57,7 +57,7 @@ namespace eng::phy
 		void computeTransform() override
 		{
 			core::Node2D::computeTransform();
-			m_collider->getLocalTransform();
+			if (m_collider) m_collider->getLocalTransform();
 		}
 		void invalidateTransform() override
 		{
