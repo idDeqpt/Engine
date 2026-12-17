@@ -17,7 +17,7 @@ namespace eng::phy
 	{
 	public:
 		using Pair2D = std::pair<PhysicsBody2D*, PhysicsBody2D*>;
-		using ResolveSignature = void(CollisionData&, double, PhysicsBody2D&, PhysicsBody2D&);
+		using ResolveSignature = void(CollisionData&, double);
 
 		struct Presets
 		{

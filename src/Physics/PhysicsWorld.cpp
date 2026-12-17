@@ -93,7 +93,7 @@ private:
 PhysicsWorld::PhysicsWorld()
 {
 	#define REGISTER_HANDLER(a, b)\
-	m_vel_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double, a&, b&)>(solvers::velocity::resolveCollision)>()
+	m_vel_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double)>(solvers::velocity::resolveCollision_##a##_##b)>()
 
 		REGISTER_HANDLER(AreaBody2D,   AreaBody2D);
 		REGISTER_HANDLER(AreaBody2D,   RigidBody2D);
@@ -107,7 +107,7 @@ PhysicsWorld::PhysicsWorld()
 	#undef REGISTER_HANDLER
 
 	#define REGISTER_HANDLER(a, b)\
-	m_pos_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double, a&, b&)>(solvers::position::resolveCollision)>()
+	m_pos_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double)>(solvers::position::resolveCollision_##a##_##b)>()
 
 		REGISTER_HANDLER(AreaBody2D,   AreaBody2D);
 		REGISTER_HANDLER(AreaBody2D,   RigidBody2D);
@@ -212,7 +212,10 @@ void PhysicsWorld::step(double delta)
 
 			for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
 				for (unsigned int i = 0; i < collisions.size(); i++)
-					m_vel_registry.dispatch(*collisions[i].bodies[0], *collisions[i].bodies[1], collisions[i], substep_delta, *collisions[i].bodies[0], *collisions[i].bodies[1]);
+					m_vel_registry.dispatch(
+						*collisions[i].bodies[0], *collisions[i].bodies[1],
+						collisions[i], substep_delta
+					);
 		}
 
 		for (unsigned int p = 0; p < m_presets.position_iterations; p++)
@@ -222,7 +225,10 @@ void PhysicsWorld::step(double delta)
 			if (collisions.empty()) break;
 
 			for (unsigned int i = 0; i < collisions.size(); i++)
-				m_pos_registry.dispatch(*collisions[i].bodies[0], *collisions[i].bodies[1], collisions[i], m_presets.position_correction_factor, *collisions[i].bodies[0], *collisions[i].bodies[1]);
+				m_pos_registry.dispatch(
+					*collisions[i].bodies[0], *collisions[i].bodies[1],
+					collisions[i], m_presets.position_correction_factor
+				);
 		}
 	}
 

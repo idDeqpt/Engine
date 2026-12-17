@@ -10,18 +10,16 @@
 namespace eng::phy::solvers::position
 {
 
-inline void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D& first, RigidBody2D& second)
+inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double iter_ratio)
 {
-	if ((!data.has_collision) ||
-	    ((data.bodies[0] != &first) && (data.bodies[0] != &second)) ||
-	    ((data.bodies[1] != &first) && (data.bodies[1] != &second)))
+	if (!data.has_collision)
 		return;
+	
+	auto& first  = *(static_cast<RigidBody2D*>(data.bodies[0]));
+	auto& second = *(static_cast<RigidBody2D*>(data.bodies[1]));
 
 	float inv_mass_sum = first.getMassInv() + second.getMassInv();
 	if (inv_mass_sum == 0) return;
-
-	if (data.bodies[1] == &first)
-		data.swap();
 
 	const float ALLOWED_PENETRATION = 0.001f;
 	if (data.penetration_depth > ALLOWED_PENETRATION)
@@ -36,17 +34,15 @@ inline void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D
 	}
 }
 
-inline void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D& first, StaticBody2D& second)
+inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, double iter_ratio)
 {
-	if ((!data.has_collision) ||
-	    ((data.bodies[0] != &first) && (data.bodies[0] != &second)) ||
-	    ((data.bodies[1] != &first) && (data.bodies[1] != &second)))
+	if (!data.has_collision)
 		return;
+
+	auto& first  = *(static_cast<RigidBody2D*>(data.bodies[0]));
+	auto& second = *(static_cast<StaticBody2D*>(data.bodies[1]));
 	
 	if (first.getMassInv() == 0) return;
-
-	if (data.bodies[1] == &first)
-		data.swap();
 
 	const float ALLOWED_PENETRATION = 0.001f;
 	if (data.penetration_depth > ALLOWED_PENETRATION)
@@ -59,19 +55,18 @@ inline void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D
 	}
 }
 
-inline void resolveCollision(CollisionData& data, double iter_ratio, StaticBody2D& first, RigidBody2D& second)
+inline void resolveCollision_StaticBody2D_RigidBody2D(CollisionData& data, double iter_ratio)
 {
-	resolveCollision(data, iter_ratio, second, first);
+	data.swap();
+	resolveCollision_RigidBody2D_StaticBody2D(data, iter_ratio);
 }
 
-inline void resolveCollision(CollisionData&, double, StaticBody2D&, StaticBody2D&) {}
-inline void resolveCollision(CollisionData&, double, AreaBody2D&,   AreaBody2D&)   {}
-
-inline void resolveCollision(CollisionData&, double, AreaBody2D&,   StaticBody2D&) {}
-inline void resolveCollision(CollisionData&, double, StaticBody2D&, AreaBody2D&)   {}
-
-inline void resolveCollision(CollisionData&, double, AreaBody2D&,   RigidBody2D&)  {}
-inline void resolveCollision(CollisionData&, double, RigidBody2D&,  AreaBody2D&)   {}
+inline void resolveCollision_AreaBody2D_AreaBody2D(CollisionData&, double) {}
+inline void resolveCollision_AreaBody2D_RigidBody2D(CollisionData&, double) {}
+inline void resolveCollision_AreaBody2D_StaticBody2D(CollisionData&, double) {}
+inline void resolveCollision_RigidBody2D_AreaBody2D(CollisionData&, double) {}
+inline void resolveCollision_StaticBody2D_AreaBody2D(CollisionData&, double) {}
+inline void resolveCollision_StaticBody2D_StaticBody2D(CollisionData&, double) {}
 
 } //namespace eng::phy::solvers::position
 
