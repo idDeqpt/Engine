@@ -395,53 +395,41 @@ Collider2D::AABB BVH::makeFatAABB(const Collider2D::AABB& tight, mth::Vec2 displ
 
 void BVH::checkSelfCollisionsRecursive(int node_id)
 {
-	if (node_id == -1) return;
 	const Node& node = m_nodes_pool[node_id];
-
 	if (node.isLeaf()) return;
 
 	checkSelfCollisionsRecursive(node.left);
 	checkSelfCollisionsRecursive(node.right);
-
 	checkCollisionsRecursive(node.left, node.right);
 }
 
 void BVH::checkCollisionsRecursive(int left_id, int right_id)
 {
-	if ((left_id == -1) || (right_id == -1)) return;
 	const Node& left  = m_nodes_pool[left_id];
 	const Node& right = m_nodes_pool[right_id];
 
 	if (!left.aabb.checkCollision(right.aabb))
 		return;
 
-	if (left.isLeaf() && right.isLeaf())
+	const bool left_leaf  = left.isLeaf();
+	const bool right_leaf = right.isLeaf();
+
+	if (left_leaf && right_leaf)
 	{
-		PhysicsBody2D* a = left.body;
-		PhysicsBody2D* b = right.body;
-		if (a > b) std::swap(a, b);
-		m_last_collisions.push_back({a, b});
+		m_last_collisions.push_back({left.body, right.body});
 		return;
 	}
 
-	if (left.isLeaf())
+	if (left_leaf || (!right_leaf && right.aabb.getPerimeter() > left.aabb.getPerimeter()))
 	{
 		checkCollisionsRecursive(left_id, right.left);
 		checkCollisionsRecursive(left_id, right.right);
-		return;
 	}
-
-	if (right.isLeaf())
+	else
 	{
-		checkCollisionsRecursive(right_id, left.left);
-		checkCollisionsRecursive(right_id, left.right);
-		return;
+		checkCollisionsRecursive(left.left,  right_id);
+		checkCollisionsRecursive(left.right, right_id);
 	}
-
-	checkCollisionsRecursive(left.left,  right.left);
-	checkCollisionsRecursive(left.left,  right.right);
-	checkCollisionsRecursive(left.right, right.left);
-	checkCollisionsRecursive(left.right, right.right);
 }
 
 } //namespace eng::phy
