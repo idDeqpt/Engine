@@ -62,7 +62,15 @@ namespace eng::phy
 		{}
 		virtual ~Collider2D() = default;
 
-		virtual AABB getAABB() = 0;
+		const AABB& getAABB()
+		{
+			if (m_aabb_need_update)
+			{
+				updateAABB();
+				m_aabb_need_update = false;
+			}
+			return m_cached_aabb;
+		}
 		void invalidateAABB() {m_aabb_need_update = true;}
 
 	protected:

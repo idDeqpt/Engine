@@ -16,8 +16,6 @@ namespace eng::phy
 		void setRadius(float radius);
 		float getRadius() const {return m_radius;}
 
-		AABB getAABB() override;
-
 	protected:
 		float m_radius = 1;
 

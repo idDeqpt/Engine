@@ -19,8 +19,6 @@ namespace eng::phy
 		void setSize(mth::Vec2 size);
 		mth::Vec2 getSize()const {return m_size;}
 
-		AABB getAABB() override;
-
 	protected:
 		mth::Vec2 m_size = 1;
 
