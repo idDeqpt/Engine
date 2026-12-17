@@ -29,9 +29,12 @@ namespace eng::core
 
 			ensureCapacity(std::max(idA, idB) + 1);
 
-			m_matrix[idA][idB] = [](Args... args) -> Ret {
-				return invokeTyped<TypeA, TypeB, FuncPtr>(std::forward<Args>(args)...);
-			};
+			if constexpr (std::is_convertible_v<decltype(FuncPtr), ErasedFn>)
+				m_matrix[idA][idB] = FuncPtr;
+			else
+				m_matrix[idA][idB] = [](Args... args) -> Ret {
+					return invokeTyped<TypeA, TypeB, FuncPtr>(std::forward<Args>(args)...);
+				};
 		}
 
 		Ret dispatch(const BaseClass& a, const BaseClass& b, Args... args) const
@@ -40,7 +43,7 @@ namespace eng::core
 			const std::size_t idB = b.getTypeId();
 
 			if (idA < m_matrix.size() && idB < m_matrix[idA].size())
-				if (const ErasedFn& fn = m_matrix[idA][idB])
+				if (const ErasedFn fn = m_matrix[idA][idB])
 					return fn(std::forward<Args>(args)...);
 
 			if constexpr (!std::is_void_v<Ret>)
@@ -51,6 +54,7 @@ namespace eng::core
 		template<typename TypeA, typename TypeB, auto FuncPtr, typename... CallArgs>
 		static Ret invokeTyped(CallArgs&&... args)
 		{
+			static_assert(sizeof...(CallArgs) >= 2, "Handler requires at least 2 arguments to cast");
 			return invokeImpl<TypeA, TypeB, FuncPtr>(
 				std::forward_as_tuple(std::forward<CallArgs>(args)...),
 				std::make_index_sequence<sizeof...(CallArgs) - 2>{}
