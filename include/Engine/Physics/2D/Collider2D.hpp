@@ -3,6 +3,7 @@
 
 #include <Engine/Export.hpp>
 #include <Engine/Core/Node2D.hpp>
+#include <Engine/Core/TypeIdRegistry.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Math/Vec.hpp>
 
@@ -11,7 +12,7 @@ namespace eng::phy
 	class CircleCollider2D;
 	class RectangleCollider2D;
 
-	class ENGINE_EXPORT Collider2D : public core::Node2D
+	class ENGINE_EXPORT Collider2D : public core::Node2D, public core::TypedObjectTemplate<Collider2D>
 	{
 	public:
 		class AABB
@@ -55,15 +56,14 @@ namespace eng::phy
 			mth::Vec2 m_center;
 		};
 
-		Collider2D() : core::Node2D() {}
+		template<typename Derived>
+		explicit Collider2D(std::in_place_type_t<Derived> tag) noexcept:
+			core::TypedObjectTemplate<Collider2D>(tag)
+		{}
 		virtual ~Collider2D() = default;
 
 		virtual AABB getAABB() = 0;
 		void invalidateAABB() {m_aabb_need_update = true;}
-
-		virtual CollisionData collideWith(Collider2D& other) = 0;
-		virtual CollisionData collideWithCircle(CircleCollider2D& other) = 0;
-		virtual CollisionData collideWithRectangle(RectangleCollider2D& other) = 0;
 
 	protected:
 		bool m_aabb_need_update = true;

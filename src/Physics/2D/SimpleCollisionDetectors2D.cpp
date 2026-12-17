@@ -76,7 +76,7 @@ void BVHCollisionDetector2D::updateNarrowphase()
 	
 	for (unsigned int i = 0; i < pairs.size(); i++)
 	{
-		CollisionData data = pairs[i].first->getCollider()->collideWith(*pairs[i].second->getCollider());
+		CollisionData data = m_col_registry.dispatch(*pairs[i].first->getCollider(), *pairs[i].second->getCollider(), *pairs[i].first->getCollider(), *pairs[i].second->getCollider());
 		if (data.has_collision)
 		{
 			data.bodies[0] = pairs[i].first;
@@ -87,8 +87,8 @@ void BVHCollisionDetector2D::updateNarrowphase()
 }
 
 
-
-MultiThreadCollisionDetector2D::MultiThreadCollisionDetector2D(unsigned int threads_count)
+MultiThreadCollisionDetector2D::MultiThreadCollisionDetector2D(unsigned int threads_count, const CollisionRegistry& registry):
+	CollisionDetector2D(registry)
 {
 	m_threads.resize(threads_count);
 }
@@ -99,16 +99,6 @@ void MultiThreadCollisionDetector2D::rebuildTree(std::vector<PhysicsBody2D*>& bo
 	m_bodies = bodies;
 }
 
-void MultiThreadCollisionDetector2D::updateTree()
-{
-
-}
-
-
-void MultiThreadCollisionDetector2D::updateBroadphase()
-{
-	
-}
 
 void MultiThreadCollisionDetector2D::updateNarrowphase()
 {
@@ -136,7 +126,7 @@ void MultiThreadCollisionDetector2D::updateNarrowphase()
 			for (unsigned int j = i + 1; j < m_bodies.size(); j++)
 				if (aabbs[i].checkCollision(aabbs[j]))
 				{
-					CollisionData data = m_bodies[i]->getCollider()->collideWith(*m_bodies[j]->getCollider());
+					CollisionData data = m_col_registry.dispatch(*m_bodies[i]->getCollider(), *m_bodies[j]->getCollider(), *m_bodies[i]->getCollider(), *m_bodies[j]->getCollider());
 					if (data.has_collision)
 					{
 						data.bodies[0] = m_bodies[i];

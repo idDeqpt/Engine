@@ -2,12 +2,14 @@
 
 #include <Engine/Core/DoubleDispatchRegistry.hpp>
 #include <Engine/Physics/2D/SimpleCollisionDetectors2D.hpp>
-#include <Engine/Physics/2D/Collider2D.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/PhysicsBody2D.hpp>
 #include <Engine/Physics/2D/AreaBody2D.hpp>
 #include <Engine/Physics/2D/RigidBody2D.hpp>
 #include <Engine/Physics/2D/StaticBody2D.hpp>
+#include <Engine/Physics/2D/Collider2D.hpp>
+#include <Engine/Physics/2D/CircleCollider2D.hpp>
+#include <Engine/Physics/2D/RectangleCollider2D.hpp>
 
 #include <unordered_set>
 #include <algorithm>
@@ -17,6 +19,7 @@
 
 #include "2D/Solvers/Velocity.hpp"
 #include "2D/Solvers/Position.hpp"
+#include "2D/Solvers/Collision.hpp"
 
 
 namespace eng::phy
@@ -89,10 +92,6 @@ private:
 
 PhysicsWorld::PhysicsWorld()
 {
-	m_bodies2d.clear();
-	setCollisionDetector<BVHCollisionDetector2D>();
-	//setCollisionDetector<MultiThreadCollisionDetector2D>(std::thread::hardware_concurrency());
-
 	#define REGISTER_HANDLER(a, b)\
 	m_vel_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double, a&, b&)>(solvers::velocity::resolveCollision)>()
 
@@ -121,6 +120,18 @@ PhysicsWorld::PhysicsWorld()
 		REGISTER_HANDLER(StaticBody2D, StaticBody2D);
 	#undef REGISTER_HANDLER
 
+	#define REGISTER_HANDLER(a, b)\
+	m_col_registry.registerHandler<a, b, static_cast<CollisionData(*)(a&, b&)>(solvers::collision::collide)>()
+
+		REGISTER_HANDLER(CircleCollider2D,    CircleCollider2D);
+		REGISTER_HANDLER(CircleCollider2D,    RectangleCollider2D);
+		REGISTER_HANDLER(RectangleCollider2D, CircleCollider2D);
+		REGISTER_HANDLER(RectangleCollider2D, RectangleCollider2D);
+	#undef REGISTER_HANDLER
+
+	m_bodies2d.clear();
+	setCollisionDetector<BVHCollisionDetector2D>();
+	//setCollisionDetector<MultiThreadCollisionDetector2D>(std::thread::hardware_concurrency());
 }
 
 

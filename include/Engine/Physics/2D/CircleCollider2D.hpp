@@ -11,19 +11,15 @@ namespace eng::phy
 	class ENGINE_EXPORT CircleCollider2D : public Collider2D
 	{
 	public:
-		CircleCollider2D();
+		CircleCollider2D(): Collider2D(std::in_place_type<CircleCollider2D>) {}
 
 		void setRadius(float radius);
-		float getRadius();
+		float getRadius() const {return m_radius;}
 
 		AABB getAABB() override;
 
-		CollisionData collideWith(Collider2D& other) override;
-		CollisionData collideWithCircle(CircleCollider2D& other) override;
-		CollisionData collideWithRectangle(RectangleCollider2D& other) override;
-
 	protected:
-		float m_radius;
+		float m_radius = 1;
 
 		void updateAABB() override;
 	};

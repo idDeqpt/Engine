@@ -16,7 +16,7 @@ namespace eng::phy
 	class ENGINE_EXPORT BVHCollisionDetector2D : public CollisionDetector2D
 	{
 	public:
-		BVHCollisionDetector2D() = default;
+		BVHCollisionDetector2D(const CollisionRegistry& registry): CollisionDetector2D(registry) {}
 
 		void rebuildTree(std::vector<PhysicsBody2D*>& bodies) override;
 		void updateTree() override;
@@ -39,12 +39,12 @@ namespace eng::phy
 	class MultiThreadCollisionDetector2D : public CollisionDetector2D
 	{
 	public:
-		MultiThreadCollisionDetector2D(unsigned int threads_count);
+		MultiThreadCollisionDetector2D(unsigned int threads_count, const CollisionRegistry& registry);
 
 		void rebuildTree(std::vector<PhysicsBody2D*>& bodies) override;
-		void updateTree() override;
+		void updateTree() override {}
 
-		void updateBroadphase() override;
+		void updateBroadphase() override {}
 		void updateNarrowphase() override;
 
 	protected:

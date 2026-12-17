@@ -57,13 +57,14 @@ namespace eng::phy
 
 		core::DoubleDispatchRegistry<PhysicsBody2D, ResolveSignature> m_vel_registry;
 		core::DoubleDispatchRegistry<PhysicsBody2D, ResolveSignature> m_pos_registry;
+		CollisionDetector2D::CollisionRegistry m_col_registry;
 	};
 
 	template <class T, typename... Args>
 	void PhysicsWorld::setCollisionDetector(Args&&... args)
 	{
 		static_assert(std::is_base_of_v<CollisionDetector2D, T>, "T must be derived from CollisionDetector2D");
-		m_collision_detector = std::make_unique<T>(std::forward<Args>(args)...);
+		m_collision_detector = std::make_unique<T>(m_col_registry, std::forward<Args>(args)...);
 	}
 }
 

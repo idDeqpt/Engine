@@ -1,5 +1,5 @@
-#ifndef POSITION_COLLITION_SOLVER_FUNCTIONS_HEADER
-#define POSITION_COLLITION_SOLVER_FUNCTIONS_HEADER
+#ifndef POSITION_COLLISION_SOLVER_FUNCTIONS_HEADER
+#define POSITION_COLLISION_SOLVER_FUNCTIONS_HEADER
 
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Physics/2D/AreaBody2D.hpp>
@@ -10,7 +10,7 @@
 namespace eng::phy::solvers::position
 {
 
-void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D& first, RigidBody2D& second)
+inline void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D& first, RigidBody2D& second)
 {
 	if ((!data.has_collision) ||
 	    ((data.bodies[0] != &first) && (data.bodies[0] != &second)) ||
@@ -36,7 +36,7 @@ void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D& first
 	}
 }
 
-void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D& first, StaticBody2D& second)
+inline void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D& first, StaticBody2D& second)
 {
 	if ((!data.has_collision) ||
 	    ((data.bodies[0] != &first) && (data.bodies[0] != &second)) ||
@@ -59,20 +59,20 @@ void resolveCollision(CollisionData& data, double iter_ratio, RigidBody2D& first
 	}
 }
 
-void resolveCollision(CollisionData& data, double iter_ratio, StaticBody2D& first, RigidBody2D& second)
+inline void resolveCollision(CollisionData& data, double iter_ratio, StaticBody2D& first, RigidBody2D& second)
 {
 	resolveCollision(data, iter_ratio, second, first);
 }
 
-void resolveCollision(CollisionData&, double, StaticBody2D&, StaticBody2D&) {}
-void resolveCollision(CollisionData&, double, AreaBody2D&,   AreaBody2D&)   {}
+inline void resolveCollision(CollisionData&, double, StaticBody2D&, StaticBody2D&) {}
+inline void resolveCollision(CollisionData&, double, AreaBody2D&,   AreaBody2D&)   {}
 
-void resolveCollision(CollisionData&, double, AreaBody2D&,   StaticBody2D&) {}
-void resolveCollision(CollisionData&, double, StaticBody2D&, AreaBody2D&)   {}
+inline void resolveCollision(CollisionData&, double, AreaBody2D&,   StaticBody2D&) {}
+inline void resolveCollision(CollisionData&, double, StaticBody2D&, AreaBody2D&)   {}
 
-void resolveCollision(CollisionData&, double, AreaBody2D&,   RigidBody2D&)  {}
-void resolveCollision(CollisionData&, double, RigidBody2D&,  AreaBody2D&)   {}
+inline void resolveCollision(CollisionData&, double, AreaBody2D&,   RigidBody2D&)  {}
+inline void resolveCollision(CollisionData&, double, RigidBody2D&,  AreaBody2D&)   {}
 
-} //namespace eng::phy
+} //namespace eng::phy::solvers::position
 
-#endif //POSITION_COLLITION_SOLVER_FUNCTIONS_HEADER
+#endif //POSITION_COLLISION_SOLVER_FUNCTIONS_HEADER
