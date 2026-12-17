@@ -21,6 +21,7 @@ namespace eng::phy
 		virtual void updateNarrowphase() = 0;
 
 		const std::vector<CollisionData>& getCollisions() const {return m_collisions_buffer;}
+		std::vector<CollisionData>&       getCollisions()       {return m_collisions_buffer;}
 
 	protected:
 		std::vector<CollisionData> m_collisions_buffer;

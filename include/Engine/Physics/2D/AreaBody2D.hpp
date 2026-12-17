@@ -6,7 +6,9 @@
 
 namespace eng::phy
 {
-	class ENGINE_EXPORT AreaBody2D : public PhysicsBody2D {};
+	class ENGINE_EXPORT AreaBody2D : public PhysicsBody2D {
+		public: AreaBody2D(): PhysicsBody2D(std::in_place_type<AreaBody2D>) {}
+	};
 }
 
 #endif //AREA_BODY_2D_CLASS_HEADER

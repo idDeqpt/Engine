@@ -11,7 +11,6 @@ target_sources(EnginePhysics PRIVATE
 	2D/RectangleCollider2D.cpp
 	2D/RigidBody2D.cpp
 	2D/SimpleCollisionDetectors2D.cpp
-	2D/StaticBody2D.cpp
 )
 
 target_link_libraries(EnginePhysics

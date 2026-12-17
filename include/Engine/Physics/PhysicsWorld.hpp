@@ -2,6 +2,7 @@
 #define PHYSICS_WORLD_CLASS_HEADER
 
 #include <Engine/Export.hpp>
+#include <Engine/Core/DoubleDispatchRegistry.hpp>
 #include <Engine/Physics/2D/CollisionDetector2D.hpp>
 
 #include <utility>
@@ -16,6 +17,7 @@ namespace eng::phy
 	{
 	public:
 		using Pair2D = std::pair<PhysicsBody2D*, PhysicsBody2D*>;
+		using ResolveSignature = void(CollisionData&, double, PhysicsBody2D&, PhysicsBody2D&);
 
 		struct Presets
 		{
@@ -52,6 +54,9 @@ namespace eng::phy
 		bool m_in_step = false;
 		std::vector<PhysicsBody2D*> m_pending_add;
 		std::vector<PhysicsBody2D*> m_pending_remove;
+
+		core::DoubleDispatchRegistry<PhysicsBody2D, ResolveSignature> m_vel_registry;
+		core::DoubleDispatchRegistry<PhysicsBody2D, ResolveSignature> m_pos_registry;
 	};
 
 	template <class T, typename... Args>

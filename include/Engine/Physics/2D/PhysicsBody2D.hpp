@@ -3,19 +3,20 @@
 
 #include <Engine/Export.hpp>
 #include <Engine/Physics/2D/Collider2D.hpp>
+#include <Engine/Core/TypeIdRegistry.hpp>
 #include <Engine/Core/Node2D.hpp>
 
 #include <memory>
 
 namespace eng::phy
 {
-	class RigidBody2D;
-	class StaticBody2D;
-	class AreaBody2D;
-	
-	class ENGINE_EXPORT PhysicsBody2D : public core::Node2D
+	class ENGINE_EXPORT PhysicsBody2D : public core::Node2D, public core::TypedObjectTemplate<PhysicsBody2D>
 	{
 	public:
+		template<typename Derived>
+		explicit PhysicsBody2D(std::in_place_type_t<Derived> tag) noexcept:
+			core::TypedObjectTemplate<PhysicsBody2D>(tag)
+		{}
 		virtual ~PhysicsBody2D() = default;
 
 		void setEnable(bool flag) {m_enabled = flag;}
@@ -38,16 +39,6 @@ namespace eng::phy
 		virtual void onCollisionEnter(PhysicsBody2D& other) {};
 		virtual void onCollisionStay(PhysicsBody2D& other) {};
 		virtual void onCollisionExit(PhysicsBody2D& other) {};
-
-		virtual void resolveCollisionVelWith(const CollisionData& data, double delta, PhysicsBody2D& other) {};
-		virtual void resolveCollisionVelWithRigid(const CollisionData& data, double delta, RigidBody2D& other) {};
-		virtual void resolveCollisionVelWithStatic(const CollisionData& data, double delta, StaticBody2D& other) {};
-		virtual void resolveCollisionVelWithArea(const CollisionData& data, double delta, AreaBody2D& other) {};
-
-		virtual void resolveCollisionPosWith(const CollisionData& data, float iter_ratio, PhysicsBody2D& other) {};
-		virtual void resolveCollisionPosWithRigid(const CollisionData& data, float iter_ratio, RigidBody2D& other) {};
-		virtual void resolveCollisionPosWithStatic(const CollisionData& data, float iter_ratio, StaticBody2D& other) {};
-		virtual void resolveCollisionPosWithArea(const CollisionData& data, float iter_ratio, AreaBody2D& other) {};
 
 	protected:
 		bool m_enabled = true;

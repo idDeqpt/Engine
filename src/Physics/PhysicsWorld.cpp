@@ -1,15 +1,22 @@
 #include <Engine/Physics/PhysicsWorld.hpp>
 
+#include <Engine/Core/DoubleDispatchRegistry.hpp>
 #include <Engine/Physics/2D/SimpleCollisionDetectors2D.hpp>
 #include <Engine/Physics/2D/Collider2D.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/PhysicsBody2D.hpp>
+#include <Engine/Physics/2D/AreaBody2D.hpp>
+#include <Engine/Physics/2D/RigidBody2D.hpp>
+#include <Engine/Physics/2D/StaticBody2D.hpp>
 
 #include <unordered_set>
 #include <algorithm>
 #include <utility>
 #include <vector>
 #include <memory>
+
+#include "2D/Solvers/Velocity.hpp"
+#include "2D/Solvers/Position.hpp"
 
 
 namespace eng::phy
@@ -85,6 +92,35 @@ PhysicsWorld::PhysicsWorld()
 	m_bodies2d.clear();
 	setCollisionDetector<BVHCollisionDetector2D>();
 	//setCollisionDetector<MultiThreadCollisionDetector2D>(std::thread::hardware_concurrency());
+
+	#define REGISTER_HANDLER(a, b)\
+	m_vel_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double, a&, b&)>(solvers::velocity::resolveCollision)>()
+
+		REGISTER_HANDLER(AreaBody2D,   AreaBody2D);
+		REGISTER_HANDLER(AreaBody2D,   RigidBody2D);
+		REGISTER_HANDLER(AreaBody2D,   StaticBody2D);
+		REGISTER_HANDLER(RigidBody2D,  AreaBody2D);
+		REGISTER_HANDLER(RigidBody2D,  RigidBody2D);
+		REGISTER_HANDLER(RigidBody2D,  StaticBody2D);
+		REGISTER_HANDLER(StaticBody2D, AreaBody2D);
+		REGISTER_HANDLER(StaticBody2D, RigidBody2D);
+		REGISTER_HANDLER(StaticBody2D, StaticBody2D);
+	#undef REGISTER_HANDLER
+
+	#define REGISTER_HANDLER(a, b)\
+	m_pos_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double, a&, b&)>(solvers::position::resolveCollision)>()
+
+		REGISTER_HANDLER(AreaBody2D,   AreaBody2D);
+		REGISTER_HANDLER(AreaBody2D,   RigidBody2D);
+		REGISTER_HANDLER(AreaBody2D,   StaticBody2D);
+		REGISTER_HANDLER(RigidBody2D,  AreaBody2D);
+		REGISTER_HANDLER(RigidBody2D,  RigidBody2D);
+		REGISTER_HANDLER(RigidBody2D,  StaticBody2D);
+		REGISTER_HANDLER(StaticBody2D, AreaBody2D);
+		REGISTER_HANDLER(StaticBody2D, RigidBody2D);
+		REGISTER_HANDLER(StaticBody2D, StaticBody2D);
+	#undef REGISTER_HANDLER
+
 }
 
 
@@ -151,29 +187,31 @@ void PhysicsWorld::step(double delta)
 		m_collision_detector->updateBroadphase();
 		m_collision_detector->updateNarrowphase();
 
-		const auto& collisions = m_collision_detector->getCollisions();
-
-		if (s == (m_presets.substeps_count - 1))
 		{
-			current_frame_bodies.reserve(collisions.size());
-			for (unsigned int i = 0; i < collisions.size(); i++)
-				current_frame_bodies.add({collisions[i].bodies[0], collisions[i].bodies[1]});
+			auto& collisions = m_collision_detector->getCollisions();
+
+			if (s == (m_presets.substeps_count - 1))
+			{
+				current_frame_bodies.reserve(collisions.size());
+				for (unsigned int i = 0; i < collisions.size(); i++)
+					current_frame_bodies.add({collisions[i].bodies[0], collisions[i].bodies[1]});
+			}
+
+			if (collisions.empty()) continue;
+
+			for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
+				for (unsigned int i = 0; i < collisions.size(); i++)
+					m_vel_registry.dispatch(*collisions[i].bodies[0], *collisions[i].bodies[1], collisions[i], substep_delta, *collisions[i].bodies[0], *collisions[i].bodies[1]);
 		}
-
-		if (collisions.empty()) continue;
-
-		for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
-			for (unsigned int j = 0; j < collisions.size(); j++)
-				collisions[j].bodies[0]->resolveCollisionVelWith(collisions[j], substep_delta, *collisions[j].bodies[1]);
 
 		for (unsigned int p = 0; p < m_presets.position_iterations; p++)
 		{
 			m_collision_detector->updateNarrowphase();
-			const auto& pos_collisions = m_collision_detector->getCollisions();
-			if (pos_collisions.empty()) break;
+			auto& collisions = m_collision_detector->getCollisions();
+			if (collisions.empty()) break;
 
-			for (unsigned int i = 0; i < pos_collisions.size(); i++)
-				pos_collisions[i].bodies[0]->resolveCollisionPosWith(pos_collisions[i], m_presets.position_correction_factor, *pos_collisions[i].bodies[1]);
+			for (unsigned int i = 0; i < collisions.size(); i++)
+				m_pos_registry.dispatch(*collisions[i].bodies[0], *collisions[i].bodies[1], collisions[i], m_presets.position_correction_factor, *collisions[i].bodies[0], *collisions[i].bodies[1]);
 		}
 	}
 
