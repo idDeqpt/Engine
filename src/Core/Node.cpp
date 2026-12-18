@@ -53,7 +53,8 @@ void Node::update(const Delta& delta)
 {
 	onUpdate(delta);
 	for (unsigned int i = 0; i < m_children.size(); i++)
-		m_children[i]->update(delta);
+		if (!m_children[i]->isDestroyed())
+			m_children[i]->update(delta);
 }
 
 void Node::destroy()
