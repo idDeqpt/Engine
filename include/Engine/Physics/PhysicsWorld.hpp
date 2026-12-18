@@ -32,20 +32,14 @@ namespace eng::phy
 		template <class T, typename... Args>
 		void setCollisionDetector(Args&&... args);
 
-		void setFixedDelta(double delta) {m_fixed_delta = delta;}
-		void setMaxStepsPerFrame(unsigned int steps) {m_max_steps_per_frame = steps;}
 		void setPresets(const Presets& presets) {m_presets = presets;}
 
 		void addBody(PhysicsBody2D& body);
 		void removeBody(PhysicsBody2D& body);
 
-		void update(double delta);
 		void step(double delta);
 
 	protected:
-		double m_accumulator = 0;
-		double m_fixed_delta = 1/50.0;
-		unsigned int m_max_steps_per_frame = 1;
 		Presets m_presets;
 		std::vector<PhysicsBody2D*> m_bodies2d;
 		std::unique_ptr<CollisionDetector2D> m_collision_detector;

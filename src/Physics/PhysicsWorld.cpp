@@ -163,19 +163,6 @@ void PhysicsWorld::removeBody(PhysicsBody2D& body)
 }
 
 
-void PhysicsWorld::update(double delta)
-{
-	m_accumulator += delta;
-	unsigned int steps_count = 0;
-	while ((steps_count < m_max_steps_per_frame) && (m_accumulator >= m_fixed_delta))
-	{
-		step(m_fixed_delta);
-		m_accumulator -= m_fixed_delta;
-		steps_count++;
-	}
-}
-
-
 void PhysicsWorld::step(double delta)
 {
 	m_in_step = true;

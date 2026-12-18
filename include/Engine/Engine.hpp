@@ -36,6 +36,13 @@ namespace eng
 		std::shared_ptr<RenderWindow> m_window;
 		std::vector<core::SubscriptionId> m_subscriptions;
 
+		struct
+		{
+			double accumulator = 0;
+			double delta = 1/50.0;
+			unsigned int max_steps = 1;
+		} m_fixed_step;
+
 		void init();
 	};
 }
