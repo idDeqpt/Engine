@@ -1,7 +1,9 @@
 set "BUILD_DIR=%~dp0..\build"
 
-set "DEBUG_DIR=%BUILD_DIR%\Debug"
-set "RELEASE_DIR=%BUILD_DIR%\Release"
+set "STATIC_DIR=%BUILD_DIR%\static"
 
-set "EX_DEBUG_DIR=%BUILD_DIR%\Debug\examples"
-set "EX_RELEASE_DIR=%BUILD_DIR%\Release\examples"
+set "DEBUG_DIR=%STATIC_DIR%\Debug"
+set "RELEASE_DIR=%STATIC_DIR%\Release"
+
+set "EX_DEBUG_DIR=%STATIC_DIR%\Debug\examples"
+set "EX_RELEASE_DIR=%STATIC_DIR%\Release\examples"
