@@ -7,10 +7,111 @@
 #include <Engine/Physics/2D/RectangleCollider2D.hpp>
 
 #include <algorithm>
+#include <limits>
 #include <cmath>
+#include <array>
 
 namespace eng::phy::solvers::collision
 {
+
+namespace detail
+{
+
+struct OBB2D
+{
+	mth::Vec2 center;
+	mth::Vec2 half_size;
+	mth::Vec2 axis_x;
+	mth::Vec2 axis_y;
+};
+
+struct ClipVertex
+{
+	mth::Vec2 v;
+};
+
+inline OBB2D makeOBB(RectangleCollider2D& rect)
+{
+	float angle = rect.getGlobalRotation();
+	float cos_a = std::cos(angle);
+	float sin_a = std::sin(angle);
+
+	mth::Vec2 axis_x(cos_a, sin_a);
+	mth::Vec2 axis_y(-sin_a, cos_a);
+
+	mth::Vec2 origin = rect.getOrigin();
+	mth::Vec2 rotated_origin = axis_x*origin.x + axis_y*origin.y;
+
+	return OBB2D{
+		rect.getGlobalPosition() + rotated_origin,
+		rect.getSize()*0.5,
+		axis_x,
+		axis_y
+	};
+}
+
+inline void findIncidentEdge(std::array<ClipVertex, 2>& out, const OBB2D& inc, mth::Vec2 ref_normal)
+{
+	mth::Vec2 local_n(
+		dot(ref_normal, inc.axis_x),
+		dot(ref_normal, inc.axis_y)
+	);
+
+	mth::Vec2 v1;
+	mth::Vec2 v2;
+
+	if (std::abs(local_n.x) > std::abs(local_n.y))
+	{
+		if (local_n.x > 0)
+		{
+			v1 = mth::Vec2(inc.half_size.x, -inc.half_size.y);
+			v2 = mth::Vec2(inc.half_size.x,  inc.half_size.y);
+		}
+		else
+		{
+			v1 = mth::Vec2(-inc.half_size.x,  inc.half_size.y);
+			v2 = mth::Vec2(-inc.half_size.x, -inc.half_size.y);
+		}
+	}
+	else
+	{
+		if (local_n.y > 0)
+		{
+			v1 = mth::Vec2( inc.half_size.x, inc.half_size.y);
+			v2 = mth::Vec2(-inc.half_size.x, inc.half_size.y);
+		}
+		else
+		{
+			v1 = mth::Vec2(-inc.half_size.x, -inc.half_size.y);
+			v2 = mth::Vec2( inc.half_size.x, -inc.half_size.y);
+		}
+	}
+
+	out[0].v = inc.center + inc.axis_x*v1.x + inc.axis_y*v1.y;
+	out[1].v = inc.center + inc.axis_x*v2.x + inc.axis_y*v2.y;
+}
+
+inline int clipSegmentToLine(std::array<ClipVertex, 2>& v_out, const std::array<ClipVertex, 2>& v_in, mth::Vec2 normal, float offset
+)
+{
+	int count = 0;
+	float dist0 = dot(normal, v_in[0].v) - offset;
+	float dist1 = dot(normal, v_in[1].v) - offset;
+
+	if (dist0 <= 0) v_out[count++] = v_in[0];
+	if (dist1 <= 0) v_out[count++] = v_in[1];
+
+	if (dist0*dist1 < 0)
+	{
+		float t = dist0/(dist0 - dist1);
+		v_out[count++].v = v_in[0].v + (v_in[1].v - v_in[0].v)*t;
+	}
+
+	return count;
+}
+
+} //namespace detail
+
 
 inline CollisionData collide(CircleCollider2D& first, CircleCollider2D& second)
 {
@@ -149,7 +250,118 @@ inline CollisionData collide(CircleCollider2D& first, RectangleCollider2D& secon
 	return data;
 }
 
-inline CollisionData collide(RectangleCollider2D& first, RectangleCollider2D& second) {return {};}
+inline CollisionData collide(RectangleCollider2D& first, RectangleCollider2D& second)
+{
+	CollisionData result;
+
+	detail::OBB2D a = detail::makeOBB(first);
+	detail::OBB2D b = detail::makeOBB(second);
+
+	mth::Vec2 d = b.center - a.center;
+
+	const mth::Vec2 axes[4] = {a.axis_x, a.axis_y, b.axis_x, b.axis_y};
+	float min_overlap = std::numeric_limits<float>::max();
+	int best_axis = -1;
+
+	const float REL_TOL = 0.98;
+
+	for (int i = 0; i < 4; i++)
+	{
+		mth::Vec2 axis = axes[i];
+		float proj_a = a.half_size.x*std::abs(dot(axis, a.axis_x))
+		             + a.half_size.y*std::abs(dot(axis, a.axis_y));
+		float proj_b = b.half_size.x*std::abs(dot(axis, b.axis_x))
+		             + b.half_size.y*std::abs(dot(axis, b.axis_y));
+		float dist = std::abs(dot(d, axis));
+		float overlap = proj_a + proj_b - dist;
+
+		if (overlap < 0)
+		{
+			result.has_collision = false;
+			return result;
+		}
+
+		bool better = (best_axis == -1)
+		           || ((i < 2) ? (overlap < min_overlap) : (overlap < min_overlap*REL_TOL));
+		if (better)
+		{
+			min_overlap = overlap;
+			best_axis = i;
+		}
+	}
+
+	mth::Vec2 normal = axes[best_axis];
+	if (dot(d, normal) < 0)
+		normal = -normal;
+
+	const bool ref_is_a = (best_axis < 2);
+	const detail::OBB2D& ref = ref_is_a ? a : b;
+	const detail::OBB2D& inc = ref_is_a ? b : a;
+
+	mth::Vec2 ref_normal = ref_is_a ? normal : -normal;
+	mth::Vec2 side_normal;
+	float ref_extent = 0;
+	float side_extent = 0;
+
+	if (best_axis == 0 || best_axis == 2)
+	{
+		side_normal = ref.axis_y;
+		ref_extent  = ref.half_size.x;
+		side_extent = ref.half_size.y;
+	}
+	else
+	{
+		side_normal = ref.axis_x;
+		ref_extent  = ref.half_size.y;
+		side_extent = ref.half_size.x;
+	}
+
+	std::array<detail::ClipVertex, 2> incident;
+	detail::findIncidentEdge(incident, inc, -ref_normal);
+
+	float side_center = dot(ref.center, side_normal);
+	std::array<detail::ClipVertex, 2> clipped1;
+	int count = detail::clipSegmentToLine(clipped1, incident, -side_normal, -side_center + side_extent);
+	if (count < 2)
+	{
+		result.has_collision = false;
+		return result;
+	}
+
+	std::array<detail::ClipVertex, 2> clipped2;
+	count = detail::clipSegmentToLine(clipped2, clipped1, side_normal, side_center + side_extent);
+	if (count < 2)
+	{
+		result.has_collision = false;
+		return result;
+	}
+
+	float ref_face_offset = dot(ref.center, ref_normal) + ref_extent;
+
+	mth::Vec2 contact_sum(0);
+	int valid_contacts = 0;
+
+	for (int i = 0; i < 2; i++)
+	{
+		float separation = dot(ref_normal, clipped2[i].v) - ref_face_offset;
+		if (separation <= 0)
+		{
+			contact_sum += clipped2[i].v;
+			valid_contacts++;
+		}
+	}
+
+	result.has_collision = true;
+	result.colliders[0] = &first;
+	result.colliders[1] = &second;
+	result.normal = normal;
+	result.penetration_depth = min_overlap;
+	result.contact_point = (valid_contacts > 0)
+		? (contact_sum/static_cast<float>(valid_contacts))
+		: ((clipped2[0].v + clipped2[1].v)*0.5);
+
+	return result;
+}
 
 } //namespace eng::phy::solvers::collision
 
