@@ -2,7 +2,9 @@
 #define SIMPLE_COLLISION_DETECTOR_2D_CLASSES_HEADER
 
 #include <Engine/Export.hpp>
+#include <Engine/Physics/2D/Collider2D.hpp>
 #include <Engine/Physics/2D/CollisionDetector2D.hpp>
+#include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/BVH.hpp>
 
 #include <unordered_map>
@@ -39,7 +41,7 @@ namespace eng::phy
 	class MultiThreadCollisionDetector2D : public CollisionDetector2D
 	{
 	public:
-		MultiThreadCollisionDetector2D(unsigned int threads_count, const CollisionRegistry& registry);
+		MultiThreadCollisionDetector2D(const CollisionRegistry& registry, unsigned int threads_count);
 
 		void rebuildTree(std::vector<PhysicsBody2D*>& bodies) override;
 		void updateTree() override {}
@@ -52,6 +54,9 @@ namespace eng::phy
 		unsigned int m_last_bodies_count = 0;
 		std::vector<std::thread>  m_threads;
 		std::vector<unsigned int> m_threads_last_indexes;
+
+		std::vector<Collider2D::AABB> m_aabbs_cache;
+		std::vector<std::vector<CollisionData>> m_thread_results_cache;
 
 		void updateThreadsIndexes(unsigned int bodies_count);
 	};

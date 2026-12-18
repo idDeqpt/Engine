@@ -87,7 +87,7 @@ void BVHCollisionDetector2D::updateNarrowphase()
 }
 
 
-MultiThreadCollisionDetector2D::MultiThreadCollisionDetector2D(unsigned int threads_count, const CollisionRegistry& registry):
+MultiThreadCollisionDetector2D::MultiThreadCollisionDetector2D(const CollisionRegistry& registry, unsigned int threads_count):
 	CollisionDetector2D(registry)
 {
 	m_threads.resize(threads_count);
@@ -113,25 +113,26 @@ void MultiThreadCollisionDetector2D::updateNarrowphase()
 	
 	if (m_bodies.size() <= 1) return;
 
-	std::vector<Collider2D::AABB> aabbs;
-	aabbs.reserve(m_bodies.size());
+	m_aabbs_cache.clear();
 	for (unsigned int i = 0; i < m_bodies.size(); i++)
-		aabbs.push_back(m_bodies[i]->getAABB());
+		m_aabbs_cache.push_back(m_bodies[i]->getAABB());
 	
-	std::vector<std::vector<CollisionData>> thread_results(m_threads.size());
+	m_thread_results_cache.resize(m_threads.size());
+	for (unsigned int i = 0; i < m_thread_results_cache.size(); i++)
+		m_thread_results_cache[i].clear();
 	
 	auto process_range = [&](unsigned int thread_id, unsigned int start_pair, unsigned int end_pair)
 	{
 		for (unsigned int i = start_pair; i < end_pair; i++)
 			for (unsigned int j = i + 1; j < m_bodies.size(); j++)
-				if (aabbs[i].checkCollision(aabbs[j]))
+				if (m_aabbs_cache[i].checkCollision(m_aabbs_cache[j]))
 				{
 					CollisionData data = m_col_registry.dispatch(*m_bodies[i]->getCollider(), *m_bodies[j]->getCollider(), *m_bodies[i]->getCollider(), *m_bodies[j]->getCollider());
 					if (data.has_collision)
 					{
 						data.bodies[0] = m_bodies[i];
 						data.bodies[1] = m_bodies[j];
-						thread_results[thread_id].push_back(data);
+						m_thread_results_cache[thread_id].push_back(data);
 					}
 				}
 	};
@@ -143,11 +144,11 @@ void MultiThreadCollisionDetector2D::updateNarrowphase()
 		if (m_threads[i].joinable())
 			m_threads[i].join();
 	
-	for (unsigned int i = 0; i < thread_results.size(); i++)
+	for (unsigned int i = 0; i < m_thread_results_cache.size(); i++)
 		m_collisions_buffer.insert(
 			m_collisions_buffer.end(),
-			thread_results[i].begin(),
-			thread_results[i].end()
+			m_thread_results_cache[i].begin(),
+			m_thread_results_cache[i].end()
 		);
 }
 
