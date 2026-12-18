@@ -75,6 +75,7 @@ void RigidBody2D::integratePos(double delta)
 void RigidBody2D::clearForces()
 {
 	m_accumulated_force = mth::Vec2(0);
+	m_accumulated_torque = 0;
 }
 
 } //namespace eng::phy
