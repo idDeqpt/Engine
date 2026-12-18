@@ -45,6 +45,8 @@ namespace eng::phy
 		float m_restitution = 0.9;
 		std::unique_ptr<Collider2D> m_collider;
 
+		virtual void onColliderChanged() {}
+
 		void computeTransform() override
 		{
 			core::Node2D::computeTransform();
@@ -64,6 +66,7 @@ namespace eng::phy
 
 		m_collider = std::make_unique<T>(std::forward<Args>(args)...);
 		m_collider->setParent(this);
+		onColliderChanged();
 
 		return static_cast<T*>(m_collider.get());
 	}

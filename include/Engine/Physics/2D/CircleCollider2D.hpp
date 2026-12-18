@@ -16,6 +16,8 @@ namespace eng::phy
 		void setRadius(float radius);
 		float getRadius() const {return m_radius;}
 
+		float computeInertia(float mass) const override {return 0.5*mass*m_radius*m_radius;}
+
 	protected:
 		float m_radius = 1;
 

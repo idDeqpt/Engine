@@ -15,11 +15,23 @@ namespace eng::phy
 		void applyImpulse(mth::Vec2 impulse);
 		void applyForce(mth::Vec2 force);
 
+		void applyTorque(float torque);
+		void applyAngularImpulse(float impulse);
+		void applyImpulseAtPoint(mth::Vec2 impulse, mth::Vec2 world_point);
+
+		
 		void setMass(float mass);
+		void setInertia(float inertia);
+		void setFriction(float f) {m_friction = f;}
 
 		float getMass()    const {return m_mass;}
 		float getMassInv() const {return m_mass_inv;}
+		float getInertia()    const {return m_inertia;}
+		float getInertiaInv() const {return m_inertia_inv;}
+		float getFriction()   const {return m_friction;}
+
 		mth::Vec2 getLinearVelocity() const {return m_linear_velocity;}
+		float getAngularVelocity()    const {return m_angular_velocity;}
 
 		void integrateVel(double delta) override;
 		void integratePos(double delta) override;
@@ -30,8 +42,25 @@ namespace eng::phy
 		float m_mass = 1;
 		float m_mass_inv = 1;
 		float m_damping = 0.99;
+		float m_inertia = 1;
+		float m_inertia_inv = 1;
+		float m_angular_damping = 0.99;
+		float m_friction = 0.4;
 		mth::Vec2 m_linear_velocity;
 		mth::Vec2 m_accumulated_force;
+		float m_angular_velocity = 0;
+		float m_accumulated_torque = 0;
+
+		void onColliderChanged() override
+		{
+			updateInertia();
+		}
+
+		void updateInertia()
+		{
+			if (m_collider)
+				setInertia(m_collider->computeInertia(m_mass));
+		}
 	};
 }
 

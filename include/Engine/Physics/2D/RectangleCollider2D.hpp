@@ -19,6 +19,8 @@ namespace eng::phy
 		void setSize(mth::Vec2 size);
 		mth::Vec2 getSize()const {return m_size;}
 
+		float computeInertia(float mass) const override {return mass*(m_size.x*m_size.x + m_size.y*m_size.y)/12.0;}
+
 	protected:
 		mth::Vec2 m_size = 1;
 

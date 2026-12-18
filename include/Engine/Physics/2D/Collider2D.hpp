@@ -73,6 +73,8 @@ namespace eng::phy
 		}
 		void invalidateAABB() {m_aabb_need_update = true;}
 
+		virtual float computeInertia(float mass) const = 0;
+
 	protected:
 		bool m_aabb_need_update = true;
 		AABB m_cached_aabb;
