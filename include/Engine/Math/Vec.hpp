@@ -69,6 +69,8 @@ namespace eng::mth
 	template<unsigned int N>  Vec<N> norm(const Vec<N>& vec, float new_len = 1);
 
 	inline float cross(Vec2 left, Vec2 right);
+	inline Vec2 cross(float s, Vec2 vec);
+	inline Vec2 cross(Vec2 vec, float s);
 	inline Vec2 rotate(Vec2 vec, float angle);
 	inline Vec3 cross(const Vec3& left, const Vec3& right);
 

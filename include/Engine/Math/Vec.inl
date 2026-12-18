@@ -179,6 +179,16 @@ inline float cross(Vec2 left, Vec2 right)
 	return left.x*right.y - left.y*right.x;
 }
 
+inline Vec2 cross(float s, Vec2 vec)
+{
+	return Vec2(-s*vec.y, s*vec.x);
+}
+
+inline Vec2 cross(Vec2 vec, float s)
+{
+	return Vec2(s*vec.y, -s*vec.x);
+}
+
 inline Vec2 rotate(Vec2 vec, float angle)
 {
 	float cos = std::cos(angle);
