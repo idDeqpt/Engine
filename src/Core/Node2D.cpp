@@ -138,6 +138,13 @@ mth::Vec2 Node2D::convertPointGlobalToLocal(mth::Vec2 point)
 	return mth::Vec2(res.x, res.y);
 }
 
+mth::Vec2 Node2D::convertPointLocalToGlobal(mth::Vec2 point)
+{
+	const mth::Mat3& global = getGlobalTransform().getMatrix();
+	mth::Vec3 res = global*mth::Vec3(point.x, point.y, 1);
+	return mth::Vec2(res.x, res.y);
+}
+
 
 
 void Node2D::computeTransform()

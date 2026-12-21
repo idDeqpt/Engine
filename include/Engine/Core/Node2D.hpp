@@ -36,6 +36,7 @@ namespace eng::core
 		const mth::Transform2& getGlobalTransform();
 
 		mth::Vec2 convertPointGlobalToLocal(mth::Vec2 point);
+		mth::Vec2 convertPointLocalToGlobal(mth::Vec2 point);
 
 	protected:
 		Node2D* m_nearest_2d = nullptr;
