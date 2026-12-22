@@ -23,6 +23,8 @@ namespace eng::phy
 		void setMass(float mass);
 		void setInertia(float inertia);
 		void setFriction(float f) {m_friction = f;}
+		void setDamping(float d)        {m_damping = d;}
+		void setAngularDamping(float d) {m_angular_damping = d;}
 
 		float getMass()    const {return m_mass;}
 		float getMassInv() const {return m_mass_inv;}
