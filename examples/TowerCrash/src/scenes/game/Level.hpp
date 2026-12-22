@@ -17,7 +17,7 @@
 #include <Engine/Math/Vec.hpp>
 
 #include <unordered_map>
-#include <memory>
+#include <type_traits>
 
 class Level : public eng::core::Node2D
 {
@@ -68,7 +68,7 @@ protected:
 				spawnBody(obj);
 	}
 
-	void spawnBody(const LevelParser::ObjectData& obj)
+	void spawnBody(const Parse::ObjectData& obj)
 	{
 		static const std::unordered_map<char, Material> materials = {
 			{'g', {'s', 0,     0.8,  0.2, eng::gfx::Color(85,  130, 75)}},
@@ -81,53 +81,58 @@ protected:
 		auto it = materials.find(obj.material);
 		if (it == materials.end())
 		{
-			eng::core::Logger::error(eng::core::String("unknown material: ") << obj.material);
+			eng::core::Logger::error(eng::core::String("unknown material: ") << std::string(1, obj.material));
 			return;
 		}
 		const Material& material = it->second;
-		
+
 		eng::phy::PhysicsBody2D* body = nullptr;
 		if (material.body_type == 's')
 		{
 			auto sb = addChild<eng::phy::StaticBody2D>("body");
-			body = static_cast<eng::phy::PhysicsBody2D*>(sb);
+			sb->setRestitution(material.restitution);
+			body = sb;
 		}
 		else if (material.body_type == 'r')
-		{
-			auto rb = addChild<eng::phy::RigidBody2D>("body");
-			body = static_cast<eng::phy::PhysicsBody2D*>(rb);
-		}
+			body = addChild<eng::phy::RigidBody2D>("body");
 
-		eng::gfx::Shape2D* shape;
-		if (obj.shape->type == 'r')
+		if (!body) return;
+
+		eng::gfx::Shape2D* shape = nullptr;
+		std::visit([&](const auto& shape_data)
 		{
-			auto sh = static_cast<LevelParser::RectData*>(obj.shape.get());
-			auto col = body->setCollider<eng::phy::RectangleCollider2D>();
-			col->setSize(eng::mth::Vec2(sh->width, sh->height));
-			shape = body->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::RECTANGLE);
-			shape->setSize(eng::mth::Vec2(sh->width, sh->height));
-			shape->setColor(material.color);
-		}
-		else if (obj.shape->type == 'c')
-		{
-			auto sh = static_cast<LevelParser::CircleData*>(obj.shape.get());
-			auto col = body->setCollider<eng::phy::CircleCollider2D>();
-			col->setRadius(sh->radius);
-			shape = body->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::CIRCLE);
-			shape->setSize(eng::mth::Vec2(sh->radius)*2);
-			shape->setColor(material.color);
-		}
+			using T = std::decay_t<decltype(shape_data)>;
+			if constexpr (std::is_same_v<T, Parse::RectData>)
+			{
+				auto col = body->setCollider<eng::phy::RectangleCollider2D>();
+				col->setSize(eng::mth::Vec2(shape_data.width, shape_data.height));
+
+				shape = body->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::RECTANGLE);
+				shape->setSize(eng::mth::Vec2(shape_data.width, shape_data.height));
+			}
+			else if constexpr (std::is_same_v<T, Parse::CircleData>)
+			{
+				auto col = body->setCollider<eng::phy::CircleCollider2D>();
+				col->setRadius(shape_data.radius);
+
+				shape = body->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::CIRCLE);
+				shape->setSize(eng::mth::Vec2(shape_data.radius*2));
+			}
+		}, obj.shape);
+
+		if (!shape) return;
+		shape->setColor(material.color);
 
 		if (material.body_type == 'r')
 		{
 			auto rb = static_cast<eng::phy::RigidBody2D*>(body);
-			rb->setMass(obj.shape->area()*material.density);
+			rb->setMass(obj.area()*material.density);
 			rb->setFriction(material.friction);
 			rb->setRestitution(material.restitution);
 		}
-		
+
 		body->setPosition({obj.x, obj.y});
-		body->setRotation(obj.angle*3.1415/180);
+		body->setRotation(obj.angle*(3.14159265/180));
 
 		m_context.get<eng::phy::PhysicsWorld>().addBody(*body);
 		m_context.get<eng::gfx::RenderCanvas>().addObject(*shape);
