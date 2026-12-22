@@ -14,8 +14,10 @@
 #include <Engine/Graphics/Color.hpp>
 #include <Engine/Math/Vec.hpp>
 
+#include <unordered_map>
 #include <fstream>
 #include <sstream>
+#include <memory>
 
 class FileReader
 {
@@ -74,15 +76,36 @@ public:
 protected:
 	std::string m_name;
 
+	struct ShapeData
+	{
+		char type;
+
+		virtual ~ShapeData() = default;
+		virtual float area() = 0;
+	};
+
+	struct RectData : public ShapeData
+	{
+		float width;
+		float height;
+
+		float area() override {return width*height;}
+	};
+
+	struct CircleData : public ShapeData
+	{
+		float radius;
+
+		float area() override {return 3.1415*radius*radius;}
+	};
+
 	struct ObjectData
 	{
 		char material;
-		char shape_type;
 		float x = 0;
 		float y = 0;
-		float width = 0;
-		float height = 0;
 		float angle = 0;
+		std::unique_ptr<ShapeData> shape;
 	};
 
 	struct Material
@@ -103,12 +126,11 @@ protected:
 			while (fr.readLine(line))
 			{
 				if (line.empty() || line[0] == '#') continue;
-				eng::core::Logger::info(line);
 
 				std::istringstream iss(line);
 				ObjectData obj;
 
-				if (iss >> obj.material >> obj.shape_type >> obj.x >> obj.y >> obj.angle >> obj.width >> obj.height)
+				if (parseBody(iss, obj) && parseShape(iss, obj))
 					spawnBody(obj);
 				else
 					eng::core::Logger::error(eng::core::String("read error"));
@@ -119,7 +141,7 @@ protected:
 			eng::core::Logger::error(eng::core::String("open error"));
 	}
 
-	void spawnBody(ObjectData obj)
+	void spawnBody(const ObjectData& obj)
 	{
 		static const std::unordered_map<char, Material> materials = {
 			{'g', {'s', 0,     0.8,  0.2, eng::gfx::Color(85,  130, 75)}},
@@ -150,20 +172,29 @@ protected:
 		}
 
 		eng::gfx::Shape2D* shape;
-		if (obj.shape_type == 'r')
+		if (obj.shape->type == 'r')
 		{
+			auto sh = static_cast<RectData*>(obj.shape.get());
 			auto col = body->setCollider<eng::phy::RectangleCollider2D>();
-			col->setSize(eng::mth::Vec2(obj.width, obj.height));
+			col->setSize(eng::mth::Vec2(sh->width, sh->height));
 			shape = body->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::RECTANGLE);
-			shape->setSize(eng::mth::Vec2(obj.width, obj.height));
+			shape->setSize(eng::mth::Vec2(sh->width, sh->height));
+			shape->setColor(material.color);
+		}
+		else if (obj.shape->type == 'c')
+		{
+			auto sh = static_cast<CircleData*>(obj.shape.get());
+			auto col = body->setCollider<eng::phy::CircleCollider2D>();
+			col->setRadius(sh->radius);
+			shape = body->addChild<eng::gfx::Shape2D>("shape", eng::gfx::Shape2D::Type::CIRCLE);
+			shape->setSize(eng::mth::Vec2(sh->radius)*2);
 			shape->setColor(material.color);
 		}
 
 		if (material.body_type == 'r')
 		{
 			auto rb = static_cast<eng::phy::RigidBody2D*>(body);
-			float area = obj.width * obj.height;
-			rb->setMass(area*material.density);
+			rb->setMass(obj.shape->area()*material.density);
 			rb->setFriction(material.friction);
 			rb->setRestitution(material.restitution);
 		}
@@ -175,6 +206,44 @@ protected:
 		m_context.get<eng::gfx::RenderCanvas>().addObject(*shape);
 		m_bodies.push_back(body);
 		m_shapes.push_back(shape);
+	}
+
+	bool parseBody(std::istringstream& iss, ObjectData& data)
+	{
+		if (iss >> data.material >> data.x >> data.y >> data.angle)
+			return true;
+		eng::core::Logger::error(eng::core::String("read body error"));
+		return false;
+	}
+
+	bool parseShape(std::istringstream& iss, ObjectData& data)
+	{
+		char type;
+		if (iss >> type)
+		{
+			if (type == 'r')
+			{
+				data.shape = std::make_unique<RectData>();
+				data.shape->type = type;
+				auto sh = static_cast<RectData*>(data.shape.get());
+				if (iss >> sh->width >> sh->height)
+					return true;
+				eng::core::Logger::error(eng::core::String("read rect error"));
+				return false;
+			}
+			else if (type == 'c')
+			{
+				data.shape = std::make_unique<CircleData>();
+				data.shape->type = type;
+				auto sh = static_cast<CircleData*>(data.shape.get());
+				if (iss >> sh->radius)
+					return true;
+				eng::core::Logger::error(eng::core::String("read circle error"));
+				return false;
+			}
+		}
+		eng::core::Logger::error(eng::core::String("read shape error"));
+		return false;
 	}
 };
 
