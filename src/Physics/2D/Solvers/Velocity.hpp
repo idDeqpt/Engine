@@ -15,7 +15,7 @@ namespace eng::phy::solvers::velocity
 
 inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double delta)
 {
-	if (!data.has_collision)
+	if (data.contacts_count == 0)
 		return;
 
 	auto& first  = *(static_cast<RigidBody2D*>(data.bodies[0]));
@@ -24,93 +24,95 @@ inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double
 	float inv_mass_a = first.getMassInv();
 	float inv_mass_b = second.getMassInv();
 	float inv_mass_sum = inv_mass_a + inv_mass_b;
-
 	if (inv_mass_sum == 0) return;
 
-	mth::Vec2 r_a = data.contact_point - first.getGlobalPosition();
-	mth::Vec2 r_b = data.contact_point - second.getGlobalPosition();
+	float inv_inertia_a = first.getInertiaInv();
+	float inv_inertia_b = second.getInertiaInv();
 
-	mth::Vec2 vel_a = first.getLinearVelocity()  + mth::cross(first.getAngularVelocity(),  r_a);
-	mth::Vec2 vel_b = second.getLinearVelocity() + mth::cross(second.getAngularVelocity(), r_b);
+	float mu = std::sqrt(first.getFriction()*second.getFriction());
+	float rest_a = first.getRestitution();
+	float rest_b = second.getRestitution();
+	float base_restitution = (rest_a < rest_b) ? rest_a : rest_b;
 
-	mth::Vec2 relative_velocity = vel_a - vel_b;
-	float velocity_along_normal = dot(relative_velocity, data.normal);
-
-	if (velocity_along_normal < 0) return;
-
-	const float SLOP = 0.15;
+	const float SLOP = 0.05;
 	const float BAUMGARTE = 0.15;
 	const float MAX_BIAS = 20;
 
-	float bias = 0;
-	if (data.penetration_depth > SLOP)
+	for (unsigned int i = 0; i < data.contacts_count; i++)
 	{
-		bias = (BAUMGARTE/static_cast<float>(delta))*(data.penetration_depth - SLOP);
-		if (bias > MAX_BIAS) bias = MAX_BIAS;
-	}
+		CollisionData::ContactPoint& cp = data.contacts[i];
 
-	if (velocity_along_normal < -bias) return;
+		mth::Vec2 r_a = cp.point - first.getGlobalPosition();
+		mth::Vec2 r_b = cp.point - second.getGlobalPosition();
 
-	float restitution;
-	if (velocity_along_normal < 5)
-		restitution = 0;
-	else
-	{
-		float rest_a = first.getRestitution();
-		float rest_b = second.getRestitution();
-		restitution = (rest_a < rest_b) ? rest_a : rest_b;
-	}
-
-	float r_a_cross_n = mth::cross(r_a, data.normal);
-	float r_b_cross_n = mth::cross(r_b, data.normal);
-	float denom = inv_mass_a + inv_mass_b
-				+ r_a_cross_n*r_a_cross_n*first.getInertiaInv()
-				+ r_b_cross_n*r_b_cross_n*second.getInertiaInv();
-	if (denom == 0) return;
-
-	float j = -((1 + restitution)*velocity_along_normal + bias)/denom;
-	mth::Vec2 impulse_n = data.normal*j;
-
-	if (inv_mass_a > 0)
-		first.applyImpulseAtPoint(impulse_n, data.contact_point);
-	if (inv_mass_b > 0)
-		second.applyImpulseAtPoint(-impulse_n, data.contact_point);
-
-	vel_a = first.getLinearVelocity()  + mth::cross(first.getAngularVelocity(),  r_a);
-	vel_b = second.getLinearVelocity() + mth::cross(second.getAngularVelocity(), r_b);
-	relative_velocity = vel_a - vel_b;
-
-	mth::Vec2 tangent = relative_velocity - data.normal*dot(relative_velocity, data.normal);
-	float tangent_len_sq = dot(tangent, tangent);
-	if (tangent_len_sq > 1e-8f)
-	{
-		tangent = tangent/std::sqrt(tangent_len_sq);
-
-		float r_a_cross_t = mth::cross(r_a, tangent);
-		float r_b_cross_t = mth::cross(r_b, tangent);
-		float denom_t = inv_mass_a + inv_mass_b
-					  + r_a_cross_t*r_a_cross_t*first.getInertiaInv()
-					  + r_b_cross_t*r_b_cross_t*second.getInertiaInv();
-
-		if (denom_t > 0)
 		{
-			float jt = -dot(relative_velocity, tangent)/denom_t;
-			float mu = std::sqrt(first.getFriction()*second.getFriction());
-			float max_friction = std::abs(j)*mu;
-			jt = std::clamp(jt, -max_friction, max_friction);
+			mth::Vec2 vel_a = first.getLinearVelocity()  + mth::cross(first.getAngularVelocity(),  r_a);
+			mth::Vec2 vel_b = second.getLinearVelocity() + mth::cross(second.getAngularVelocity(), r_b);
+			mth::Vec2 rel_vel = vel_a - vel_b;
 
-			mth::Vec2 friction_impulse = tangent*jt;
-			if (inv_mass_a > 0)
-				first.applyImpulseAtPoint(friction_impulse, data.contact_point);
-			if (inv_mass_b > 0)
-				second.applyImpulseAtPoint(-friction_impulse, data.contact_point);
+			float vel_along_normal = dot(rel_vel, data.normal);
+
+			float bias = 0;
+			if (cp.penetration > SLOP)
+			{
+				bias = (BAUMGARTE/static_cast<float>(delta))*(cp.penetration - SLOP);
+				if (bias > MAX_BIAS) bias = MAX_BIAS;
+			}
+
+			float r_a_cross_n = mth::cross(r_a, data.normal);
+			float r_b_cross_n = mth::cross(r_b, data.normal);
+			float denom_n = inv_mass_a + inv_mass_b
+			              + r_a_cross_n*r_a_cross_n*inv_inertia_a
+			              + r_b_cross_n*r_b_cross_n*inv_inertia_b;
+
+			if (denom_n > 0)
+			{
+				float restitution = ((vel_along_normal > 5) && (cp.normal_impulse == 0)) ? base_restitution : 0;
+				float d_j = -((1 + restitution)*vel_along_normal + bias)/denom_n;
+
+				float new_j = std::min(cp.normal_impulse + d_j, 0.0f);
+				d_j = new_j - cp.normal_impulse;
+				cp.normal_impulse = new_j;
+
+				mth::Vec2 impulse_n = data.normal*d_j;
+				if (inv_mass_a > 0) first.applyImpulseAtPoint(impulse_n, cp.point);
+				if (inv_mass_b > 0) second.applyImpulseAtPoint(-impulse_n, cp.point);
+			}
+		}
+
+		{
+			mth::Vec2 vel_a = first.getLinearVelocity()  + mth::cross(first.getAngularVelocity(),  r_a);
+			mth::Vec2 vel_b = second.getLinearVelocity() + mth::cross(second.getAngularVelocity(), r_b);
+			mth::Vec2 rel_vel = vel_a - vel_b;
+
+			mth::Vec2 tangent(-data.normal.y, data.normal.x);
+
+			float r_a_cross_t = mth::cross(r_a, tangent);
+			float r_b_cross_t = mth::cross(r_b, tangent);
+			float denom_t = inv_mass_sum
+			              + r_a_cross_t*r_a_cross_t*inv_inertia_a
+			              + r_b_cross_t*r_b_cross_t*inv_inertia_b;
+
+			if (denom_t > 0)
+			{
+				float d_jt = -dot(rel_vel, tangent)/denom_t;
+
+				float max_friction = std::abs(cp.normal_impulse)*mu;
+				float new_jt = std::clamp(cp.tangent_impulse + d_jt, -max_friction, max_friction);
+				d_jt = new_jt - cp.tangent_impulse;
+				cp.tangent_impulse = new_jt;
+
+				mth::Vec2 friction_impulse = tangent*d_jt;
+				if (inv_mass_a > 0) first.applyImpulseAtPoint(friction_impulse, cp.point);
+				if (inv_mass_b > 0) second.applyImpulseAtPoint(-friction_impulse, cp.point);
+			}
 		}
 	}
 }
 
 inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, double delta)
 {
-	if (!data.has_collision)
+	if (data.contacts_count == 0)
 		return;
 
 	auto& first  = *(static_cast<RigidBody2D*>(data.bodies[0]));
@@ -119,66 +121,72 @@ inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, doubl
 	float inv_mass_a = first.getMassInv();
 	if (inv_mass_a == 0) return;
 
-	mth::Vec2 r_a = data.contact_point - first.getGlobalPosition();
+	float inv_inertia_a = first.getInertiaInv();
 
-	mth::Vec2 relative_velocity = first.getLinearVelocity() + mth::cross(first.getAngularVelocity(), r_a);
-	float velocity_along_normal = dot(relative_velocity, data.normal);
+	float mu = first.getFriction();
+	float rest_a = first.getRestitution();
+	float rest_b = second.getRestitution();
+	float base_restitution = (rest_a < rest_b) ? rest_a : rest_b;
 
-	if (velocity_along_normal < 0) return;
-
-	const float SLOP = 0.15;
+	const float SLOP = 0.05;
 	const float BAUMGARTE = 0.15;
 	const float MAX_BIAS = 20;
 
-	float bias = 0;
-	if (data.penetration_depth > SLOP)
+	for (unsigned int i = 0; i < data.contacts_count; i++)
 	{
-		bias = (BAUMGARTE/static_cast<float>(delta))*(data.penetration_depth - SLOP);
-		if (bias > MAX_BIAS) bias = MAX_BIAS;
-	}
+		CollisionData::ContactPoint& cp = data.contacts[i];
 
-	if (velocity_along_normal < -bias) return;
+		mth::Vec2 r_a = cp.point - first.getGlobalPosition();
 
-	float restitution;
-	if (velocity_along_normal < 15)
-		restitution = 0;
-	else
-	{
-		float rest_a = first.getRestitution();
-		float rest_b = second.getRestitution();
-		restitution = (rest_a < rest_b) ? rest_a : rest_b;
-	}
-
-	float r_a_cross_n = mth::cross(r_a, data.normal);
-	float denom = inv_mass_a + r_a_cross_n*r_a_cross_n*first.getInertiaInv();
-	if (denom == 0) return;
-
-	float j = -((1 + restitution)*velocity_along_normal + bias)/denom;
-	mth::Vec2 impulse_n = data.normal*j;
-
-	if (inv_mass_a > 0)
-		first.applyImpulseAtPoint(impulse_n, data.contact_point);
-
-	relative_velocity = first.getLinearVelocity() + mth::cross(first.getAngularVelocity(), r_a);
-
-	mth::Vec2 tangent = relative_velocity - data.normal*dot(relative_velocity, data.normal);
-	float tangent_len_sq = dot(tangent, tangent);
-	if (tangent_len_sq > 1e-8f)
-	{
-		tangent = tangent/std::sqrt(tangent_len_sq);
-
-		float r_a_cross_t = mth::cross(r_a, tangent);
-		float denom_t = inv_mass_a + r_a_cross_t*r_a_cross_t*first.getInertiaInv();
-
-		if (denom_t > 0)
 		{
-			float jt = -dot(relative_velocity, tangent)/denom_t;
-			float max_friction = std::abs(j)*first.getFriction();
-			jt = std::clamp(jt, -max_friction, max_friction);
+			mth::Vec2 vel_a = first.getLinearVelocity()  + mth::cross(first.getAngularVelocity(),  r_a);
 
-			mth::Vec2 friction_impulse = tangent*jt;
-			if (inv_mass_a > 0)
-				first.applyImpulseAtPoint(friction_impulse, data.contact_point);
+			float vel_along_normal = dot(vel_a, data.normal);
+
+			float bias = 0;
+			if (cp.penetration > SLOP)
+			{
+				bias = (BAUMGARTE/static_cast<float>(delta))*(cp.penetration - SLOP);
+				if (bias > MAX_BIAS) bias = MAX_BIAS;
+			}
+
+			float r_a_cross_n = mth::cross(r_a, data.normal);
+			float denom_n = inv_mass_a + r_a_cross_n*r_a_cross_n*inv_inertia_a;
+
+			if (denom_n > 0)
+			{
+				float restitution = ((vel_along_normal > 5) && (cp.normal_impulse == 0)) ? base_restitution : 0;
+				float d_j = -((1 + restitution)*vel_along_normal + bias)/denom_n;
+
+				float new_j = std::min(cp.normal_impulse + d_j, 0.0f);
+				d_j = new_j - cp.normal_impulse;
+				cp.normal_impulse = new_j;
+
+				mth::Vec2 impulse_n = data.normal*d_j;
+				if (inv_mass_a > 0) first.applyImpulseAtPoint(impulse_n, cp.point);
+			}
+		}
+
+		{
+			mth::Vec2 vel_a = first.getLinearVelocity()  + mth::cross(first.getAngularVelocity(),  r_a);
+
+			mth::Vec2 tangent(-data.normal.y, data.normal.x);
+
+			float r_a_cross_t = mth::cross(r_a, tangent);
+			float denom_t = inv_mass_a + r_a_cross_t*r_a_cross_t*inv_inertia_a;
+
+			if (denom_t > 0)
+			{
+				float d_jt = -dot(vel_a, tangent)/denom_t;
+
+				float max_friction = std::abs(cp.normal_impulse)*mu;
+				float new_jt = std::clamp(cp.tangent_impulse + d_jt, -max_friction, max_friction);
+				d_jt = new_jt - cp.tangent_impulse;
+				cp.tangent_impulse = new_jt;
+
+				mth::Vec2 friction_impulse = tangent*d_jt;
+				if (inv_mass_a > 0) first.applyImpulseAtPoint(friction_impulse, cp.point);
+			}
 		}
 	}
 }

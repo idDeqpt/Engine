@@ -77,7 +77,7 @@ void BVHCollisionDetector2D::updateNarrowphase()
 	for (unsigned int i = 0; i < pairs.size(); i++)
 	{
 		CollisionData data = m_col_registry.dispatch(*pairs[i].first->getCollider(), *pairs[i].second->getCollider(), *pairs[i].first->getCollider(), *pairs[i].second->getCollider());
-		if (data.has_collision)
+		if (data.contacts_count)
 		{
 			data.bodies[0] = pairs[i].first;
 			data.bodies[1] = pairs[i].second;
@@ -128,7 +128,7 @@ void MultiThreadCollisionDetector2D::updateNarrowphase()
 				if (m_aabbs_cache[i].checkCollision(m_aabbs_cache[j]))
 				{
 					CollisionData data = m_col_registry.dispatch(*m_bodies[i]->getCollider(), *m_bodies[j]->getCollider(), *m_bodies[i]->getCollider(), *m_bodies[j]->getCollider());
-					if (data.has_collision)
+					if (data.contacts_count)
 					{
 						data.bodies[0] = m_bodies[i];
 						data.bodies[1] = m_bodies[j];

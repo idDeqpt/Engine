@@ -12,7 +12,7 @@ namespace eng::phy::solvers::position
 
 inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double iter_ratio)
 {
-	if (!data.has_collision)
+	if (data.contacts_count == 0)
 		return;
 	
 	auto& first  = *(static_cast<RigidBody2D*>(data.bodies[0]));
@@ -21,7 +21,7 @@ inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double
 	float inv_mass_sum = first.getMassInv() + second.getMassInv();
 	if (inv_mass_sum == 0) return;
 
-	const float ALLOWED_PENETRATION = 0.001f;
+	const float ALLOWED_PENETRATION = 0.001;
 	if (data.penetration_depth > ALLOWED_PENETRATION)
 	{
 		float penetration = data.penetration_depth - ALLOWED_PENETRATION;
@@ -36,7 +36,7 @@ inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double
 
 inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, double iter_ratio)
 {
-	if (!data.has_collision)
+	if (data.contacts_count == 0)
 		return;
 
 	auto& first  = *(static_cast<RigidBody2D*>(data.bodies[0]));
@@ -44,7 +44,7 @@ inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, doubl
 	
 	if (first.getMassInv() == 0) return;
 
-	const float ALLOWED_PENETRATION = 0.001f;
+	const float ALLOWED_PENETRATION = 0.001;
 	if (data.penetration_depth > ALLOWED_PENETRATION)
 	{
 		float penetration = data.penetration_depth - ALLOWED_PENETRATION;

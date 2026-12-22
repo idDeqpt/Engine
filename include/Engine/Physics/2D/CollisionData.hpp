@@ -11,10 +11,19 @@ namespace eng::phy
 
 	struct ENGINE_EXPORT CollisionData
 	{
-		bool has_collision = false;
+		struct ContactPoint
+		{
+			float penetration = 0;
+			mth::Vec2 point;
+			float normal_impulse  = 0;
+			float tangent_impulse = 0;
+		};
+
+		unsigned int contacts_count = 0;
+		ContactPoint contacts[2];
+
 		float penetration_depth = 0;
 		mth::Vec2 normal;
-		mth::Vec2 contact_point;
 
 		Collider2D*    colliders[2] = {nullptr, nullptr};
 		PhysicsBody2D* bodies[2]    = {nullptr, nullptr};

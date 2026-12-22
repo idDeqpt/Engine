@@ -129,11 +129,11 @@ inline CollisionData collide(CircleCollider2D& first, CircleCollider2D& second)
 
 	if (distance_squared > (radius_sum*radius_sum))
 	{
-		result.has_collision = false;
+		result.contacts_count = 0;
 		return result;
 	}
 
-	result.has_collision = true;
+	result.contacts_count = 1;
 	result.colliders[0] = &first;
 	result.colliders[1] = &second;
 
@@ -143,13 +143,15 @@ inline CollisionData collide(CircleCollider2D& first, CircleCollider2D& second)
 	{
 		result.normal = mth::Vec2(1, 0);
 		result.penetration_depth = radius_sum;
-		result.contact_point = center1;
+		result.contacts[0].point = center1;
+		result.contacts[0].penetration = result.penetration_depth;
 		return result;
 	}
 
 	result.normal = delta/distance;
 	result.penetration_depth = radius_sum - distance;
-	result.contact_point = center1 + result.normal*(radius1 - result.penetration_depth*0.5);
+	result.contacts[0].point = center1 + result.normal*(radius1 - result.penetration_depth*0.5);
+	result.contacts[0].penetration = result.penetration_depth;
 
 	return result;
 }
@@ -201,11 +203,11 @@ inline CollisionData collide(RectangleCollider2D& first, CircleCollider2D& secon
 	float distance_squared = diff.x*diff.x + diff.y*diff.y;
 	if (distance_squared > circle_radius*circle_radius)
 	{
-		result.has_collision = false;
+		result.contacts_count = 0;
 		return result;
 	}
 
-	result.has_collision = true;
+	result.contacts_count = 1;
 	result.colliders[0] = &first;
 	result.colliders[1] = &second;
 
@@ -231,14 +233,16 @@ inline CollisionData collide(RectangleCollider2D& first, CircleCollider2D& secon
 		result.normal.x = local_normal.x*cos_r - local_normal.y*sin_r;
 		result.normal.y = local_normal.x*sin_r + local_normal.y*cos_r;
 		result.penetration_depth = circle_radius + min_dist;
-		result.contact_point = closest_world;
+		result.contacts[0].point = closest_world;
+		result.contacts[0].penetration = result.penetration_depth;
 
 		return result;
 	}
 
 	result.normal = diff/distance;
 	result.penetration_depth = circle_radius - distance;
-	result.contact_point = closest_world;
+	result.contacts[0].point = closest_world;
+	result.contacts[0].penetration = result.penetration_depth;
 
 	return result;
 }
@@ -277,7 +281,7 @@ inline CollisionData collide(RectangleCollider2D& first, RectangleCollider2D& se
 
 		if (overlap < 0)
 		{
-			result.has_collision = false;
+			result.contacts_count = 0;
 			return result;
 		}
 
@@ -324,7 +328,7 @@ inline CollisionData collide(RectangleCollider2D& first, RectangleCollider2D& se
 	int count = detail::clipSegmentToLine(clipped1, incident, -side_normal, -side_center + side_extent);
 	if (count < 2)
 	{
-		result.has_collision = false;
+		result.contacts_count = 0;
 		return result;
 	}
 
@@ -332,33 +336,37 @@ inline CollisionData collide(RectangleCollider2D& first, RectangleCollider2D& se
 	count = detail::clipSegmentToLine(clipped2, clipped1, side_normal, side_center + side_extent);
 	if (count < 2)
 	{
-		result.has_collision = false;
+		result.contacts_count = 0;
 		return result;
 	}
 
 	float ref_face_offset = dot(ref.center, ref_normal) + ref_extent;
 
-	mth::Vec2 contact_sum(0);
-	int valid_contacts = 0;
+	result.colliders[0] = &first;
+	result.colliders[1] = &second;
+	result.normal = normal;
+	result.penetration_depth = 0;
+	result.contacts_count = 0;
 
 	for (int i = 0; i < 2; i++)
 	{
 		float separation = dot(ref_normal, clipped2[i].v) - ref_face_offset;
 		if (separation <= 0)
 		{
-			contact_sum += clipped2[i].v;
-			valid_contacts++;
+			CollisionData::ContactPoint& cp = result.contacts[result.contacts_count++];
+			cp.point = clipped2[i].v - ref_normal*(separation*0.5);
+			cp.penetration = -separation;
+
+			if (cp.penetration > result.penetration_depth)
+				result.penetration_depth = cp.penetration;
 		}
 	}
 
-	result.has_collision = true;
-	result.colliders[0] = &first;
-	result.colliders[1] = &second;
-	result.normal = normal;
-	result.penetration_depth = min_overlap;
-	result.contact_point = (valid_contacts > 0)
-		? (contact_sum/static_cast<float>(valid_contacts))
-		: ((clipped2[0].v + clipped2[1].v)*0.5);
+	if (result.contacts_count == 0)
+	{
+		result.contacts_count = 0;
+		return result;
+	}
 
 	return result;
 }
