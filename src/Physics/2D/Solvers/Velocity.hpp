@@ -123,7 +123,7 @@ inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, doubl
 
 	float inv_inertia_a = first.getInertiaInv();
 
-	float mu = first.getFriction();
+	float mu = std::sqrt(first.getFriction()*second.getFriction());
 	float rest_a = first.getRestitution();
 	float rest_b = second.getRestitution();
 	float base_restitution = (rest_a < rest_b) ? rest_a : rest_b;

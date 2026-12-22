@@ -23,7 +23,10 @@ namespace eng::phy
 		bool isEnable() {return m_enabled;}
 
 		void setRestitution(float r) {m_restitution = r;}
-		float getRestitution() {return m_restitution;}
+		void setFriction(float f) {m_friction = f;}
+
+		float getRestitution() const {return m_restitution;}
+		float getFriction()    const {return m_friction;}
 
 		template<typename T, typename... Args>
 		T* setCollider(Args&&... args);
@@ -43,6 +46,7 @@ namespace eng::phy
 	protected:
 		bool m_enabled = true;
 		float m_restitution = 0.9;
+		float m_friction = 0.4;
 		std::unique_ptr<Collider2D> m_collider;
 
 		virtual void onColliderChanged() {}
