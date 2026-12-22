@@ -68,7 +68,7 @@ public:
 		m_context.get<eng::phy::PhysicsWorld>().removeBody(*this);
 	}
 
-	void onUpdate(const eng::core::Delta& delta) override
+	void onFixedUpdate(double delta) override
 	{
 		applyForce(eng::mth::Vec2(0, 200)*getMass());
 	}

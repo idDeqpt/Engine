@@ -77,7 +77,7 @@ public:
 		const int top    = -450;
 		const int bottom =  200;
 		const unsigned int count = 80;
-		const float radius = 10;
+		const float radius = 5;
 
 		m_balls.reserve(count*count);
 		for (unsigned int i = 0; i < count; i++)
@@ -142,13 +142,11 @@ public:
 		}
 	}
 
-	void onUpdate(const eng::core::Delta& delta) override
+	void onFixedUpdate(double delta) override
 	{
 		const eng::mth::Vec2 gravity(0, 980);
 		for (auto& ball : m_balls)
 			ball.body->applyForce(gravity*ball.body->getMass());
-
-		SceneLayer::onUpdate(delta);
 	}
 
 	void onDestroy() override

@@ -57,6 +57,14 @@ void Node::update(const Delta& delta)
 			m_children[i]->update(delta);
 }
 
+void Node::fixedUpdate(double delta)
+{
+	onFixedUpdate(delta);
+	for (unsigned int i = 0; i < m_children.size(); i++)
+		if (!m_children[i]->isDestroyed())
+			m_children[i]->fixedUpdate(delta);
+}
+
 void Node::destroy()
 {
 	if (m_destroyed) return;
@@ -85,14 +93,6 @@ void Node::cleanupDestroyed()
 			it++;
 		}
 }
-
-
-void Node::onBuild() {}
-void Node::onSetup() {}
-void Node::onReady() {}
-void Node::onUpdate(const Delta& delta) {}
-void Node::onDestroy() {}
-void Node::onTreeChanged() {}
 
 
 void Node::setParent(Node* new_parent)

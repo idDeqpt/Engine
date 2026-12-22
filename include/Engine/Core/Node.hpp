@@ -29,16 +29,18 @@ namespace eng::core
 		void build();
 		void setup(Context& context);
 		void update(const Delta& delta);
+		void fixedUpdate(double delta);
 		void destroy();
 
 		void cleanupDestroyed();
 
-		virtual void onBuild(); //stage before children setups, for addChild and static initializations
-		virtual void onSetup(); //stage before children setups, with acces to Context
-		virtual void onReady(); //stage after children setups, children are fully initialized
-		virtual void onUpdate(const Delta& delta);
-		virtual void onDestroy();
-		virtual void onTreeChanged();
+		virtual void onBuild() {} //stage before children setups, for addChild and static initializations
+		virtual void onSetup() {} //stage before children setups, with acces to Context
+		virtual void onReady() {} //stage after children setups, children are fully initialized
+		virtual void onUpdate(const Delta& delta) {}
+		virtual void onFixedUpdate(double delta)  {}
+		virtual void onDestroy() {}
+		virtual void onTreeChanged() {}
 
 		void setParent(Node* new_parent);
 		void setName(const std::string& new_name);

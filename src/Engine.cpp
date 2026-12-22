@@ -206,7 +206,10 @@ void Engine::mainLoop()
 		{ //fixed steps
 			m_fixed_step.accumulator += delta.frame;
 			for (unsigned int s = m_fixed_step.max_steps; s-- && (m_fixed_step.accumulator >= m_fixed_step.delta); m_fixed_step.accumulator -= m_fixed_step.delta)
+			{
+				m_root_node.fixedUpdate(m_fixed_step.delta);
 				Physics_World.step(m_fixed_step.delta);
+			}
 		}
 
 		m_root_node.cleanupDestroyed();

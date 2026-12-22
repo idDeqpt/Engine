@@ -63,13 +63,13 @@ public:
 		m_tip_free_mode_text->setFont(*m_font);
 		m_tip_free_mode_text->setCharacterSize(12);
 		m_tip_free_mode_text->setPosition(eng::mth::Vec2(10, 50));
-		m_tip_free_mode_text->setString("Press (R + F) for restart in free mode");
+		m_tip_free_mode_text->setString("Press (S + F) for restart in free mode");
 
 		m_context.get<eng::gfx::RenderCanvas>().addObject(*m_tip_classic_mode_text);
 		m_tip_classic_mode_text->setFont(*m_font);
 		m_tip_classic_mode_text->setCharacterSize(12);
 		m_tip_classic_mode_text->setPosition(eng::mth::Vec2(10, 70));
-		m_tip_classic_mode_text->setString("Press (R + C) for restart in classic mode");
+		m_tip_classic_mode_text->setString("Press (S + C) for restart in classic mode");
 
 		m_camera_signal_id = m_context.get<eng::core::SignalBus>().subscribe("on_change_config_window_viewport_size",
 			[this](eng::mth::Vec2 size){
