@@ -17,6 +17,7 @@ namespace eng::phy
 			mth::Vec2 point;
 			float normal_impulse  = 0;
 			float tangent_impulse = 0;
+			float bounce_velocity = 0;
 		};
 
 		unsigned int contacts_count = 0;

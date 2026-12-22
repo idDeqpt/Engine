@@ -67,8 +67,10 @@ inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double
 
 			if (denom_n > 0)
 			{
-				float restitution = ((vel_along_normal > 5) && (cp.normal_impulse == 0)) ? base_restitution : 0;
-				float d_j = -((1 + restitution)*vel_along_normal + bias)/denom_n;
+				if ((cp.normal_impulse == 0) && (vel_along_normal > 5))
+					cp.bounce_velocity = base_restitution*vel_along_normal;
+
+				float d_j = -(vel_along_normal + cp.bounce_velocity + bias)/denom_n;
 
 				float new_j = std::min(cp.normal_impulse + d_j, 0.0f);
 				d_j = new_j - cp.normal_impulse;
@@ -139,7 +141,7 @@ inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, doubl
 		mth::Vec2 r_a = cp.point - first.getGlobalPosition();
 
 		{
-			mth::Vec2 vel_a = first.getLinearVelocity()  + mth::cross(first.getAngularVelocity(),  r_a);
+			mth::Vec2 vel_a = first.getLinearVelocity() + mth::cross(first.getAngularVelocity(), r_a);
 
 			float vel_along_normal = dot(vel_a, data.normal);
 
@@ -155,8 +157,10 @@ inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, doubl
 
 			if (denom_n > 0)
 			{
-				float restitution = ((vel_along_normal > 5) && (cp.normal_impulse == 0)) ? base_restitution : 0;
-				float d_j = -((1 + restitution)*vel_along_normal + bias)/denom_n;
+				if ((cp.normal_impulse == 0) && (vel_along_normal > 5))
+					cp.bounce_velocity = base_restitution*vel_along_normal;
+
+				float d_j = -(vel_along_normal + cp.bounce_velocity + bias)/denom_n;
 
 				float new_j = std::min(cp.normal_impulse + d_j, 0.0f);
 				d_j = new_j - cp.normal_impulse;
@@ -168,7 +172,7 @@ inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, doubl
 		}
 
 		{
-			mth::Vec2 vel_a = first.getLinearVelocity()  + mth::cross(first.getAngularVelocity(),  r_a);
+			mth::Vec2 vel_a = first.getLinearVelocity() + mth::cross(first.getAngularVelocity(), r_a);
 
 			mth::Vec2 tangent(-data.normal.y, data.normal.x);
 
