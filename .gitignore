@@ -1,5 +1,3 @@
 /build/
-/examples/*/build/
-/tests/bin/
-/tests/build/
+/examples/**/*.bat
 *.log

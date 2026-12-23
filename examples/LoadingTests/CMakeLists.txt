@@ -4,6 +4,9 @@ set(PROJECT_NAME LoadingTests)
 
 project(${PROJECT_NAME} CXX)
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/GenerateExampleScript.cmake")
+generate_example_script(${PROJECT_NAME})
+
 add_executable(${PROJECT_NAME} src/main.cpp)
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

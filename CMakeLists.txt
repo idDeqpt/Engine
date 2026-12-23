@@ -38,8 +38,10 @@ endif()
 
 if(BUILD_SHARED)
 	set(BUILD_TYPE_STRING "shared")
+	set(BUILD_TYPE_LABEL  "Shared")
 else()
 	set(BUILD_TYPE_STRING "static")
+	set(BUILD_TYPE_LABEL  "Static")
 endif()
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
