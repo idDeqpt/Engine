@@ -18,14 +18,14 @@
 - **Симуляция физики** (2д)
 - **Математическая библиотека** (базовые компоненты)
 ## Зависимости
-| Название                                                   | Способ поставки | Предназначение |
-|:-----------------------------------------------------------|:----------------|:---------------|
-| [GLFW](https://www.glfw.org/)                              | FetchContent    | Обработка окна и событий ввода |
-| [FreeType](https://freetype.org/)                          | FetchContent    | Загрузка шрифтов               |
-| [glslang](https://github.com/KhronosGroup/glslang)         | FetchContent    | Компиляция шейдеров GLSL 450 в SPIR-V                 |
-| [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) | FetchContent    | Кросс-компиляция SPIR-V в шейдерный язык целевого API |
-| [GLAD](https://github.com/dav1dde/glad)                    | Встроен в deps/ | Объявление функций OpenGL      |
-| [stb_image](https://github.com/nothings/stb)               | Встроен в deps/ | Загрузка изображений из файла  |
+| Название                                                   | Модуль   | Способ поставки | Предназначение |
+|:-----------------------------------------------------------|:---------|:----------------|:---------------|
+| [GLFW](https://www.glfw.org/)                              | System   | FetchContent    | Обработка окна и событий ввода |
+| [FreeType](https://freetype.org/)                          | Graphics | FetchContent    | Загрузка шрифтов               |
+| [glslang](https://github.com/KhronosGroup/glslang)         | Graphics | FetchContent    | Компиляция шейдеров GLSL 450 в SPIR-V                 |
+| [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) | Graphics | FetchContent    | Кросс-компиляция SPIR-V в шейдерный язык целевого API |
+| [GLAD](https://github.com/dav1dde/glad)                    | Graphics | Встроен в deps/ | Объявление функций OpenGL      |
+| [stb_image](https://github.com/nothings/stb)               | Graphics | Встроен в deps/ | Загрузка изображений из файла  |
 ___
 # Требования
 ## Для сборки
