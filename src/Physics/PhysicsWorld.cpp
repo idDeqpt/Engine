@@ -84,6 +84,13 @@ public:
 		return m_index_map.find(cd) != m_index_map.end();
 	}
 
+	const CollisionData* find(const CollisionData& cd) const
+	{
+		auto it = m_index_map.find(cd);
+		if (it == m_index_map.end()) return nullptr;
+		return &m_collisions[it->second];
+	}
+
 private:
 	struct Hash
 	{
@@ -112,47 +119,77 @@ private:
 	std::unordered_map<CollisionData, std::size_t, Hash, Equal> m_index_map;
 };
 
+void applyWarmStartFromCache(std::vector<CollisionData>& current_collisions, const CollisionsCollector& cache, float warm_factor)
+{
+	if (warm_factor <= 0)
+		return;
+
+	constexpr float MAX_MATCH_DIST_SQ = 4;
+
+	for (auto& cd : current_collisions)
+	{
+		const CollisionData* cached = cache.find(cd);
+		if (!cached) continue;
+
+		float sign = ((cd.bodies[0] == cached->bodies[1]) && (cd.bodies[1] == cached->bodies[0])) ? -1 : 1;
+
+		float normal_align = eng::mth::dot(cd.normal, cached->normal*sign);
+		if (normal_align < 0.8) continue;
+
+		for (unsigned int i = 0; i < cd.contacts_count; i++)
+		{
+			int best_j = -1;
+			float best_dist_sq = MAX_MATCH_DIST_SQ;
+
+			for (unsigned int j = 0; j < cached->contacts_count; j++)
+			{
+				eng::mth::Vec2 diff = cd.contacts[i].point - cached->contacts[j].point;
+				float dist_sq = diff.x*diff.x + diff.y*diff.y;
+				if (dist_sq < best_dist_sq)
+				{
+					best_dist_sq = dist_sq;
+					best_j = static_cast<int>(j);
+				}
+			}
+
+			if (best_j != -1)
+			{
+				cd.contacts[i].normal_impulse  = cached->contacts[best_j].normal_impulse*warm_factor;
+				cd.contacts[i].tangent_impulse = cached->contacts[best_j].tangent_impulse*warm_factor*sign;
+			}
+		}
+	}
+}
+
 } //namespace
 
 
 PhysicsWorld::PhysicsWorld()
 {
-	#define REGISTER_HANDLER(a, b)\
-	m_vel_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double)>(solvers::velocity::resolveCollision_##a##_##b)>()
+	#define REGISTER_BODY_PAIR(a, b)\
+		m_warm_registry.registerHandler<a, b, static_cast<WarmResolveSignature*>(solvers::velocity::warmStart_##a##_##b)>();\
+		m_vel_registry.registerHandler<a, b, static_cast<VelResolveSignature*>(solvers::velocity::resolveCollision_##a##_##b)>();\
+		m_pos_registry.registerHandler<a, b, static_cast<PosResolveSignature*>(solvers::position::resolveCollision_##a##_##b)>()
 
-		REGISTER_HANDLER(AreaBody2D,   AreaBody2D);
-		REGISTER_HANDLER(AreaBody2D,   RigidBody2D);
-		REGISTER_HANDLER(AreaBody2D,   StaticBody2D);
-		REGISTER_HANDLER(RigidBody2D,  AreaBody2D);
-		REGISTER_HANDLER(RigidBody2D,  RigidBody2D);
-		REGISTER_HANDLER(RigidBody2D,  StaticBody2D);
-		REGISTER_HANDLER(StaticBody2D, AreaBody2D);
-		REGISTER_HANDLER(StaticBody2D, RigidBody2D);
-		REGISTER_HANDLER(StaticBody2D, StaticBody2D);
-	#undef REGISTER_HANDLER
+		REGISTER_BODY_PAIR(AreaBody2D,   AreaBody2D);
+		REGISTER_BODY_PAIR(AreaBody2D,   RigidBody2D);
+		REGISTER_BODY_PAIR(AreaBody2D,   StaticBody2D);
+		REGISTER_BODY_PAIR(RigidBody2D,  AreaBody2D);
+		REGISTER_BODY_PAIR(RigidBody2D,  RigidBody2D);
+		REGISTER_BODY_PAIR(RigidBody2D,  StaticBody2D);
+		REGISTER_BODY_PAIR(StaticBody2D, AreaBody2D);
+		REGISTER_BODY_PAIR(StaticBody2D, RigidBody2D);
+		REGISTER_BODY_PAIR(StaticBody2D, StaticBody2D);
+	#undef REGISTER_BODY_PAIR
 
-	#define REGISTER_HANDLER(a, b)\
-	m_pos_registry.registerHandler<a, b, static_cast<void(*)(CollisionData&, double)>(solvers::position::resolveCollision_##a##_##b)>()
+	#define REGISTER_COLLISION_HANDLER(a, b)\
+		m_col_registry.registerHandler<a, b, static_cast<CollisionData(*)(a&, b&)>(solvers::collision::collide)>()
 
-		REGISTER_HANDLER(AreaBody2D,   AreaBody2D);
-		REGISTER_HANDLER(AreaBody2D,   RigidBody2D);
-		REGISTER_HANDLER(AreaBody2D,   StaticBody2D);
-		REGISTER_HANDLER(RigidBody2D,  AreaBody2D);
-		REGISTER_HANDLER(RigidBody2D,  RigidBody2D);
-		REGISTER_HANDLER(RigidBody2D,  StaticBody2D);
-		REGISTER_HANDLER(StaticBody2D, AreaBody2D);
-		REGISTER_HANDLER(StaticBody2D, RigidBody2D);
-		REGISTER_HANDLER(StaticBody2D, StaticBody2D);
-	#undef REGISTER_HANDLER
-
-	#define REGISTER_HANDLER(a, b)\
-	m_col_registry.registerHandler<a, b, static_cast<CollisionData(*)(a&, b&)>(solvers::collision::collide)>()
-
-		REGISTER_HANDLER(CircleCollider2D,    CircleCollider2D);
-		REGISTER_HANDLER(CircleCollider2D,    RectangleCollider2D);
-		REGISTER_HANDLER(RectangleCollider2D, CircleCollider2D);
-		REGISTER_HANDLER(RectangleCollider2D, RectangleCollider2D);
-	#undef REGISTER_HANDLER
+		REGISTER_COLLISION_HANDLER(CircleCollider2D,    CircleCollider2D);
+		REGISTER_COLLISION_HANDLER(CircleCollider2D,    RectangleCollider2D);
+		REGISTER_COLLISION_HANDLER(RectangleCollider2D, CircleCollider2D);
+		REGISTER_COLLISION_HANDLER(RectangleCollider2D, RectangleCollider2D);
+	#undef REGISTER_COLLISION_HANDLER
 
 	m_bodies2d.clear();
 	setCollisionDetector<BVHCollisionDetector2D>();
@@ -184,6 +221,12 @@ void PhysicsWorld::removeBody(PhysicsBody2D& body)
 				it = m_previous_frame_collisions.erase(it);
 			else
 				it++;
+		
+		for (auto it = m_substep_impulse_cache.begin(); it != m_substep_impulse_cache.end(); )
+			if ((it->bodies[0] == &body) || (it->bodies[1] == &body))
+				it = m_substep_impulse_cache.erase(it);
+			else
+				it++;
 	}
 }
 
@@ -193,6 +236,11 @@ void PhysicsWorld::step(double delta)
 	m_in_step = true;
 	double substep_delta = delta/m_presets.substeps_count;
 	CollisionsCollector current_frame_collisions;
+
+	CollisionsCollector prev_substep_cache;
+	prev_substep_cache.reserve(m_substep_impulse_cache.size());
+	for (const auto& cd : m_substep_impulse_cache)
+		prev_substep_cache.add(cd);
 
 	for (unsigned int s = 0; s < m_presets.substeps_count; s++)
 	{
@@ -212,14 +260,30 @@ void PhysicsWorld::step(double delta)
 
 		{
 			auto& collisions = m_collision_detector->getCollisions();
-			if (collisions.empty()) continue;
+			if (collisions.empty())
+			{
+				prev_substep_cache = CollisionsCollector();
+				continue;
+			}
+
+			applyWarmStartFromCache(collisions, prev_substep_cache, m_presets.warm_starting_factor);
+			for (unsigned int i = 0; i < collisions.size(); i++)
+				m_warm_registry.dispatch(*collisions[i].bodies[0], *collisions[i].bodies[1], collisions[i]);
 
 			for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
+			{
+				bool reverse_order = (v % 2) == 1;
 				for (unsigned int i = 0; i < collisions.size(); i++)
 					m_vel_registry.dispatch(
 						*collisions[i].bodies[0], *collisions[i].bodies[1],
-						collisions[i], substep_delta
+						 collisions[i], substep_delta, reverse_order
 					);
+			}
+
+			prev_substep_cache = CollisionsCollector();
+			prev_substep_cache.reserve(collisions.size());
+			for (unsigned int i = 0; i < collisions.size(); i++)
+				prev_substep_cache.add(collisions[i]);
 
 			current_frame_collisions.reserve(collisions.size());
 			for (unsigned int i = 0; i < collisions.size(); i++)
@@ -239,6 +303,8 @@ void PhysicsWorld::step(double delta)
 				);
 		}
 	}
+
+	m_substep_impulse_cache.assign(prev_substep_cache.begin(), prev_substep_cache.end());
 
 	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
 			m_bodies2d[i]->clearForces();
