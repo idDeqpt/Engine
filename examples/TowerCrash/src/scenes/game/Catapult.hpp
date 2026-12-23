@@ -22,6 +22,7 @@ protected:
 	eng::mth::Vec2 m_start_position = eng::mth::Vec2(0, -m_height*0.75);
 	float m_max_shift = m_height;
 	bool m_trace_mouse = false;
+	float m_bullet_width = 30;
 
 public:
 	void onBuild() override
@@ -44,13 +45,12 @@ public:
 		m_sprite->move({0, -m_height/2});
 		m_sprite->setLayer(0);
 
-		const float bullet_width = m_height/2;
 		tex = RM.load<eng::gfx::Texture>({"resources/bullet.png"}).second;
 		if (tex)
 		{
 			tex->setSmooth(true);
 			m_active_bullet->setTexture(tex);
-			m_active_bullet->setScale(bullet_width/tex->getSize().x);
+			m_active_bullet->setScale(m_bullet_width/tex->getSize().x);
 		}
 		m_active_bullet->setPosition(m_start_position);
 		m_active_bullet->setLayer(1);
@@ -82,6 +82,8 @@ public:
 		if (m_trace_mouse && mouse.moved())
 			traceMouse(mouse.getPosition());
 	}
+
+	float getBulletWidth() {return m_bullet_width;}
 
 protected:
 	void spawnBullet()

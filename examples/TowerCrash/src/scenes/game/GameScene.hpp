@@ -49,7 +49,7 @@ public:
 		m_bullet_spawn_signal_id = m_context.get<eng::core::SignalBus>().subscribe("spawn_bullet",
 			[this](eng::mth::Vec2 pos, eng::mth::Vec2 dir, float force){
 				if (!force) return;
-				auto bullet = m_bullets->addChild<Bullet>("bullet");
+				auto bullet = m_bullets->addChild<Bullet>("bullet", m_catapult->getBulletWidth()/2);
 				bullet->setPosition(convertPointGlobalToLocal(m_catapult->convertPointLocalToGlobal(pos)));
 				bullet->setMass(10);
 				bullet->applyImpulse(dir*7000*force);
