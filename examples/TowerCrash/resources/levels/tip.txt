@@ -1,0 +1,4 @@
+# Формат прямоугольника: <material> <x> <y> <angle_deg> r <width> <height>
+# Формат круга:          <material> <x> <y> <angle_deg> c <radius>
+# Материалы: g = ground (статика), s = stone, w = wood, i = ice/glass, t = target
+

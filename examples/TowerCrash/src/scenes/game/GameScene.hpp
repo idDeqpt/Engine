@@ -78,6 +78,15 @@ public:
 				m_level = addChild<Level>("level", "1");
 				m_level->setPosition({100, 0});
 			}
+			else if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D2))
+			{
+				removeChild(m_bullets);
+				m_bullets = addChild<eng::core::Node>("bullets");
+
+				removeChild(m_level);
+				m_level = addChild<Level>("level", "2");
+				m_level->setPosition({100, 0});
+			}
 		}
 
 		SceneLayer::onUpdate(delta);

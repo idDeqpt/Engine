@@ -58,7 +58,7 @@ protected:
 	void buildLevel()
 	{
 		LevelParser lp;
-		if (lp.parse("resources/" + m_name + ".lvl"))
+		if (lp.parse("resources/levels/" + m_name + ".lvl"))
 			for (const auto& obj : lp.getObjects())
 				spawnBody(obj);
 	}
