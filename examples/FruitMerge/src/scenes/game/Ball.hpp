@@ -55,7 +55,7 @@ public:
 		{
 			m_context.get<eng::phy::PhysicsWorld>().addBody(*m_area);
 			m_context.get<eng::phy::PhysicsWorld>().addBody(*this);
-			setRestitution(0.8);
+			setRestitution(0.5);
 		}
 
 		setLevel(m_level);
@@ -70,7 +70,7 @@ public:
 
 	void onFixedUpdate(double delta) override
 	{
-		applyForce(eng::mth::Vec2(0, 200)*getMass());
+		applyForce(eng::mth::Vec2(0, 400)*getMass());
 	}
 
 	void setLevel(unsigned int level)

@@ -29,7 +29,7 @@ public:
 	{
 		const float border_width = 20;
 		const float w_size = m_right_bound - m_left_bound;
-		const float restitution = 0.3;
+		const float restitution = 0.5;
 
 		auto col = setCollider<eng::phy::RectangleCollider2D>();
 		col->setSize(eng::mth::Vec2(w_size*1.2, m_height*1.3));
