@@ -4,6 +4,7 @@
 #include <Engine/Physics/2D/RigidBody2D.hpp>
 
 #include <Engine/Physics/2D/AreaBody2D.hpp>
+#include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/CircleCollider2D.hpp>
 #include <Engine/Physics/PhysicsWorld.hpp>
 #include <Engine/Core/ResourceManager.hpp>
@@ -26,7 +27,7 @@ class Ball;
 class BallArea : public eng::phy::AreaBody2D
 {
 public:
-	void onCollisionStay(eng::phy::PhysicsBody2D& other) override;
+	void onCollisionStay(const eng::phy::CollisionData& data) override;
 };
 
 class Ball : public eng::phy::RigidBody2D
@@ -105,9 +106,9 @@ protected:
 	unsigned int m_level;
 };
 
-void BallArea::onCollisionStay(eng::phy::PhysicsBody2D& other)
+void BallArea::onCollisionStay(const eng::phy::CollisionData& data)
 {
-	BallArea* other_area = dynamic_cast<BallArea*>(&other);
+	BallArea* other_area = dynamic_cast<BallArea*>(data.bodies[1]);
 	if (other_area)
 	{
 		Ball* self_ball = static_cast<Ball*>(getParent());

@@ -9,6 +9,7 @@
 #include <scenes/game/sandbox/SandboxBallsController.hpp>
 #include <scenes/game/classic/ClassicBallsController.hpp>
 
+#include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/RectangleCollider2D.hpp>
 #include <Engine/Graphics/2D/RenderCanvas.hpp>
 #include <Engine/Core/ConfigManager.hpp>

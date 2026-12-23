@@ -2,6 +2,7 @@
 #define PHYSICS_BODY_2D_CLASS_HEADER
 
 #include <Engine/Export.hpp>
+#include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/Collider2D.hpp>
 #include <Engine/Core/TypeIdRegistry.hpp>
 #include <Engine/Core/Node2D.hpp>
@@ -39,8 +40,8 @@ namespace eng::phy
 
 		virtual void clearForces() {};
 
-		virtual void onCollisionEnter(PhysicsBody2D& other) {};
-		virtual void onCollisionStay(PhysicsBody2D& other) {};
+		virtual void onCollisionEnter(const CollisionData& data) {};
+		virtual void onCollisionStay(const CollisionData& data) {};
 		virtual void onCollisionExit(PhysicsBody2D& other) {};
 
 	protected:

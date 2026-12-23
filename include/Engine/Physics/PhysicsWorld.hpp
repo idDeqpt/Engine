@@ -3,6 +3,7 @@
 
 #include <Engine/Export.hpp>
 #include <Engine/Core/DoubleDispatchRegistry.hpp>
+#include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/CollisionDetector2D.hpp>
 
 #include <utility>
@@ -43,7 +44,7 @@ namespace eng::phy
 		Presets m_presets;
 		std::vector<PhysicsBody2D*> m_bodies2d;
 		std::unique_ptr<CollisionDetector2D> m_collision_detector;
-		std::vector<Pair2D> m_previous_frame_bodies2d;
+		std::vector<CollisionData> m_previous_frame_collisions;
 
 		bool m_in_step = false;
 		std::vector<PhysicsBody2D*> m_pending_add;

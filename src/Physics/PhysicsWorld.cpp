@@ -28,63 +28,62 @@ namespace eng::phy
 namespace
 {
 
-struct PairHash
-{
-	unsigned int operator()(const eng::phy::PhysicsWorld::Pair2D& p) const
-	{
-		auto h1 = std::hash<eng::phy::PhysicsBody2D*>{}(p.first);
-		auto h2 = std::hash<eng::phy::PhysicsBody2D*>{}(p.second);
-
-		if (p.first < p.second)
-			return h1 ^ (h2 << 1);
-		else
-			return h2 ^ (h1 << 1);
-	}
-};
-
-struct PairEqual
-{
-	bool operator()(const eng::phy::PhysicsWorld::Pair2D& lhs, const eng::phy::PhysicsWorld::Pair2D& rhs) const
-	{
-		return (((lhs.first == rhs.first)  && (lhs.second == rhs.second)) ||
-				((lhs.first == rhs.second) && (lhs.second == rhs.first)));
-	}
-};
-
-class PairsCollector
+class CollisionsCollector
 {
 public:
-	using Pair2D = eng::phy::PhysicsWorld::Pair2D;
-	using iterator       = std::vector<Pair2D>::iterator;
-	using const_iterator = std::vector<Pair2D>::const_iterator;
+	using iterator       = std::vector<CollisionData>::iterator;
+	using const_iterator = std::vector<CollisionData>::const_iterator;
 
-	iterator       begin()        { return m_pairs.begin();  }
-	iterator       end()          { return m_pairs.end();    }
-	const_iterator begin()  const { return m_pairs.begin();  }
-	const_iterator end()    const { return m_pairs.end();    }
+	iterator       begin()       {return m_collisions.begin();}
+	iterator       end()         {return m_collisions.end();  }
+	const_iterator begin() const {return m_collisions.begin();}
+	const_iterator end()   const {return m_collisions.end();  }
 
 	iterator erase(iterator it)
 	{
 		m_set.erase(*it);
-		return m_pairs.erase(it);
+		return m_collisions.erase(it);
 	}
 
-	void reserve(std::size_t n) { m_pairs.reserve(n); m_set.reserve(n); }
+	void reserve(std::size_t n) {m_collisions.reserve(n); m_set.reserve(n);}
 
-	void add(const Pair2D& pair)
+	void add(const CollisionData& pair)
 	{
 		if (m_set.insert(pair).second)
-			m_pairs.push_back(pair);
+			m_collisions.push_back(pair);
 	}
 
-	bool has(const Pair2D& pair) const
+	bool has(const CollisionData& pair) const
 	{
 		return m_set.find(pair) != m_set.end();
 	}
 
 private:
-	std::vector<Pair2D> m_pairs;
-	std::unordered_set<Pair2D, PairHash, PairEqual> m_set;
+	struct Hash
+	{
+		unsigned int operator()(const eng::phy::CollisionData& cd) const
+		{
+			auto h1 = std::hash<eng::phy::PhysicsBody2D*>{}(cd.bodies[0]);
+			auto h2 = std::hash<eng::phy::PhysicsBody2D*>{}(cd.bodies[1]);
+
+			if (cd.bodies[0] < cd.bodies[1])
+				return h1 ^ (h2 << 1);
+			else
+				return h2 ^ (h1 << 1);
+		}
+	};
+
+	struct Equal
+	{
+		bool operator()(const eng::phy::CollisionData& lhs, const eng::phy::CollisionData& rhs) const
+		{
+			return (((lhs.bodies[0] == rhs.bodies[0]) && (lhs.bodies[1] == rhs.bodies[1])) ||
+					((lhs.bodies[0] == rhs.bodies[1]) && (lhs.bodies[1] == rhs.bodies[0])));
+		}
+	};
+
+	std::vector<CollisionData> m_collisions;
+	std::unordered_set<CollisionData, Hash, Equal> m_set;
 };
 
 } //namespace
@@ -154,9 +153,9 @@ void PhysicsWorld::removeBody(PhysicsBody2D& body)
 		if (it != m_bodies2d.end())
 			m_bodies2d.erase(it);
 
-		for (auto it = m_previous_frame_bodies2d.begin(); it != m_previous_frame_bodies2d.end(); )
-			if ((it->first == &body) || (it->second == &body))
-				it = m_previous_frame_bodies2d.erase(it);
+		for (auto it = m_previous_frame_collisions.begin(); it != m_previous_frame_collisions.end(); )
+			if ((it->bodies[0] == &body) || (it->bodies[1] == &body))
+				it = m_previous_frame_collisions.erase(it);
 			else
 				it++;
 	}
@@ -167,7 +166,7 @@ void PhysicsWorld::step(double delta)
 {
 	m_in_step = true;
 	double substep_delta = delta/m_presets.substeps_count;
-	PairsCollector current_frame_bodies;
+	CollisionsCollector current_frame_collisions;
 
 	for (unsigned int s = 0; s < m_presets.substeps_count; s++)
 	{
@@ -190,9 +189,9 @@ void PhysicsWorld::step(double delta)
 
 			if (s == (m_presets.substeps_count - 1))
 			{
-				current_frame_bodies.reserve(collisions.size());
+				current_frame_collisions.reserve(collisions.size());
 				for (unsigned int i = 0; i < collisions.size(); i++)
-					current_frame_bodies.add({collisions[i].bodies[0], collisions[i].bodies[1]});
+					current_frame_collisions.add(collisions[i]);
 			}
 
 			if (collisions.empty()) continue;
@@ -222,33 +221,35 @@ void PhysicsWorld::step(double delta)
 	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
 			m_bodies2d[i]->clearForces();
 
-	PairsCollector prev_set;
-	prev_set.reserve(m_previous_frame_bodies2d.size());
-	for (const auto& p : m_previous_frame_bodies2d)
-		prev_set.add(p);
+	CollisionsCollector prev_set;
+	prev_set.reserve(m_previous_frame_collisions.size());
+	for (const auto& cd : m_previous_frame_collisions)
+		prev_set.add(cd);
 
-	for (const auto& p : prev_set)
+	for (const auto& cd : prev_set)
 	{
-		if (p.first->isDestroyed() || p.second->isDestroyed()) continue;
-		if (!current_frame_bodies.has(p))
+		if (cd.bodies[0]->isDestroyed() || cd.bodies[1]->isDestroyed()) continue;
+		if (!current_frame_collisions.has(cd))
 		{
-			p.first->onCollisionExit(*p.second);
-			p.second->onCollisionExit(*p.first);
+			cd.bodies[0]->onCollisionExit(*cd.bodies[1]);
+			cd.bodies[1]->onCollisionExit(*cd.bodies[0]);
 		}
 	}
 
-	for (const auto& p : current_frame_bodies)
+	for (auto& cd : current_frame_collisions)
 	{
-		if (p.first->isDestroyed() || p.second->isDestroyed()) continue;
-		if (prev_set.has(p))
+		if (cd.bodies[0]->isDestroyed() || cd.bodies[1]->isDestroyed()) continue;
+		if (prev_set.has(cd))
 		{
-			p.first->onCollisionStay(*p.second);
-			p.second->onCollisionStay(*p.first);
+			cd.bodies[0]->onCollisionStay(cd);
+			cd.swap();
+			cd.bodies[0]->onCollisionStay(cd);
 		}
 		else 
 		{
-			p.first->onCollisionEnter(*p.second);
-			p.second->onCollisionEnter(*p.first);
+			cd.bodies[0]->onCollisionEnter(cd);
+			cd.swap();
+			cd.bodies[0]->onCollisionEnter(cd);
 		}
 	}
 
@@ -256,9 +257,9 @@ void PhysicsWorld::step(double delta)
 	for (auto b : m_pending_add) addBody(*b);
 	for (auto b : m_pending_remove)
 	{
-		for (auto it = current_frame_bodies.begin(); it != current_frame_bodies.end(); )
-			if (it->first->isDestroyed() || it->second->isDestroyed() || (it->first == b) || (it->second == b))
-				it = current_frame_bodies.erase(it);
+		for (auto it = current_frame_collisions.begin(); it != current_frame_collisions.end(); )
+			if (it->bodies[0]->isDestroyed() || it->bodies[1]->isDestroyed() || (it->bodies[0] == b) || (it->bodies[1] == b))
+				it = current_frame_collisions.erase(it);
 			else
 				it++;
 		removeBody(*b);
@@ -266,7 +267,7 @@ void PhysicsWorld::step(double delta)
 	m_pending_add.clear();
 	m_pending_remove.clear();
 
-	m_previous_frame_bodies2d.assign(current_frame_bodies.begin(), current_frame_bodies.end());
+	m_previous_frame_collisions.assign(current_frame_collisions.begin(), current_frame_collisions.end());
 }
 
 } //namespace eng::phy
