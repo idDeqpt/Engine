@@ -11,7 +11,7 @@
 #include <Engine/Physics/2D/CircleCollider2D.hpp>
 #include <Engine/Physics/2D/RectangleCollider2D.hpp>
 
-#include <unordered_set>
+#include <unordered_map>
 #include <algorithm>
 #include <utility>
 #include <vector>
@@ -28,6 +28,14 @@ namespace eng::phy
 namespace
 {
 
+float getTotalNormalImpulse(const CollisionData& cd)
+{
+	float sum = 0;
+	for (unsigned int i = 0; i < cd.contacts_count; i++)
+		sum += std::abs(cd.contacts[i].normal_impulse);
+	return sum;
+}
+
 class CollisionsCollector
 {
 public:
@@ -41,27 +49,45 @@ public:
 
 	iterator erase(iterator it)
 	{
-		m_set.erase(*it);
-		return m_collisions.erase(it);
+		m_index_map.erase(*it);
+		iterator next = m_collisions.erase(it);
+		for (std::size_t i = next - m_collisions.begin(); i < m_collisions.size(); i++)
+			m_index_map[m_collisions[i]] = i;
+		return next;
 	}
 
-	void reserve(std::size_t n) {m_collisions.reserve(n); m_set.reserve(n);}
+	void reserve(std::size_t n) {m_collisions.reserve(n); m_index_map.reserve(n);}
 
-	void add(const CollisionData& pair)
+	void add(const CollisionData& cd)
 	{
-		if (m_set.insert(pair).second)
-			m_collisions.push_back(pair);
+		auto [it, inserted] = m_index_map.emplace(cd, m_collisions.size());
+		if (inserted)
+			m_collisions.push_back(cd);
 	}
 
-	bool has(const CollisionData& pair) const
+	void addOrUpdate(const CollisionData& cd)
 	{
-		return m_set.find(pair) != m_set.end();
+		auto it = m_index_map.find(cd);
+		if (it == m_index_map.end())
+		{
+			m_index_map.emplace(cd, m_collisions.size());
+			m_collisions.push_back(cd);
+		}
+		else if (getTotalNormalImpulse(cd) > getTotalNormalImpulse(m_collisions[it->second]))
+		{
+			m_collisions[it->second] = cd;
+		}
+	}
+
+	bool has(const CollisionData& cd) const
+	{
+		return m_index_map.find(cd) != m_index_map.end();
 	}
 
 private:
 	struct Hash
 	{
-		unsigned int operator()(const eng::phy::CollisionData& cd) const
+		std::size_t operator()(const eng::phy::CollisionData& cd) const
 		{
 			auto h1 = std::hash<eng::phy::PhysicsBody2D*>{}(cd.bodies[0]);
 			auto h2 = std::hash<eng::phy::PhysicsBody2D*>{}(cd.bodies[1]);
@@ -83,7 +109,7 @@ private:
 	};
 
 	std::vector<CollisionData> m_collisions;
-	std::unordered_set<CollisionData, Hash, Equal> m_set;
+	std::unordered_map<CollisionData, std::size_t, Hash, Equal> m_index_map;
 };
 
 } //namespace
@@ -186,14 +212,6 @@ void PhysicsWorld::step(double delta)
 
 		{
 			auto& collisions = m_collision_detector->getCollisions();
-
-			if (s == (m_presets.substeps_count - 1))
-			{
-				current_frame_collisions.reserve(collisions.size());
-				for (unsigned int i = 0; i < collisions.size(); i++)
-					current_frame_collisions.add(collisions[i]);
-			}
-
 			if (collisions.empty()) continue;
 
 			for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
@@ -202,6 +220,10 @@ void PhysicsWorld::step(double delta)
 						*collisions[i].bodies[0], *collisions[i].bodies[1],
 						collisions[i], substep_delta
 					);
+
+			current_frame_collisions.reserve(collisions.size());
+			for (unsigned int i = 0; i < collisions.size(); i++)
+				current_frame_collisions.addOrUpdate(collisions[i]);
 		}
 
 		for (unsigned int p = 0; p < m_presets.position_iterations; p++)
