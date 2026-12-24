@@ -57,6 +57,7 @@ inline void resolve_StaticBody2D_RigidBody2D(CollisionData& data, double iter_ra
 {
 	data.swap();
 	resolve_RigidBody2D_StaticBody2D(data, iter_ratio, allowed_penetartion);
+	data.swap();
 }
 
 inline void resolve_AreaBody2D_AreaBody2D(CollisionData&, double, double) {}

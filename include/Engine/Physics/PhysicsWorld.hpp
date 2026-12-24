@@ -21,7 +21,7 @@ namespace eng::phy
 		{
 			unsigned int substeps_count = 4;
 			unsigned int velocity_iterations = 6;
-			unsigned int position_iterations = 8;
+			unsigned int position_iterations = 2;
 			float position_correction_factor = 0.5;
 			float warm_starting_factor = 0.85;
 			float allowed_penetartion = 0.05;

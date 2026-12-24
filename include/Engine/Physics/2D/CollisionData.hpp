@@ -32,7 +32,6 @@ namespace eng::phy
 		CollisionData() = default;
 
 		void swap();
-		CollisionData swapped() const;
 	};
 }
 

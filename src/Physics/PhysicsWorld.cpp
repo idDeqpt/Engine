@@ -246,12 +246,6 @@ void PhysicsWorld::step(double delta)
 
 	for (unsigned int s = 0; s < m_presets.substeps_count; s++)
 	{
-		for (unsigned int i = 0; i < m_bodies2d.size(); i++)
-		{
-			m_bodies2d[i]->integrateVel(substep_delta);
-			m_bodies2d[i]->integratePos(substep_delta);
-		}
-
 		if (s == 0)
 			m_collision_detector->rebuildTree(m_bodies2d);
 		else
@@ -260,37 +254,42 @@ void PhysicsWorld::step(double delta)
 		m_collision_detector->updateBroadphase();
 		m_collision_detector->updateNarrowphase();
 
+		for (unsigned int i = 0; i < m_bodies2d.size(); i++)
+			m_bodies2d[i]->integrateVel(substep_delta);
+
 		{
 			auto& collisions = m_collision_detector->getCollisions();
-			if (collisions.empty())
+			if (!collisions.empty())
 			{
-				prev_substep_cache = CollisionsCollector();
-				continue;
-			}
-
-			applyWarmStartFromCache(collisions, prev_substep_cache, m_presets.warm_starting_factor);
-			for (unsigned int i = 0; i < collisions.size(); i++)
-				m_warm_registry.dispatch(*collisions[i].bodies[0], *collisions[i].bodies[1], collisions[i]);
-
-			for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
-			{
-				bool reverse_order = (v % 2) == 1;
+				applyWarmStartFromCache(collisions, prev_substep_cache, m_presets.warm_starting_factor);
 				for (unsigned int i = 0; i < collisions.size(); i++)
-					m_vel_registry.dispatch(
-						*collisions[i].bodies[0], *collisions[i].bodies[1],
-						 collisions[i], substep_delta, m_presets.allowed_penetartion, reverse_order
-					);
+					m_warm_registry.dispatch(*collisions[i].bodies[0], *collisions[i].bodies[1], collisions[i]);
+
+				for (unsigned int v = 0; v < m_presets.velocity_iterations; v++)
+				{
+					bool reverse_order = (v % 2) == 1;
+					for (unsigned int i = 0; i < collisions.size(); i++)
+						m_vel_registry.dispatch(
+							*collisions[i].bodies[0], *collisions[i].bodies[1],
+							collisions[i], substep_delta, m_presets.allowed_penetartion, reverse_order
+						);
+				}
+
+				prev_substep_cache = CollisionsCollector();
+				prev_substep_cache.reserve(collisions.size());
+				for (unsigned int i = 0; i < collisions.size(); i++)
+					prev_substep_cache.add(collisions[i]);
+
+				current_frame_collisions.reserve(collisions.size());
+				for (unsigned int i = 0; i < collisions.size(); i++)
+					current_frame_collisions.addOrUpdate(collisions[i]);
 			}
-
-			prev_substep_cache = CollisionsCollector();
-			prev_substep_cache.reserve(collisions.size());
-			for (unsigned int i = 0; i < collisions.size(); i++)
-				prev_substep_cache.add(collisions[i]);
-
-			current_frame_collisions.reserve(collisions.size());
-			for (unsigned int i = 0; i < collisions.size(); i++)
-				current_frame_collisions.addOrUpdate(collisions[i]);
+			else
+				prev_substep_cache = CollisionsCollector();
 		}
+
+		for (unsigned int i = 0; i < m_bodies2d.size(); i++)
+			m_bodies2d[i]->integratePos(substep_delta);
 
 		for (unsigned int p = 0; p < m_presets.position_iterations; p++)
 		{
@@ -309,7 +308,7 @@ void PhysicsWorld::step(double delta)
 	m_substep_impulse_cache.assign(prev_substep_cache.begin(), prev_substep_cache.end());
 
 	for (unsigned int i = 0; i < m_bodies2d.size(); i++)
-			m_bodies2d[i]->clearForces();
+		m_bodies2d[i]->clearForces();
 
 	CollisionsCollector prev_set;
 	prev_set.reserve(m_previous_frame_collisions.size());

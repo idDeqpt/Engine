@@ -34,8 +34,8 @@ inline void resolve_RigidBody2D_RigidBody2D(CollisionData& data, double delta, d
 	float rest_b = second.getRestitution();
 	float base_restitution = (rest_a < rest_b) ? rest_a : rest_b;
 
-	const float BAUMGARTE = 0.15;
-	const float MAX_BIAS = 20;
+	const float BAUMGARTE = 0.05;
+	const float MAX_BIAS = 10;
 
 	for (unsigned int idx = 0; idx < data.contacts_count; idx++)
 	{
@@ -130,8 +130,8 @@ inline void resolve_RigidBody2D_StaticBody2D(CollisionData& data, double delta, 
 	float rest_b = second.getRestitution();
 	float base_restitution = (rest_a < rest_b) ? rest_a : rest_b;
 
-	const float BAUMGARTE = 0.15;
-	const float MAX_BIAS = 20;
+	const float BAUMGARTE = 0.05;
+	const float MAX_BIAS = 10;
 
 	for (unsigned int idx = 0; idx < data.contacts_count; idx++)
 	{
