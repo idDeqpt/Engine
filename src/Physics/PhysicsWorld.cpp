@@ -1,6 +1,7 @@
 #include <Engine/Physics/PhysicsWorld.hpp>
 
 #include <Engine/Core/DoubleDispatchRegistry.hpp>
+#include <Engine/Physics/2D/Solvers/Signatures.hpp>
 #include <Engine/Physics/2D/SimpleCollisionDetectors2D.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/PhysicsBody2D.hpp>
@@ -17,9 +18,10 @@
 #include <vector>
 #include <memory>
 
-#include "2D/Solvers/Velocity.hpp"
-#include "2D/Solvers/Position.hpp"
 #include "2D/Solvers/Collision.hpp"
+#include "2D/Solvers/Position.hpp"
+#include "2D/Solvers/Velocity.hpp"
+#include "2D/Solvers/WarmStart.hpp"
 
 
 namespace eng::phy
@@ -167,9 +169,9 @@ void applyWarmStartFromCache(std::vector<CollisionData>& current_collisions, con
 PhysicsWorld::PhysicsWorld()
 {
 	#define REGISTER_BODY_PAIR(a, b)\
-		m_warm_registry.registerHandler<a, b, static_cast<WarmResolveSignature*>(solvers::velocity::warmStart_##a##_##b)>();\
-		m_vel_registry.registerHandler<a, b, static_cast<VelResolveSignature*>(solvers::velocity::resolveCollision_##a##_##b)>();\
-		m_pos_registry.registerHandler<a, b, static_cast<PosResolveSignature*>(solvers::position::resolveCollision_##a##_##b)>()
+		m_pos_registry.registerHandler<a, b, static_cast<solvers::position::Signature*>(solvers::position::resolve_##a##_##b)>();\
+		m_vel_registry.registerHandler<a, b, static_cast<solvers::velocity::Signature*>(solvers::velocity::resolve_##a##_##b)>();\
+		m_warm_registry.registerHandler<a, b, static_cast<solvers::warm_start::Signature*>(solvers::warm_start::resolve_##a##_##b)>()
 
 		REGISTER_BODY_PAIR(AreaBody2D,   AreaBody2D);
 		REGISTER_BODY_PAIR(AreaBody2D,   RigidBody2D);
@@ -183,7 +185,7 @@ PhysicsWorld::PhysicsWorld()
 	#undef REGISTER_BODY_PAIR
 
 	#define REGISTER_COLLISION_HANDLER(a, b)\
-		m_col_registry.registerHandler<a, b, static_cast<CollisionData(*)(a&, b&)>(solvers::collision::collide)>()
+		m_col_registry.registerHandler<a, b, static_cast<solvers::collision::Signature*>(solvers::collision::collide_##a##_##b)>()
 
 		REGISTER_COLLISION_HANDLER(CircleCollider2D,    CircleCollider2D);
 		REGISTER_COLLISION_HANDLER(CircleCollider2D,    RectangleCollider2D);

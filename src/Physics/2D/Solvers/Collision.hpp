@@ -91,8 +91,7 @@ inline void findIncidentEdge(std::array<ClipVertex, 2>& out, const OBB2D& inc, m
 	out[1].v = inc.center + inc.axis_x*v2.x + inc.axis_y*v2.y;
 }
 
-inline int clipSegmentToLine(std::array<ClipVertex, 2>& v_out, const std::array<ClipVertex, 2>& v_in, mth::Vec2 normal, float offset
-)
+inline int clipSegmentToLine(std::array<ClipVertex, 2>& v_out, const std::array<ClipVertex, 2>& v_in, mth::Vec2 normal, float offset)
 {
 	int count = 0;
 	float dist0 = dot(normal, v_in[0].v) - offset;
@@ -113,8 +112,11 @@ inline int clipSegmentToLine(std::array<ClipVertex, 2>& v_out, const std::array<
 } //namespace detail
 
 
-inline CollisionData collide(CircleCollider2D& first, CircleCollider2D& second)
+inline CollisionData collide_CircleCollider2D_CircleCollider2D(Collider2D& f, Collider2D& s)
 {
+	auto& first  = *(static_cast<CircleCollider2D*>(&f));
+	auto& second = *(static_cast<CircleCollider2D*>(&s));
+	
 	CollisionData result;
 
 	float radius1 = first.getRadius();
@@ -156,8 +158,11 @@ inline CollisionData collide(CircleCollider2D& first, CircleCollider2D& second)
 	return result;
 }
 
-inline CollisionData collide(RectangleCollider2D& first, CircleCollider2D& second)
+inline CollisionData collide_RectangleCollider2D_CircleCollider2D(Collider2D& f, Collider2D& s)
 {
+	auto& first  = *(static_cast<RectangleCollider2D*>(&f));
+	auto& second = *(static_cast<CircleCollider2D*>(&s));
+	
 	CollisionData result;
 
 	float rect_angle = first.getGlobalRotation();
@@ -247,15 +252,18 @@ inline CollisionData collide(RectangleCollider2D& first, CircleCollider2D& secon
 	return result;
 }
 
-inline CollisionData collide(CircleCollider2D& first, RectangleCollider2D& second)
+inline CollisionData collide_CircleCollider2D_RectangleCollider2D(Collider2D& f, Collider2D& s)
 {
-	auto data = collide(second, first);
+	auto data = collide_RectangleCollider2D_CircleCollider2D(s, f);
 	data.swap();
 	return data;
 }
 
-inline CollisionData collide(RectangleCollider2D& first, RectangleCollider2D& second)
+inline CollisionData collide_RectangleCollider2D_RectangleCollider2D(Collider2D& f, Collider2D& s)
 {
+	auto& first  = *(static_cast<RectangleCollider2D*>(&f));
+	auto& second = *(static_cast<RectangleCollider2D*>(&s));
+
 	CollisionData result;
 
 	detail::OBB2D a = detail::makeOBB(first);

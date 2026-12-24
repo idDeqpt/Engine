@@ -13,65 +13,7 @@
 namespace eng::phy::solvers::velocity
 {
 
-inline void warmStart_RigidBody2D_RigidBody2D(CollisionData& data)
-{
-	if (data.contacts_count == 0) return;
-
-	auto& first  = *(static_cast<RigidBody2D*>(data.bodies[0]));
-	auto& second = *(static_cast<RigidBody2D*>(data.bodies[1]));
-
-	float inv_mass_a = first.getMassInv();
-	float inv_mass_b = second.getMassInv();
-	if (inv_mass_a + inv_mass_b == 0) return;
-
-	mth::Vec2 tangent(-data.normal.y, data.normal.x);
-
-	for (unsigned int i = 0; i < data.contacts_count; i++)
-	{
-		const CollisionData::ContactPoint& cp = data.contacts[i];
-		if ((cp.normal_impulse == 0) && (cp.tangent_impulse == 0)) continue;
-
-		mth::Vec2 total_impulse = data.normal*cp.normal_impulse + tangent*cp.tangent_impulse;
-		if (inv_mass_a > 0) first.applyImpulseAtPoint(total_impulse, cp.point);
-		if (inv_mass_b > 0) second.applyImpulseAtPoint(-total_impulse, cp.point);
-	}
-}
-
-inline void warmStart_RigidBody2D_StaticBody2D(CollisionData& data)
-{
-	if (data.contacts_count == 0) return;
-
-	auto& first = *(static_cast<RigidBody2D*>(data.bodies[0]));
-	if (first.getMassInv() == 0) return;
-
-	mth::Vec2 tangent(-data.normal.y, data.normal.x);
-
-	for (unsigned int i = 0; i < data.contacts_count; i++)
-	{
-		const CollisionData::ContactPoint& cp = data.contacts[i];
-		if ((cp.normal_impulse == 0) && (cp.tangent_impulse == 0)) continue;
-
-		mth::Vec2 total_impulse = data.normal*cp.normal_impulse + tangent*cp.tangent_impulse;
-		first.applyImpulseAtPoint(total_impulse, cp.point);
-	}
-}
-
-inline void warmStart_StaticBody2D_RigidBody2D(CollisionData& data)
-{
-	data.swap();
-	warmStart_RigidBody2D_StaticBody2D(data);
-	data.swap();
-}
-
-inline void warmStart_AreaBody2D_AreaBody2D(CollisionData&) {}
-inline void warmStart_AreaBody2D_RigidBody2D(CollisionData&) {}
-inline void warmStart_AreaBody2D_StaticBody2D(CollisionData&) {}
-inline void warmStart_RigidBody2D_AreaBody2D(CollisionData&) {}
-inline void warmStart_StaticBody2D_AreaBody2D(CollisionData&) {}
-inline void warmStart_StaticBody2D_StaticBody2D(CollisionData&) {}
-
-
-inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double delta, bool reverse_order)
+inline void resolve_RigidBody2D_RigidBody2D(CollisionData& data, double delta, bool reverse_order)
 {
 	if (data.contacts_count == 0)
 		return;
@@ -171,7 +113,7 @@ inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double
 	}
 }
 
-inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, double delta, bool reverse_order)
+inline void resolve_RigidBody2D_StaticBody2D(CollisionData& data, double delta, bool reverse_order)
 {
 	if (data.contacts_count == 0)
 		return;
@@ -255,19 +197,19 @@ inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, doubl
 	}
 }
 
-inline void resolveCollision_StaticBody2D_RigidBody2D(CollisionData& data, double delta, bool reverse_order)
+inline void resolve_StaticBody2D_RigidBody2D(CollisionData& data, double delta, bool reverse_order)
 {
 	data.swap();
-	resolveCollision_RigidBody2D_StaticBody2D(data, delta, reverse_order);
+	resolve_RigidBody2D_StaticBody2D(data, delta, reverse_order);
 	data.swap();
 }
 
-inline void resolveCollision_AreaBody2D_AreaBody2D(CollisionData&, double, bool) {}
-inline void resolveCollision_AreaBody2D_RigidBody2D(CollisionData&, double, bool) {}
-inline void resolveCollision_AreaBody2D_StaticBody2D(CollisionData&, double, bool) {}
-inline void resolveCollision_RigidBody2D_AreaBody2D(CollisionData&, double, bool) {}
-inline void resolveCollision_StaticBody2D_AreaBody2D(CollisionData&, double, bool) {}
-inline void resolveCollision_StaticBody2D_StaticBody2D(CollisionData&, double, bool) {}
+inline void resolve_AreaBody2D_AreaBody2D(CollisionData&, double, bool) {}
+inline void resolve_AreaBody2D_RigidBody2D(CollisionData&, double, bool) {}
+inline void resolve_AreaBody2D_StaticBody2D(CollisionData&, double, bool) {}
+inline void resolve_RigidBody2D_AreaBody2D(CollisionData&, double, bool) {}
+inline void resolve_StaticBody2D_AreaBody2D(CollisionData&, double, bool) {}
+inline void resolve_StaticBody2D_StaticBody2D(CollisionData&, double, bool) {}
 
 } //namespace eng::phy::solvers::velocity
 

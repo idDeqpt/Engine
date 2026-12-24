@@ -10,7 +10,7 @@
 namespace eng::phy::solvers::position
 {
 
-inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double iter_ratio)
+inline void resolve_RigidBody2D_RigidBody2D(CollisionData& data, double iter_ratio)
 {
 	if (data.contacts_count == 0)
 		return;
@@ -34,7 +34,7 @@ inline void resolveCollision_RigidBody2D_RigidBody2D(CollisionData& data, double
 	}
 }
 
-inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, double iter_ratio)
+inline void resolve_RigidBody2D_StaticBody2D(CollisionData& data, double iter_ratio)
 {
 	if (data.contacts_count == 0)
 		return;
@@ -55,18 +55,18 @@ inline void resolveCollision_RigidBody2D_StaticBody2D(CollisionData& data, doubl
 	}
 }
 
-inline void resolveCollision_StaticBody2D_RigidBody2D(CollisionData& data, double iter_ratio)
+inline void resolve_StaticBody2D_RigidBody2D(CollisionData& data, double iter_ratio)
 {
 	data.swap();
-	resolveCollision_RigidBody2D_StaticBody2D(data, iter_ratio);
+	resolve_RigidBody2D_StaticBody2D(data, iter_ratio);
 }
 
-inline void resolveCollision_AreaBody2D_AreaBody2D(CollisionData&, double) {}
-inline void resolveCollision_AreaBody2D_RigidBody2D(CollisionData&, double) {}
-inline void resolveCollision_AreaBody2D_StaticBody2D(CollisionData&, double) {}
-inline void resolveCollision_RigidBody2D_AreaBody2D(CollisionData&, double) {}
-inline void resolveCollision_StaticBody2D_AreaBody2D(CollisionData&, double) {}
-inline void resolveCollision_StaticBody2D_StaticBody2D(CollisionData&, double) {}
+inline void resolve_AreaBody2D_AreaBody2D(CollisionData&, double) {}
+inline void resolve_AreaBody2D_RigidBody2D(CollisionData&, double) {}
+inline void resolve_AreaBody2D_StaticBody2D(CollisionData&, double) {}
+inline void resolve_RigidBody2D_AreaBody2D(CollisionData&, double) {}
+inline void resolve_StaticBody2D_AreaBody2D(CollisionData&, double) {}
+inline void resolve_StaticBody2D_StaticBody2D(CollisionData&, double) {}
 
 } //namespace eng::phy::solvers::position
 

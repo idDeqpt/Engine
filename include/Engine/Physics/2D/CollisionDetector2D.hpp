@@ -3,6 +3,7 @@
 
 #include <Engine/Export.hpp>
 #include <Engine/Core/DoubleDispatchRegistry.hpp>
+#include <Engine/Physics/2D/Solvers/Signatures.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 
 #include <vector>
@@ -15,8 +16,7 @@ namespace eng::phy
 	class ENGINE_EXPORT CollisionDetector2D
 	{
 	public:
-		using ResolveSignature = CollisionData(Collider2D&, Collider2D&);
-		using CollisionRegistry = core::DoubleDispatchRegistry<Collider2D, ResolveSignature>;
+		using CollisionRegistry = core::DoubleDispatchRegistry<Collider2D, solvers::collision::Signature>;
 
 		CollisionDetector2D(const CollisionRegistry& registry): m_col_registry(registry) {}
 		virtual ~CollisionDetector2D() = default;

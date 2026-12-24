@@ -3,6 +3,7 @@
 
 #include <Engine/Export.hpp>
 #include <Engine/Core/DoubleDispatchRegistry.hpp>
+#include <Engine/Physics/2D/Solvers/Signatures.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/CollisionDetector2D.hpp>
 
@@ -16,10 +17,6 @@ namespace eng::phy
 	class ENGINE_EXPORT PhysicsWorld
 	{
 	public:
-		using WarmResolveSignature = void(CollisionData&);
-		using VelResolveSignature  = void(CollisionData&, double, bool);
-		using PosResolveSignature  = void(CollisionData&, double);
-
 		struct Presets
 		{
 			unsigned int substeps_count = 4;
@@ -52,9 +49,9 @@ namespace eng::phy
 		std::vector<PhysicsBody2D*> m_pending_add;
 		std::vector<PhysicsBody2D*> m_pending_remove;
 
-		core::DoubleDispatchRegistry<PhysicsBody2D, WarmResolveSignature> m_warm_registry;
-		core::DoubleDispatchRegistry<PhysicsBody2D, VelResolveSignature> m_vel_registry;
-		core::DoubleDispatchRegistry<PhysicsBody2D, PosResolveSignature> m_pos_registry;
+		core::DoubleDispatchRegistry<PhysicsBody2D, solvers::position::Signature>   m_pos_registry;
+		core::DoubleDispatchRegistry<PhysicsBody2D, solvers::velocity::Signature>   m_vel_registry;
+		core::DoubleDispatchRegistry<PhysicsBody2D, solvers::warm_start::Signature> m_warm_registry;
 		CollisionDetector2D::CollisionRegistry m_col_registry;
 	};
 
