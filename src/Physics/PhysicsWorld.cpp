@@ -278,7 +278,7 @@ void PhysicsWorld::step(double delta)
 				for (unsigned int i = 0; i < collisions.size(); i++)
 					m_vel_registry.dispatch(
 						*collisions[i].bodies[0], *collisions[i].bodies[1],
-						 collisions[i], substep_delta, reverse_order
+						 collisions[i], substep_delta, m_presets.allowed_penetartion, reverse_order
 					);
 			}
 
@@ -301,7 +301,7 @@ void PhysicsWorld::step(double delta)
 			for (unsigned int i = 0; i < collisions.size(); i++)
 				m_pos_registry.dispatch(
 					*collisions[i].bodies[0], *collisions[i].bodies[1],
-					collisions[i], m_presets.position_correction_factor
+					collisions[i], m_presets.position_correction_factor, m_presets.allowed_penetartion
 				);
 		}
 	}

@@ -24,6 +24,7 @@ namespace eng::phy
 			unsigned int position_iterations = 8;
 			float position_correction_factor = 0.5;
 			float warm_starting_factor = 0.85;
+			float allowed_penetartion = 0.05;
 		};
 
 		PhysicsWorld();

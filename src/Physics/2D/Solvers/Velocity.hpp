@@ -13,7 +13,7 @@
 namespace eng::phy::solvers::velocity
 {
 
-inline void resolve_RigidBody2D_RigidBody2D(CollisionData& data, double delta, bool reverse_order)
+inline void resolve_RigidBody2D_RigidBody2D(CollisionData& data, double delta, double allowed_penetartion, bool reverse_order)
 {
 	if (data.contacts_count == 0)
 		return;
@@ -34,7 +34,6 @@ inline void resolve_RigidBody2D_RigidBody2D(CollisionData& data, double delta, b
 	float rest_b = second.getRestitution();
 	float base_restitution = (rest_a < rest_b) ? rest_a : rest_b;
 
-	const float SLOP = 0.05;
 	const float BAUMGARTE = 0.15;
 	const float MAX_BIAS = 20;
 
@@ -54,9 +53,9 @@ inline void resolve_RigidBody2D_RigidBody2D(CollisionData& data, double delta, b
 			float vel_along_normal = dot(rel_vel, data.normal);
 
 			float bias = 0;
-			if (cp.penetration > SLOP)
+			if (cp.penetration > allowed_penetartion)
 			{
-				bias = (BAUMGARTE/static_cast<float>(delta))*(cp.penetration - SLOP);
+				bias = (BAUMGARTE/static_cast<float>(delta))*(cp.penetration - allowed_penetartion);
 				if (bias > MAX_BIAS) bias = MAX_BIAS;
 			}
 
@@ -113,7 +112,7 @@ inline void resolve_RigidBody2D_RigidBody2D(CollisionData& data, double delta, b
 	}
 }
 
-inline void resolve_RigidBody2D_StaticBody2D(CollisionData& data, double delta, bool reverse_order)
+inline void resolve_RigidBody2D_StaticBody2D(CollisionData& data, double delta, double allowed_penetartion, bool reverse_order)
 {
 	if (data.contacts_count == 0)
 		return;
@@ -131,7 +130,6 @@ inline void resolve_RigidBody2D_StaticBody2D(CollisionData& data, double delta, 
 	float rest_b = second.getRestitution();
 	float base_restitution = (rest_a < rest_b) ? rest_a : rest_b;
 
-	const float SLOP = 0.05;
 	const float BAUMGARTE = 0.15;
 	const float MAX_BIAS = 20;
 
@@ -148,9 +146,9 @@ inline void resolve_RigidBody2D_StaticBody2D(CollisionData& data, double delta, 
 			float vel_along_normal = dot(vel_a, data.normal);
 
 			float bias = 0;
-			if (cp.penetration > SLOP)
+			if (cp.penetration > allowed_penetartion)
 			{
-				bias = (BAUMGARTE/static_cast<float>(delta))*(cp.penetration - SLOP);
+				bias = (BAUMGARTE/static_cast<float>(delta))*(cp.penetration - allowed_penetartion);
 				if (bias > MAX_BIAS) bias = MAX_BIAS;
 			}
 
@@ -197,19 +195,19 @@ inline void resolve_RigidBody2D_StaticBody2D(CollisionData& data, double delta, 
 	}
 }
 
-inline void resolve_StaticBody2D_RigidBody2D(CollisionData& data, double delta, bool reverse_order)
+inline void resolve_StaticBody2D_RigidBody2D(CollisionData& data, double delta, double allowed_penetartion, bool reverse_order)
 {
 	data.swap();
-	resolve_RigidBody2D_StaticBody2D(data, delta, reverse_order);
+	resolve_RigidBody2D_StaticBody2D(data, delta, allowed_penetartion, reverse_order);
 	data.swap();
 }
 
-inline void resolve_AreaBody2D_AreaBody2D(CollisionData&, double, bool) {}
-inline void resolve_AreaBody2D_RigidBody2D(CollisionData&, double, bool) {}
-inline void resolve_AreaBody2D_StaticBody2D(CollisionData&, double, bool) {}
-inline void resolve_RigidBody2D_AreaBody2D(CollisionData&, double, bool) {}
-inline void resolve_StaticBody2D_AreaBody2D(CollisionData&, double, bool) {}
-inline void resolve_StaticBody2D_StaticBody2D(CollisionData&, double, bool) {}
+inline void resolve_AreaBody2D_AreaBody2D(CollisionData&, double, double, bool) {}
+inline void resolve_AreaBody2D_RigidBody2D(CollisionData&, double, double, bool) {}
+inline void resolve_AreaBody2D_StaticBody2D(CollisionData&, double, double, bool) {}
+inline void resolve_RigidBody2D_AreaBody2D(CollisionData&, double, double, bool) {}
+inline void resolve_StaticBody2D_AreaBody2D(CollisionData&, double, double, bool) {}
+inline void resolve_StaticBody2D_StaticBody2D(CollisionData&, double, double, bool) {}
 
 } //namespace eng::phy::solvers::velocity
 

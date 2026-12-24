@@ -8,10 +8,10 @@
 namespace eng::phy::solvers
 {
 
-namespace collision  {using Signature = CollisionData(Collider2D&, Collider2D&);}
-namespace position   {using Signature = void(CollisionData&, double);}
-namespace velocity   {using Signature = void(CollisionData&, double, bool);}
-namespace warm_start {using Signature = void(CollisionData&);}
+namespace collision  {using Signature = CollisionData(Collider2D& first, Collider2D& second);}
+namespace position   {using Signature = void(CollisionData& data, double iter_ratio, double allowed_penetartion);}
+namespace velocity   {using Signature = void(CollisionData& data, double delta,      double allowed_penetartion, bool reverse_order);}
+namespace warm_start {using Signature = void(CollisionData& data);}
 
 } //namespace eng::phy::solvers
 
