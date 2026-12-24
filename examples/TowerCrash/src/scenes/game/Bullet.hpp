@@ -17,12 +17,14 @@ class Bullet : public eng::phy::RigidBody2D
 {
 protected:
 	eng::gfx::Sprite2D* m_sprite = nullptr;
+	eng::mth::Vec2 m_gravity;
 	float m_radius;
 	float m_lifetime = 5;
 
 public:
-	Bullet(float radius, float lifetime = 5):
+	Bullet(float radius, eng::mth::Vec2 gravity, float lifetime = 5):
 		m_radius(radius),
+		m_gravity(gravity),
 		m_lifetime(lifetime)
 	{}
 
@@ -63,8 +65,6 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		if (isDestroyed()) return;
-
 		m_lifetime -= delta.frame;
 		if (m_lifetime <= 0)
 		{
@@ -82,7 +82,7 @@ public:
 
 	void onFixedUpdate(double delta) override
 	{
-		applyForce(eng::mth::Vec2(0, 200)*getMass());
+		applyForce(m_gravity*getMass());
 	}
 };
 

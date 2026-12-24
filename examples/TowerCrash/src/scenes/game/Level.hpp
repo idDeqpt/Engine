@@ -68,7 +68,7 @@ protected:
 		static const std::unordered_map<char, Material> materials = {
 			{'g', {'s', 0,     0.8,  0.2, 0,    eng::gfx::Color(85,  130, 75)}},
 			{'w', {'r', 0.01,  0.7,  0.2, 0.25, eng::gfx::Color(185, 125, 65)}},
-			{'s', {'r', 0.03,  0.85, 0.1, 0.8,  eng::gfx::Color(135, 140, 150)}},
+			{'s', {'r', 0.03,  0.85, 0.1, 0.8,  eng::gfx::Color(125, 150, 150)}},
 			{'i', {'r', 0.005, 0.05, 0.4, 0.05, eng::gfx::Color(150, 220, 245)}},
 			{'t', {'r', 0.015, 0.6,  0.5, 0.01, eng::gfx::Color(225, 75,  75)}}
 		};
