@@ -70,23 +70,11 @@ public:
 		if (event_manager.getKeyboard().isPressed(eng::sys::Keyboard::Key::L))
 		{
 			if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D1))
-			{
-				removeChild(m_bullets);
-				m_bullets = addChild<eng::core::Node>("bullets");
-
-				removeChild(m_level);
-				m_level = addChild<Level>("level", "1");
-				m_level->setPosition({100, 0});
-			}
+				respawnLevel("1");
 			else if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D2))
-			{
-				removeChild(m_bullets);
-				m_bullets = addChild<eng::core::Node>("bullets");
-
-				removeChild(m_level);
-				m_level = addChild<Level>("level", "2");
-				m_level->setPosition({100, 0});
-			}
+				respawnLevel("2");
+			else if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D3))
+				respawnLevel("3");
 		}
 
 		SceneLayer::onUpdate(delta);
@@ -95,6 +83,16 @@ public:
 protected:
 	eng::core::SubscriptionId m_camera_signal_id;
 	eng::core::SubscriptionId m_bullet_spawn_signal_id;
+
+	void respawnLevel(const std::string name)
+	{
+		removeChild(m_bullets);
+		m_bullets = addChild<eng::core::Node>("bullets");
+
+		removeChild(m_level);
+		m_level = addChild<Level>("level", name);
+		m_level->setPosition({100, 0});
+	}
 };
 
 #endif //GAME_SCENE_CLASS_HEADER
