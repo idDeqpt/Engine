@@ -199,6 +199,22 @@ bool Api::initialize_impl(gl::Api::ProcAddressLoader loader)
 }
 
 
+void Api::setNativeGLContext(core::NativeGLContext* gl_context)
+{
+	m_gl_context = gl_context;
+}
+
+void Api::setSwapInterval(int interval)
+{
+	if (m_gl_context) m_gl_context->setSwapInterval(interval);
+}
+
+void Api::display()
+{
+	if (m_gl_context) m_gl_context->swapBuffers();
+}
+
+
 void Api::setCapability(const Capability& capability)
 {
 	#define APPLY_IF_CHANGED(c, v, m)\

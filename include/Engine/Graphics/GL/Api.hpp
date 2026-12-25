@@ -2,6 +2,7 @@
 #define GRAPHICS_API_CLASS_HEADER
 
 #include <Engine/Export.hpp>
+#include <Engine/Core/NativeGLContext.hpp>
 
 #include <memory>
 
@@ -68,6 +69,10 @@ namespace eng::gfx::gl
 		virtual Type getType() = 0;
 		bool initialize(ProcAddressLoader loader);
 		void finalize();
+
+		virtual void setNativeGLContext(core::NativeGLContext* gl_context) = 0;
+		virtual void setSwapInterval(int interval) = 0;
+		virtual void display() = 0;
 
 		virtual void setCapability(const Capability& capability) = 0;
 

@@ -5,6 +5,8 @@
 
 #include <GLFW/glfw3.h>
 
+#include "./NativeGLContext.hpp"
+
 
 namespace eng::sys
 {
@@ -20,14 +22,21 @@ void Window::finalize()
 }
 
 
-Window::Window(int width, int height, const std::string& title):
+Window::Window(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config):
 	m_size(width, height)
 {
+	if (gl_config == std::nullopt)
+		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+	else
+	{
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, gl_config.value().major);
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, gl_config.value().minor);
+		if (gl_config.value().core_profile) glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+		if (gl_config.value().es)           glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
+	}
+	
 	glfwWindowHint(GLFW_POSITION_X, 0);
 	glfwWindowHint(GLFW_POSITION_Y, 30);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 	//glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
 	glfwWindowHint(GLFW_DEPTH_BITS, 24);
 
@@ -37,8 +46,14 @@ Window::Window(int width, int height, const std::string& title):
 		core::Logger::error("Failed to create window");
 		return;
 	}
-	glfwMakeContextCurrent(window_ptr);
-	glfwSwapInterval(0);
+
+	if (gl_config != std::nullopt)
+	{
+		glfwMakeContextCurrent(window_ptr);
+		glfwSwapInterval(0);
+	}
+
+	m_gl_context = std::make_unique<sys::NativeGLContext>(window_ptr);
 }
 
 
@@ -71,10 +86,9 @@ void Window::resize(mth::Vec2 new_size)
 	glfwSetWindowSize(window_ptr, new_size.x, new_size.y);
 }
 
-
-void Window::display()
+core::NativeGLContext* Window::getNativeGLContext()
 {
-	glfwSwapBuffers(window_ptr);
+	return m_gl_context.get();
 }
 
 

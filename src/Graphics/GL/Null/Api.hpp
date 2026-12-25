@@ -17,6 +17,10 @@ namespace eng::gfx::gl::Null
 
 		Type getType() override;
 
+		void setNativeGLContext(core::NativeGLContext* gl_context) override {}
+		void setSwapInterval(int interval) override {}
+		void display() override {}
+
 		void setCapability(const Capability& capability) override;
 
 		void useDepthMask(bool flag) override;

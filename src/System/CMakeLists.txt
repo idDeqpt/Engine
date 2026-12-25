@@ -7,6 +7,7 @@ target_sources(EngineSystem PRIVATE
 	EventManager.cpp
 	Keyboard.cpp
 	Mouse.cpp
+	NativeGLContext.cpp
 	PluginLoaderLibrary.cpp
 	Window.cpp
 )

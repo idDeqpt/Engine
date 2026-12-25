@@ -217,7 +217,8 @@ void Engine::mainLoop()
 		m_window->clear(gfx::Color(120));
 		Render_World.render(*m_window);
 		Render_Canvas.render(*m_window);
-		m_window->display();
+
+		gfx::gl::Api::getInstance()->display();
 
 		delta.cpu = timer.getElapsedSeconds();
 		const float target_frame_delta = 1.0/m_framerate;
@@ -245,8 +246,10 @@ void Engine::init()
 
 	gfx::gl::Api::createInstance();
 	sys::Window::initialize();
-	m_window = std::make_shared<RenderWindow>(900, 600, "Engine");
+	m_window = std::make_shared<RenderWindow>(900, 600, "Engine", core::NativeGLContext::Config{3, 3, true, false});
 	gfx::gl::Api::getInstance()->initialize(sys::Window::getProcAddressLoader());
+
+	gfx::gl::Api::getInstance()->setNativeGLContext(m_window->getNativeGLContext());
 	
 	m_context.replace<RenderWindow>(m_window);
 	m_context.create<core::SignalBus>();

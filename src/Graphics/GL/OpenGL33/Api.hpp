@@ -1,6 +1,7 @@
 #ifndef GRAPHICS_OPEN_GL_3_3_API_CLASS_HEADER
 #define GRAPHICS_OPEN_GL_3_3_API_CLASS_HEADER
 
+#include <Engine/Core/NativeGLContext.hpp>
 #include <Engine/Graphics/GL/Api.hpp>
 #include <Engine/Graphics/GL/ArrayBuffer.hpp>
 #include <Engine/Graphics/GL/FrameBuffer.hpp>
@@ -19,6 +20,10 @@ namespace eng::gfx::gl::OpenGL33
 		Type getType() override;
 
 		#ifdef USE_OPENGL_3_3
+
+		void setNativeGLContext(core::NativeGLContext* gl_context) override;
+		void setSwapInterval(int interval) override;
+		void display() override;
 
 		void setCapability(const Capability& capability) override;
 
@@ -46,6 +51,8 @@ namespace eng::gfx::gl::OpenGL33
 			
 			Cache() = default;
 		} s_cache;
+
+		core::NativeGLContext* m_gl_context = nullptr;
 
 		friend OpenGL33::Shader;
 

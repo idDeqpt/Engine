@@ -14,9 +14,9 @@
 namespace eng
 {
 
-RenderWindow::RenderWindow(int width, int height, const std::string& title):
+RenderWindow::RenderWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config):
 	gfx::RenderTarget(),
-    sys::Window(width, height, title)
+    sys::Window(width, height, title, gl_config)
 {
 	setViewport(0, 0, width, height);
 	setViewportSize(m_size);

@@ -2,11 +2,13 @@
 #define RENDER_WINDOW_CLASS_HEADER
 
 #include <Engine/Export.hpp>
+#include <Engine/Core/NativeGLContext.hpp>
 #include <Engine/Graphics/Color.hpp>
 #include <Engine/Graphics/RenderTarget.hpp>
 #include <Engine/System/Window.hpp>
 #include <Engine/Math/Vec.hpp>
 
+#include <optional>
 #include <string>
 
 namespace eng
@@ -20,7 +22,7 @@ namespace eng
 			STRETCH,
 		};
 
-		RenderWindow(int width, int height, const std::string& title);
+		RenderWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config = std::nullopt);
 
 		void resize(mth::Vec2 new_size) override;
 		void setViewportSize(mth::Vec2 new_size);
