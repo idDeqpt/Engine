@@ -7,6 +7,8 @@
 
 #include <GLFW/glfw3.h>
 
+#include "GLFW/Window.hpp"
+
 
 namespace eng::sys
 {
@@ -57,7 +59,7 @@ void EventManager::setActiveWindow(Window& window)
 {
 	m_active_window = &window;
 
-	GLFWwindow* handle = window.getHandler();
+	GLFWwindow* handle = static_cast<GLFW::Window*>(m_active_window)->getHandler();
 	glfwSetWindowUserPointer(handle, this);
 
 	glfwSetWindowSizeCallback( handle, window_resize_callback);
@@ -94,7 +96,7 @@ core::SignalBus& EventManager::getSignalBus()
 void EventManager::setCursorMode(Mouse::CursorMode mode)
 {
 	m_cursor_mode = mode;
-	glfwSetInputMode(m_active_window->getHandler(), GLFW_CURSOR, mode);
+	glfwSetInputMode(static_cast<GLFW::Window*>(m_active_window)->getHandler(), GLFW_CURSOR, mode);
 }
 
 Mouse::CursorMode EventManager::getCursorMode()

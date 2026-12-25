@@ -18,9 +18,8 @@ namespace eng::core
 
 		virtual ~NativeGLContext() = default;
 
-		virtual void makeCurrent() = 0;
-		virtual void swapBuffers() = 0;
 		virtual void setSwapInterval(int interval) = 0;
+		virtual void swapBuffers() = 0;
 	};
 }
 

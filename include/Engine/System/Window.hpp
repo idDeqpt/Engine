@@ -1,42 +1,33 @@
-#ifndef WINDOW_CLASS_HEADER
-#define WINDOW_CLASS_HEADER
+#ifndef WINDOW_INTERFACE_HEADER
+#define WINDOW_INTERFACE_HEADER
 
 #include <Engine/Export.hpp>
 #include <Engine/Core/NativeGLContext.hpp>
 #include <Engine/Math/Vec.hpp>
 
-#include <optional>
 #include <string>
-#include <memory>
-
-struct GLFWwindow;
 
 namespace eng::sys
 {
 	class ENGINE_EXPORT Window
 	{
 	public:
-		static void initialize();
-		static void finalize();
+		virtual ~Window() = default;
 
-		Window(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config = std::nullopt);
+		virtual void setTitle(const std::string& new_title) = 0;
 
-		void setTitle(const std::string& new_title);
-		GLFWwindow* getHandler();
-		bool isOpen() const;
-		void close();
+		virtual bool isOpen() const = 0;
+		virtual void close() = 0;
 
-		virtual void resize(mth::Vec2 new_size);
-
-		core::NativeGLContext* getNativeGLContext();
-
-		static void* (*getProcAddressLoader())(const char*);
-
+		virtual void resize(mth::Vec2 new_size) = 0;
+		
+		virtual core::NativeGLContext* getNativeGLContext() = 0;
+		
+		mth::Vec2 getSize() {return m_size;}
+		
 	protected:
-		GLFWwindow* window_ptr = nullptr;
 		mth::Vec2 m_size;
-		std::unique_ptr<core::NativeGLContext> m_gl_context;
 	};
 }
 
-#endif //WINDOW_CLASS_HEADER
+#endif //WINDOW_INTERFACE_HEADER

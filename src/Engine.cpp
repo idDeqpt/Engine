@@ -15,7 +15,7 @@
 #include <Engine/Core/ResourceManager.hpp>
 #include <Engine/Core/DefaultAppPlugin.hpp>
 
-#include <Engine/System/Window.hpp>
+#include <Engine/System/Api.hpp>
 #include <Engine/System/EventManager.hpp>
 
 #include <Engine/Graphics/GL/Api.hpp>
@@ -71,7 +71,7 @@ Engine::~Engine()
 
 	m_window.reset();
 	gfx::gl::Api::getInstance()->finalize();
-	sys::Window::finalize();
+	sys::Api::getInstance()->finalize();
 
 	core::Logger::debug("End finalization");
 	core::Logger::debug("End app");
@@ -245,9 +245,11 @@ void Engine::init()
 	m_context.create<core::TimeManager>();
 
 	gfx::gl::Api::createInstance();
-	sys::Window::initialize();
+	sys::Api::createInstance();
+
+	sys::Api::getInstance()->initialize();
 	m_window = std::make_shared<RenderWindow>(900, 600, "Engine", core::NativeGLContext::Config{3, 3, true, false});
-	gfx::gl::Api::getInstance()->initialize(sys::Window::getProcAddressLoader());
+	gfx::gl::Api::getInstance()->initialize(sys::Api::getInstance()->getProcAddressLoader());
 
 	gfx::gl::Api::getInstance()->setNativeGLContext(m_window->getNativeGLContext());
 	
@@ -260,7 +262,7 @@ void Engine::init()
 	m_context.create<gfx::RenderWorld>();
 	m_context.create<gfx::RenderCanvas>();
 	m_context.create<phy::PhysicsWorld>();
-	m_context.get<sys::EventManager>().setActiveWindow(*m_window);
+	m_context.get<sys::EventManager>().setActiveWindow(*(m_window->getImpl()));
 
 	core::SignalBus& sbus = m_context.get<core::SignalBus>();
 
