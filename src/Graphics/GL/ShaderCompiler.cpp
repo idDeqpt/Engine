@@ -9,6 +9,9 @@
 #include <SPIRV/GlslangToSpv.h>
 
 
+namespace eng::gfx::gl
+{
+
 namespace
 {
 
@@ -112,8 +115,6 @@ const TBuiltInResource& getCustomResources()
 
 } //namespace
 
-namespace eng::gfx::gl
-{
 
 ShaderCompiler::ShaderCompiler()
 {

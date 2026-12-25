@@ -12,10 +12,13 @@
 #include <map>
 
 
+namespace eng::gfx
+{
+
 namespace
 {
 
-class
+class FreetypeScope
 {
 public:
 	void incFont()
@@ -41,9 +44,6 @@ protected:
 
 } //namespace
 
-
-namespace eng::gfx
-{
 
 Font::Font():
 	m_face(nullptr)

@@ -8,6 +8,9 @@
 #include <GLFW/glfw3.h>
 
 
+namespace eng::sys
+{
+
 namespace
 {
 
@@ -41,8 +44,6 @@ void cursor_position_callback(GLFWwindow* window_ptr, double xpos, double ypos)
 
 } //namespace
 
-namespace eng::sys
-{
 
 EventManager::EventManager(core::SignalBus& sbus):
 	m_sbus(sbus),
