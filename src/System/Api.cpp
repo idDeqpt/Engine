@@ -2,7 +2,7 @@
 
 #include <memory>
 
-//#include "Null/Api.hpp"
+#include "Null/Api.hpp"
 #include "GLFW/Api.hpp"
 
 
@@ -52,7 +52,7 @@ std::unique_ptr<Api> Api::createImpl(Type type)
 			#endif
 		#endif
 		
-		//return std::make_unique<Null::Api>();
+		return std::make_unique<Null::Api>();
 	}
 	
 	switch (type)
@@ -62,8 +62,8 @@ std::unique_ptr<Api> Api::createImpl(Type type)
 			return std::make_unique<GLFW::Api>();
 		#endif
 		
-		//default:
-			//return std::make_unique<Null::Api>();
+		default:
+			return std::make_unique<Null::Api>();
 	}
 }
 
