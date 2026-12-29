@@ -1,5 +1,5 @@
-#ifndef WINDOW_INTERFACE_HEADER
-#define WINDOW_INTERFACE_HEADER
+#ifndef SYSTEM_API_WINDOW_INTERFACE_HEADER
+#define SYSTEM_API_WINDOW_INTERFACE_HEADER
 
 #include <Engine/Export.hpp>
 #include <Engine/Core/NativeGLContext.hpp>
@@ -30,4 +30,4 @@ namespace eng::sys
 	};
 }
 
-#endif //WINDOW_INTERFACE_HEADER
+#endif //SYSTEM_API_WINDOW_INTERFACE_HEADER

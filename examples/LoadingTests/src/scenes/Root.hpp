@@ -59,7 +59,7 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		auto EM = m_context.get<eng::sys::EventManager>();
+		auto& EM = m_context.get<eng::sys::EventManager>();
 
 		if (EM.getKeyboard().isPressed(eng::sys::Keyboard::Key::S))
 		{

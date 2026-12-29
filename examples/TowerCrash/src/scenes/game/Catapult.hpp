@@ -104,7 +104,7 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		auto EM = m_context.get<eng::sys::EventManager>();
+		auto& EM = m_context.get<eng::sys::EventManager>();
 		auto mouse = EM.getMouse();
 
 		if (mouse.isJustPressed(eng::sys::Mouse::Button::LEFT))

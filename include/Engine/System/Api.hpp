@@ -8,9 +8,13 @@
 #include <memory>
 #include <string>
 
-namespace eng::sys
+namespace eng
+{
+namespace core {class SignalBus;}
+namespace sys
 {
 	class Window;
+	class EventManager;
 
 	class ENGINE_EXPORT Api
 	{
@@ -34,7 +38,8 @@ namespace eng::sys
 
 		virtual void* (*getProcAddressLoader())(const char*) const = 0;
 
-		virtual std::unique_ptr<Window> createWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config) = 0;
+		virtual std::unique_ptr<Window>       createWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config) = 0;
+		virtual std::unique_ptr<EventManager> createEventManager(Window& window, core::SignalBus& sbus) = 0;
 
 	protected:
 		static std::unique_ptr<Api> s_instance;
@@ -45,6 +50,6 @@ namespace eng::sys
 	private:
 		static std::unique_ptr<Api> createImpl(Type type);
 	};
-}
+}}
 
 #endif //SYSTEM_API_CLASS_HEADER

@@ -1,5 +1,5 @@
-#ifndef EVENT_MANAGER_CLASS_HEADER
-#define EVENT_MANAGER_CLASS_HEADER
+#ifndef SYSTEM_API_EVENT_MANAGER_CLASS_HEADER
+#define SYSTEM_API_EVENT_MANAGER_CLASS_HEADER
 
 #include <Engine/Export.hpp>
 #include <Engine/System/Keyboard.hpp>
@@ -7,39 +7,33 @@
 
 namespace eng
 {
-
-namespace core
-{
-	class SignalBus;
-} //namespace core
-
+namespace core {class SignalBus;}
 namespace sys
 {
-	class Window;
-
 	class ENGINE_EXPORT EventManager
 	{
 	public:
-		EventManager(core::SignalBus& sbus);
+		EventManager(core::SignalBus& sbus):
+			m_sbus(sbus),
+			m_keyboard(sbus),
+			m_mouse(sbus)
+		{}
+		virtual ~EventManager() = default;
 
-		void setActiveWindow(Window& window);
-		void pull();
+		virtual void pull() = 0;
+		virtual void setCursorMode(Mouse::CursorMode mode) = 0;
 
-		Keyboard& getKeyboard();
-		Mouse&    getMouse();
-		core::SignalBus& getSignalBus();
-
-		void setCursorMode(Mouse::CursorMode mode);
-		Mouse::CursorMode getCursorMode();
+		core::SignalBus& getSignalBus() {return m_sbus;}
+		Keyboard& getKeyboard() {return m_keyboard;}
+		Mouse&    getMouse()    {return m_mouse;}
+		Mouse::CursorMode getCursorMode() const {return m_cursor_mode;}
 
 	protected:
 		core::SignalBus& m_sbus;
-		Window*    m_active_window;
-		Keyboard   m_keyboard;
-		Mouse      m_mouse;
+		Keyboard m_keyboard;
+		Mouse    m_mouse;
 		Mouse::CursorMode m_cursor_mode;
 	};
-} //namespace sys
-} //namespace eng
+}}
 
-#endif //EVENT_MANAGER_CLASS_HEADER
+#endif //SYSTEM_API_EVENT_MANAGER_CLASS_HEADER

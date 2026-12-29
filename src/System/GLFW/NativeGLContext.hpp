@@ -1,5 +1,5 @@
-#ifndef NATIVE_GL_CONTEXT_CLASS_HEADER
-#define NATIVE_GL_CONTEXT_CLASS_HEADER
+#ifndef SYSTEM_API_GLFW_NATIVE_GL_CONTEXT_CLASS_HEADER
+#define SYSTEM_API_GLFW_NATIVE_GL_CONTEXT_CLASS_HEADER
 
 #include <Engine/Export.hpp>
 #include <Engine/Core/NativeGLContext.hpp>
@@ -22,4 +22,4 @@ namespace eng::sys::GLFW
 	};
 }
 
-#endif //NATIVE_GL_CONTEXT_CLASS_HEADER
+#endif //SYSTEM_API_GLFW_NATIVE_GL_CONTEXT_CLASS_HEADER

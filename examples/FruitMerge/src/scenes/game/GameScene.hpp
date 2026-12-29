@@ -83,7 +83,7 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		auto event_manager = m_context.get<eng::sys::EventManager>();
+		auto& event_manager = m_context.get<eng::sys::EventManager>();
 
 		if (m_controller && m_controller->isGameOver())
 			m_context.get<eng::core::SignalBus>().emit("game_over");

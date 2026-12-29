@@ -256,13 +256,12 @@ void Engine::init()
 	m_context.replace<RenderWindow>(m_window);
 	m_context.create<core::SignalBus>();
 	m_context.create<core::ConfigManager>(m_context.get<core::SignalBus>());
-	m_context.create<sys::EventManager>(m_context.get<core::SignalBus>());
 	m_context.create<core::ResourceManager>();
 	m_context.create<gfx::LightManager>();
 	m_context.create<gfx::RenderWorld>();
 	m_context.create<gfx::RenderCanvas>();
 	m_context.create<phy::PhysicsWorld>();
-	m_context.get<sys::EventManager>().setActiveWindow(*(m_window->getImpl()));
+	m_context.replace<sys::EventManager>(sys::Api::getInstance()->createEventManager(*(m_window->getImpl()), m_context.get<core::SignalBus>()));
 
 	core::SignalBus& sbus = m_context.get<core::SignalBus>();
 

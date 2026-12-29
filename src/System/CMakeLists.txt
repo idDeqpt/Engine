@@ -1,14 +1,13 @@
 engine_add_submodule(EngineSystem Engine::System)
 
-find_package(GLFW3 REQUIRED)
-
 target_sources(EngineSystem PRIVATE
 	Api.cpp
 	DynamicLibrary.cpp
-	EventManager.cpp
 	Keyboard.cpp
 	Mouse.cpp
 	PluginLoaderLibrary.cpp
+
+	GLFW/Api.cpp
 )
 
 target_link_libraries(EngineSystem
@@ -20,7 +19,7 @@ if(true)
 	find_package(GLFW3 REQUIRED)
 
 	target_sources(EngineSystem PRIVATE
-		GLFW/Api.cpp
+		GLFW/EventManager.cpp
 		GLFW/Window.cpp
 	)
 

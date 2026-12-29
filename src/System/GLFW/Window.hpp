@@ -1,5 +1,5 @@
-#ifndef WINDOW_CLASS_HEADER
-#define WINDOW_CLASS_HEADER
+#ifndef SYSTEM_API_GLFW_WINDOW_CLASS_HEADER
+#define SYSTEM_API_GLFW_WINDOW_CLASS_HEADER
 
 #include <Engine/Export.hpp>
 #include <Engine/Core/NativeGLContext.hpp>
@@ -37,4 +37,4 @@ namespace eng::sys::GLFW
 	};
 }
 
-#endif //WINDOW_CLASS_HEADER
+#endif //SYSTEM_API_GLFW_WINDOW_CLASS_HEADER

@@ -18,7 +18,7 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		auto event_manager = m_context.get<eng::sys::EventManager>();
+		auto& event_manager = m_context.get<eng::sys::EventManager>();
 		eng::mth::Vec3 vel;
 		constexpr float speed = 10;
 		if (event_manager.getKeyboard().isPressed(eng::sys::Keyboard::Key::W))
