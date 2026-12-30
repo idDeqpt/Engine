@@ -57,16 +57,8 @@ std::unique_ptr<Api> Api::createImpl(Type type)
 {
 	if (type == Type::AUTO)
 	{
-		#ifdef _WIN32
-			#ifdef USE_GLFW
-				return std::make_unique<GLFW::Api>();
-			#endif
-		#endif
-
-		#ifdef __linux__
-			#ifdef USE_GLFW
-				return std::make_unique<GLFW::Api>();
-			#endif
+		#ifdef USE_GLFW
+			return std::make_unique<GLFW::Api>();
 		#endif
 		
 		return std::make_unique<Null::Api>();

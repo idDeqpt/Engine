@@ -1,4 +1,6 @@
-#include "Engine/Core/TimeManager.hpp"
+#include <Engine/Core/TimeManager.hpp>
+
+#include <Engine/Platform.hpp>
 
 #include <thread>
 #include <chrono>
@@ -10,7 +12,7 @@
 	#include <immintrin.h>
 #endif
 
-#if defined(_WIN32)
+#ifdef ENGINE_PLATFORM_WINDOWS
 	#define NOMINMAX
 	#include <windows.h>
 	#include <mmsystem.h>
@@ -24,7 +26,7 @@ namespace eng::core
 namespace
 {
 
-#ifdef _WIN32
+#ifdef ENGINE_PLATFORM_WINDOWS
     constexpr auto kBusyWaitThreshold = std::chrono::microseconds(500);
     constexpr auto kSleepOvershoot    = std::chrono::microseconds(1500);
 #else
@@ -49,7 +51,7 @@ void busyWaitUntil(std::chrono::steady_clock::time_point deadline) noexcept
 		cpuRelax();
 }
 
-#if defined(_WIN32)
+#ifdef ENGINE_PLATFORM_WINDOWS
 	void ensureHighResTimer()
 	{
 		static std::once_flag flag;
@@ -79,7 +81,7 @@ void TimeManager::sleepSeconds(float seconds)
 		return;
 	}
 
-	#if defined(_WIN32)
+	#ifdef ENGINE_PLATFORM_WINDOWS
 		ensureHighResTimer();
 	#endif
 

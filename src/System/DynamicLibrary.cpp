@@ -1,9 +1,11 @@
 #include <Engine/System/DynamicLibrary.hpp>
 
+#include <Engine/Platform.hpp>
+
 #include <filesystem>
 #include <string>
 
-#ifdef _WIN32
+#ifdef ENGINE_PLATFORM_WINDOWS
 	//need test
 	#include <windows.h>
 #else
@@ -17,11 +19,11 @@ namespace eng::sys
 namespace
 {
 
-#ifdef _WIN32
+#ifdef ENGINE_PLATFORM_WINDOWS
 	//need test
 	constexpr const char* DEFAULT_PREFIX    = "";
 	constexpr const char* DEFAULT_EXTENSION = ".dll";
-#elif defined(__APPLE__)
+#elif defined(ENGINE_PLATFORM_MACOS) || defined(ENGINE_PLATFORM_IOS)
 	//need test
 	constexpr const char* DEFAULT_PREFIX    = "lib";
 	constexpr const char* DEFAULT_EXTENSION = ".dylib";
@@ -35,7 +37,7 @@ std::string makeFileName(const std::string& base_name)
 	return std::string(DEFAULT_PREFIX) + base_name + DEFAULT_EXTENSION;
 }
 
-#ifdef _WIN32
+#ifdef ENGINE_PLATFORM_WINDOWS
 std::string convertWindowsError(DWORD code)
 {
 	LPSTR buffer = nullptr;
@@ -105,7 +107,7 @@ bool DynamicLibrary::open(const std::string& path)
 {
 	close();
 
-	#ifdef _WIN32
+	#ifdef ENGINE_PLATFORM_WINDOWS
 	//need test
 		HMODULE handle = LoadLibraryExW(
 			std::filesystem::path(path).c_str(),
@@ -136,7 +138,7 @@ void DynamicLibrary::close()
 {
 	if (m_handle == nullptr) return;
 
-	#ifdef _WIN32
+	#ifdef ENGINE_PLATFORM_WINDOWS
 	//need test
 		FreeLibrary(static_cast<HMODULE>(m_handle));
 	#else
@@ -156,7 +158,7 @@ void* DynamicLibrary::getSymbol(const std::string& name) const
 
 	void* symbol = nullptr;
 
-	#ifdef _WIN32
+	#ifdef ENGINE_PLATFORM_WINDOWS
 	//need test
 		FARPROC proc = GetProcAddress(static_cast<HMODULE>(m_handle), name.c_str());
 		if (!proc)

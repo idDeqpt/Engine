@@ -1,5 +1,5 @@
-#ifndef ENGINE_EXPORT_H
-#define ENGINE_EXPORT_H
+#ifndef ENGINE_EXPORT_HEADER
+#define ENGINE_EXPORT_HEADER
 
 #ifdef ENGINE_STATIC_DEFINE
 #  define ENGINE_EXPORT
@@ -30,4 +30,4 @@
 #  endif
 #endif
 
-#endif /* ENGINE_EXPORT_H */
+#endif //ENGINE_EXPORT_HEADER

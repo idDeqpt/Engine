@@ -52,19 +52,7 @@ std::unique_ptr<Api> Api::createImpl(Type type)
 {
 	if (type == Type::AUTO)
 	{
-		#ifdef _WIN32
-			#ifdef USE_OPENGL_3_3
-				return std::make_unique<OpenGL33::Api>();
-			#endif
-		#endif
-
-		#ifdef __linux__
-			#ifdef USE_OPENGL_3_3
-				return std::make_unique<OpenGL33::Api>();
-			#endif
-		#endif
-
-		#ifdef USE_OPENGL_33
+		#ifdef USE_OPENGL_3_3
 			return std::make_unique<OpenGL33::Api>();
 		#endif
 		
