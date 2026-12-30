@@ -13,6 +13,54 @@
 namespace eng::sys::GLFW
 {
 
+namespace
+{
+
+void window_resize_callback(GLFWwindow* window_ptr, int width, int height)
+{
+	eng::sys::GLFW::Window* self = static_cast<eng::sys::GLFW::Window*>(glfwGetWindowUserPointer(window_ptr));
+	if (self)
+	{
+		self->onNativeResize({width, height});
+		self->getInputState().getBus().emit("window_resized", eng::mth::Vec2(width, height));
+	}
+}
+
+void key_callback(GLFWwindow* window_ptr, int key, int scancode, int action, int mode)
+{
+	eng::sys::GLFW::Window* self = static_cast<eng::sys::GLFW::Window*>(glfwGetWindowUserPointer(window_ptr));
+	if (self)
+		self->getInputState().getKeyboard().action_handler(key, scancode, action, mode);
+}
+
+void mouse_button_callback(GLFWwindow* window_ptr, int button, int action, int mode)
+{
+	eng::sys::GLFW::Window* self = static_cast<eng::sys::GLFW::Window*>(glfwGetWindowUserPointer(window_ptr));
+	if (self)
+		self->getInputState().getMouse().click_handler(button, action, mode);
+}
+
+void cursor_position_callback(GLFWwindow* window_ptr, double xpos, double ypos)
+{
+	eng::sys::GLFW::Window* self = static_cast<eng::sys::GLFW::Window*>(glfwGetWindowUserPointer(window_ptr));
+	if (self)
+		self->getInputState().getMouse().move_handler(xpos, ypos);
+}
+
+int cursorModeToGlfwCursorMode(eng::sys::Window::CursorMode mode)
+{
+	switch (mode)
+	{
+		case eng::sys::Window::CursorMode::NORMAL:   return 0x00034001;
+		case eng::sys::Window::CursorMode::DISABLE:  return 0x00034003;
+		case eng::sys::Window::CursorMode::CAPTURED: return 0x00034004;
+		case eng::sys::Window::CursorMode::HIDDEN:   return 0x00034002;
+	}
+}
+
+} //namespace
+
+
 Window::Window(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config)
 {
 	m_size = {width, height};
@@ -45,12 +93,26 @@ Window::Window(int width, int height, const std::string& title, std::optional<co
 		m_gl_context.value().setActiveWindow(m_window_ptr);
 		m_gl_context.value().setSwapInterval(0);
 	}
+
+	glfwSetWindowUserPointer(m_window_ptr, this);
+
+	glfwSetWindowSizeCallback( m_window_ptr, window_resize_callback);
+	glfwSetKeyCallback(        m_window_ptr, key_callback);
+	glfwSetMouseButtonCallback(m_window_ptr, mouse_button_callback);
+	glfwSetCursorPosCallback(  m_window_ptr, cursor_position_callback);
 }
 
 
 void Window::setTitle(const std::string& new_title)
 {
 	glfwSetWindowTitle(m_window_ptr, new_title.c_str());
+}
+
+void Window::setCursorMode(CursorMode mode)
+{
+	m_cursor_mode = mode;
+
+	glfwSetInputMode(m_window_ptr, GLFW_CURSOR, cursorModeToGlfwCursorMode(mode));
 }
 
 
@@ -69,6 +131,11 @@ void Window::resize(mth::Vec2 new_size)
 {
 	m_size = new_size;
 	glfwSetWindowSize(m_window_ptr, new_size.x, new_size.y);
+}
+
+void Window::onNativeResize(mth::Vec2 new_size)
+{
+	m_size = new_size;
 }
 
 

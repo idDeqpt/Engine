@@ -9,7 +9,6 @@
 #include <string>
 
 #include "Window.hpp"
-#include "EventManager.hpp"
 
 namespace eng::sys::Null
 {
@@ -21,12 +20,12 @@ namespace eng::sys::Null
 
 		void* (*getProcAddressLoader())(const char*) const override {return [](const char*) -> void* {return nullptr;};}
 
-		std::unique_ptr<sys::Window>       createWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config) override {return std::make_unique<Null::Window>(width, height, title, gl_config);}
-		std::unique_ptr<sys::EventManager> createEventManager(sys::Window& window, core::SignalBus& sbus)                                                        override {return std::make_unique<Null::EventManager>(window, sbus);}
-
 	protected:
 		bool initialize_impl() override {return true;}
 		void finalize_impl()   override {}
+
+		void pollEvents_impl() override {}
+		std::shared_ptr<sys::Window> createWindow_impl(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config) override {return std::make_shared<Null::Window>(width, height, title, gl_config);}
 	};
 }
 

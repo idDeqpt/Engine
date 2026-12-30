@@ -9,6 +9,9 @@
 #include <scenes/game/sandbox/SandboxBallsController.hpp>
 #include <scenes/game/classic/ClassicBallsController.hpp>
 
+#include <Engine/RenderWindow.hpp>
+#include <Engine/System/Window.hpp>
+#include <Engine/System/InputState.hpp>
 #include <Engine/Physics/2D/CollisionData.hpp>
 #include <Engine/Physics/2D/RectangleCollider2D.hpp>
 #include <Engine/Graphics/2D/RenderCanvas.hpp>
@@ -83,21 +86,21 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		auto& event_manager = m_context.get<eng::sys::EventManager>();
+		auto& IS = m_context.get<eng::RenderWindow>().getInputState();
 
 		if (m_controller && m_controller->isGameOver())
 			m_context.get<eng::core::SignalBus>().emit("game_over");
 
-		if (event_manager.getKeyboard().isPressed(eng::sys::Keyboard::Key::R))
+		if (IS.getKeyboard().isPressed(eng::sys::Keyboard::Key::R))
 		{
-			if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::F))
+			if (IS.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::F))
 			{
 				removeChild(m_controller);
 				m_controller = addChild<SandboxBallsController>("controller");
 				m_context.get<eng::core::SignalBus>().emit("game_restart");
 				m_context.get<eng::core::SignalBus>().emit("game_mode_changed", std::string("free"));
 			}
-			else if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::C))
+			else if (IS.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::C))
 			{
 				removeChild(m_controller);
 				m_controller = addChild<ClassicBallsController>("controller", m_box->getPosition() + m_box->getLeftBound(), m_box->getPosition() + m_box->getRightBound());

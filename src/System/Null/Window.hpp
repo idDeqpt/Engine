@@ -18,16 +18,18 @@ namespace eng::sys::Null
 	public:
 		Window(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config)
 		{
+			m_size = {width, height};
 			if (gl_config != std::nullopt)
 				m_gl_context.emplace();
 		}
 
 		void setTitle(const std::string& new_title) override {}
+		void setCursorMode(CursorMode mode) override {m_cursor_mode = mode;}
 
 		bool isOpen() const override {return m_opened;}
 		void close() override {m_opened = false;}
 
-		void resize(mth::Vec2 new_size) override {}
+		void resize(mth::Vec2 new_size) override {m_size = new_size;}
 
 		core::NativeGLContext* getNativeGLContext() override {return m_gl_context.has_value() ? &(m_gl_context.value()) : nullptr;}
 

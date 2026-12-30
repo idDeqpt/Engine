@@ -3,6 +3,7 @@
 
 #include <Engine/Graphics/2D/Shape2D.hpp>
 
+#include <Engine/RenderWindow.hpp>
 #include <Engine/Core/ConfigManager.hpp>
 #include <Engine/Core/SignalBus.hpp>
 #include <Engine/Core/Delta.hpp>

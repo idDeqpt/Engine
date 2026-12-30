@@ -4,9 +4,8 @@
 #include <scenes/game/BallsController.hpp>
 #include <scenes/game/BallsCollection.hpp>
 
-#include <Engine/System/EventManager.hpp>
-#include <Engine/Math/Vec.hpp>
 #include <Engine/RenderWindow.hpp>
+#include <Engine/Math/Vec.hpp>
 
 class ClassicBallsController : public BallsController
 {

@@ -36,6 +36,23 @@ void Api::finalize()
 }
 
 
+void Api::pollEvents()
+{
+	for (auto& w : m_windows)
+		if (auto p = w.lock()) p->getInputState().nextFrame();
+
+	pollEvents_impl();
+}
+
+
+std::shared_ptr<Window> Api::createWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config)
+{
+	auto w = createWindow_impl(width, height, title, gl_config);
+	m_windows.push_back(w);
+	return w;
+}
+
+
 std::unique_ptr<Api> Api::createImpl(Type type)
 {
 	if (type == Type::AUTO)

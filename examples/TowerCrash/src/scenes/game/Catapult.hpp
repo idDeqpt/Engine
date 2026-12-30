@@ -1,6 +1,8 @@
 #ifndef CATAPULT_CLASS_HEADER
 #define CATAPULT_CLASS_HEADER
 
+#include <Engine/RenderWindow.hpp>
+#include <Engine/System/InputState.hpp>
 #include <Engine/Core/Node2D.hpp>
 #include <Engine/Core/Delta.hpp>
 #include <Engine/Core/ResourceManager.hpp>
@@ -104,8 +106,8 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		auto& EM = m_context.get<eng::sys::EventManager>();
-		auto mouse = EM.getMouse();
+		const auto& IS = m_context.get<eng::RenderWindow>().getInputState();
+		const auto& mouse = IS.getMouse();
 
 		if (mouse.isJustPressed(eng::sys::Mouse::Button::LEFT))
 		{

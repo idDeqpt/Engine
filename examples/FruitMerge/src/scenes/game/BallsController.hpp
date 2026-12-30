@@ -4,11 +4,11 @@
 #include <scenes/game/Ball.hpp>
 #include <scenes/game/BallsCollection.hpp>
 
+#include <Engine/RenderWindow.hpp>
+#include <Engine/System/InputState.hpp>
 #include <Engine/Core/Node.hpp>
 #include <Engine/Core/SignalBus.hpp>
 #include <Engine/Core/Delta.hpp>
-
-#include <Engine/System/EventManager.hpp>
 
 #include <algorithm>
 #include <random>
@@ -34,25 +34,25 @@ public:
 				m_collection.balls.push_back(BallsCollection::Pair(left, right));
 		});
 
-		m_mouse_signal_id = m_context.get<eng::core::SignalBus>().subscribe("mouse_just_clicked",
+		m_mouse_signal_id = m_context.get<eng::RenderWindow>().getInputState().getBus().subscribe("mouse_just_clicked",
 			[this](eng::sys::Mouse::Button button) {
 				if (button == eng::sys::Mouse::LEFT)
 				{
 					auto ball = addChild<Ball>("ball", m_next_ball_level);
-					ball->setPosition(computeBallPosition(m_context.get<eng::sys::EventManager>().getMouse().getPosition()));
+					ball->setPosition(computeBallPosition(m_context.get<eng::RenderWindow>().getInputState().getMouse().getPosition()));
 					computeNextBallLevel();
 				}
 		});
 
-		m_mouse_moved_signal_id = m_context.get<eng::core::SignalBus>().subscribe("mouse_moved",
+		m_mouse_moved_signal_id = m_context.get<eng::RenderWindow>().getInputState().getBus().subscribe("mouse_moved",
 			[this](eng::mth::Vec2 pos, eng::mth::Vec2 delta) {
 				m_ball_image->setPosition(computeBallPosition(pos));
 		});
 
 		m_game_over_signal_id = m_context.get<eng::core::SignalBus>().subscribe("game_over",
 			[this](){
-				m_context.get<eng::core::SignalBus>().unsubscribe(m_mouse_signal_id);
-				m_context.get<eng::core::SignalBus>().unsubscribe(m_mouse_moved_signal_id);
+				m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_mouse_signal_id);
+				m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_mouse_moved_signal_id);
 				removeChild(getChildByName("ball_image"));
 		});
 
@@ -70,8 +70,8 @@ public:
 	void onDestroy() override
 	{
 		m_context.get<eng::core::SignalBus>().unsubscribe(m_ball_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_mouse_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_mouse_moved_signal_id);
+		m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_mouse_signal_id);
+		m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_mouse_moved_signal_id);
 		m_context.get<eng::core::SignalBus>().unsubscribe(m_game_over_signal_id);
 		m_context.get<eng::core::SignalBus>().unsubscribe(m_ball_fall_signal_id);
 	}

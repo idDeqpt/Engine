@@ -7,6 +7,7 @@
 #include <Engine/Graphics/RenderTarget.hpp>
 #include <Engine/System/Api.hpp>
 #include <Engine/System/Window.hpp>
+#include <Engine/System/InputState.hpp>
 #include <Engine/Math/Vec.hpp>
 
 #include <optional>
@@ -36,16 +37,20 @@ namespace eng
 		void clear(const gfx::Color& color) override;
 
 		bool isOpen() const {return m_window->isOpen();}
+
 		void setTitle(const std::string& title) {m_window->setTitle(title);}
+		void setCursorMode(sys::Window::CursorMode mode) {m_window->setCursorMode(mode);}
+
 		core::NativeGLContext* getNativeGLContext() {return m_window->getNativeGLContext();}
 
-		sys::Window* getImpl() {return m_window.get();}
+		const sys::InputState& getInputState() const {return m_window->getInputState();}
+		sys::InputState& getInputState() {return m_window->getInputState();}
 
 	protected:
 		mth::Vec2 m_window_viewport_size;
 		mth::Vec2 m_centering_ratio;
 		ViewportScaling m_scaling_mode;
-		std::unique_ptr<sys::Window> m_window;
+		std::shared_ptr<sys::Window> m_window;
 	};
 }
 

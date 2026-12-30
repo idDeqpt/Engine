@@ -29,7 +29,6 @@ sys::Api::Type Api::getType() const
 #include <GLFW/glfw3.h>
 
 #include "Window.hpp"
-#include "EventManager.hpp"
 
 namespace eng::sys::GLFW
 {
@@ -55,15 +54,15 @@ void* (*Api::getProcAddressLoader())(const char*) const
 	};
 }
 
-
-std::unique_ptr<sys::Window> Api::createWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config) 
+void Api::pollEvents_impl()
 {
-	return std::make_unique<GLFW::Window>(width, height, title, gl_config);
+	glfwPollEvents();
 }
 
-std::unique_ptr<sys::EventManager> Api::createEventManager(sys::Window& window, core::SignalBus& sbus) 
+
+std::shared_ptr<sys::Window> Api::createWindow_impl(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config)
 {
-	return std::make_unique<GLFW::EventManager>(window, sbus);
+	return std::make_shared<GLFW::Window>(width, height, title, gl_config);
 }
 
 } //namespace eng::sys::GLFW

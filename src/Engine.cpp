@@ -16,7 +16,6 @@
 #include <Engine/Core/DefaultAppPlugin.hpp>
 
 #include <Engine/System/Api.hpp>
-#include <Engine/System/EventManager.hpp>
 
 #include <Engine/Graphics/GL/Api.hpp>
 #include <Engine/Graphics/GL/PixelFormat.hpp>
@@ -184,11 +183,12 @@ void Engine::setup()
 
 void Engine::mainLoop()
 {
-	sys::EventManager& Event_Manager = m_context.get<sys::EventManager>();
-	gfx::RenderWorld&  Render_World  = m_context.get<gfx::RenderWorld>();
-	gfx::RenderCanvas& Render_Canvas = m_context.get<gfx::RenderCanvas>();
-	phy::PhysicsWorld& Physics_World = m_context.get<phy::PhysicsWorld>();
-	core::TimeManager& Time_Manager  = m_context.get<core::TimeManager>();
+	auto& System_Api    = *sys::Api::getInstance();
+	auto& Graphics_Api  = *gfx::gl::Api::getInstance();
+	auto& Render_World  = m_context.get<gfx::RenderWorld>();
+	auto& Render_Canvas = m_context.get<gfx::RenderCanvas>();
+	auto& Physics_World = m_context.get<phy::PhysicsWorld>();
+	auto& Time_Manager  = m_context.get<core::TimeManager>();
 
 	core::Delta delta;
 	delta.max = 0.1;
@@ -199,7 +199,7 @@ void Engine::mainLoop()
 	{
 		timer.restart();
 
-		Event_Manager.pull();
+		System_Api.pollEvents();
 
 		m_root_node.update(delta);
 
@@ -218,7 +218,7 @@ void Engine::mainLoop()
 		Render_World.render(*m_window);
 		Render_Canvas.render(*m_window);
 
-		gfx::gl::Api::getInstance()->display();
+		Graphics_Api.display();
 
 		delta.cpu = timer.getElapsedSeconds();
 		const float target_frame_delta = 1.0/m_framerate;
@@ -261,7 +261,6 @@ void Engine::init()
 	m_context.create<gfx::RenderWorld>();
 	m_context.create<gfx::RenderCanvas>();
 	m_context.create<phy::PhysicsWorld>();
-	m_context.replace<sys::EventManager>(sys::Api::getInstance()->createEventManager(*(m_window->getImpl()), m_context.get<core::SignalBus>()));
 
 	core::SignalBus& sbus = m_context.get<core::SignalBus>();
 
@@ -274,6 +273,11 @@ void Engine::init()
 		[this](mth::Vec2 size){
 			m_window->resize(size);
 	}));
+
+	m_window->getInputState().getBus().subscribe("window_resized",
+		[this](mth::Vec2 size){
+			m_window->updateViewport();
+ 	});
 
 	m_subscriptions.push_back(sbus.subscribe("on_change_config_window_viewport_size",
 		[this](mth::Vec2 size){

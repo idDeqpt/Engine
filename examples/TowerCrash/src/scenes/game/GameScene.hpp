@@ -7,6 +7,9 @@
 #include <scenes/game/Bullet.hpp>
 #include <scenes/game/Level.hpp>
 
+#include <Engine/RenderWindow.hpp>
+#include <Engine/System/Window.hpp>
+#include <Engine/System/InputState.hpp>
 #include <Engine/Physics/2D/RectangleCollider2D.hpp>
 #include <Engine/Graphics/2D/RenderCanvas.hpp>
 #include <Engine/Core/ConfigManager.hpp>
@@ -65,15 +68,15 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		auto& event_manager = m_context.get<eng::sys::EventManager>();
+		const auto& IS = m_context.get<eng::RenderWindow>().getInputState();
 
-		if (event_manager.getKeyboard().isPressed(eng::sys::Keyboard::Key::L))
+		if (IS.getKeyboard().isPressed(eng::sys::Keyboard::Key::L))
 		{
-			if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D1))
+			if (IS.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D1))
 				respawnLevel("1");
-			else if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D2))
+			else if (IS.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D2))
 				respawnLevel("2");
-			else if (event_manager.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D3))
+			else if (IS.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::D3))
 				respawnLevel("3");
 		}
 

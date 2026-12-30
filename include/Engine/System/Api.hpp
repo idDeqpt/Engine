@@ -7,6 +7,7 @@
 #include <optional>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace eng
 {
@@ -34,18 +35,23 @@ namespace sys
 		bool initialize();
 		void finalize();
 
+		void pollEvents();
+
+		std::shared_ptr<Window> createWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config);
+
 		virtual Type getType() const = 0;
 
 		virtual void* (*getProcAddressLoader())(const char*) const = 0;
 
-		virtual std::unique_ptr<Window>       createWindow(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config) = 0;
-		virtual std::unique_ptr<EventManager> createEventManager(Window& window, core::SignalBus& sbus) = 0;
-
 	protected:
 		static std::unique_ptr<Api> s_instance;
+		std::vector<std::weak_ptr<sys::Window>> m_windows;
 
 		virtual bool initialize_impl() = 0;
 		virtual void finalize_impl() = 0;
+
+		virtual void pollEvents_impl() = 0;
+		virtual std::shared_ptr<Window> createWindow_impl(int width, int height, const std::string& title, std::optional<core::NativeGLContext::Config> gl_config) = 0;
 
 	private:
 		static std::unique_ptr<Api> createImpl(Type type);

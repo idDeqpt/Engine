@@ -38,14 +38,6 @@ namespace eng::sys
 			WHEEL
 		};
 
-		enum CursorMode
-		{
-			NORMAL   = 0x00034001,
-			DISABLE  = 0x00034003,
-			CAPTURED = 0x00034004,
-			HIDDEN   = 0x00034002
-		};
-
 		Mouse(core::SignalBus& sbus);
 
 		bool isPressed(Mouse::Button button) const;

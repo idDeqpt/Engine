@@ -4,10 +4,9 @@
 #include <scenes/game/UIScene.hpp>
 #include <scenes/game/GameScene.hpp>
 
+#include <Engine/RenderWindow.hpp>
 #include <Engine/Core/Node.hpp>
-
 #include <Engine/Core/ResourceManager.hpp>
-
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/Font.hpp>
 #include <Engine/Graphics/2D/RenderCanvas.hpp>
@@ -50,7 +49,7 @@ public:
 				m_camera2d->setSize(size);
 		});
 
-		m_key_pressed_signal_id = m_context.get<eng::core::SignalBus>().subscribe("keyboard_just_pressed",
+		m_key_pressed_signal_id = m_context.get<eng::RenderWindow>().getInputState().getBus().subscribe("keyboard_just_pressed",
 			[this](eng::sys::Keyboard::Key key){
 				if (key == eng::sys::Keyboard::Key::S)
 				{
@@ -72,7 +71,7 @@ public:
 				}
 		});
 
-		m_key_pressed_signal_id = m_context.get<eng::core::SignalBus>().subscribe("keyboard_repeated",
+		m_key_repeated_signal_id = m_context.get<eng::RenderWindow>().getInputState().getBus().subscribe("keyboard_repeated",
 			[this](eng::sys::Keyboard::Key key){
 				if (key == eng::sys::Keyboard::Key::LEFT)
 				{
@@ -117,8 +116,9 @@ public:
 	void onDestroy() override
 	{
 		m_context.get<eng::core::SignalBus>().unsubscribe(m_viewport_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_key_pressed_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_key_just_pressed_signal_id);
+		m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_key_pressed_signal_id);
+		m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_key_repeated_signal_id);
+		m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_key_just_pressed_signal_id);
 		m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_ui_scene);
 		m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_game_scene);
 	}
@@ -126,6 +126,7 @@ public:
 protected:
 	eng::core::SubscriptionId m_viewport_signal_id;
 	eng::core::SubscriptionId m_key_pressed_signal_id;
+	eng::core::SubscriptionId m_key_repeated_signal_id;
 	eng::core::SubscriptionId m_key_just_pressed_signal_id;
 };
 

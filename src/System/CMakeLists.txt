@@ -3,6 +3,7 @@ engine_add_submodule(EngineSystem Engine::System)
 target_sources(EngineSystem PRIVATE
 	Api.cpp
 	DynamicLibrary.cpp
+	InputState.cpp
 	Keyboard.cpp
 	Mouse.cpp
 	PluginLoaderLibrary.cpp
@@ -19,7 +20,6 @@ if(true)
 	find_package(GLFW3 REQUIRED)
 
 	target_sources(EngineSystem PRIVATE
-		GLFW/EventManager.cpp
 		GLFW/Window.cpp
 	)
 

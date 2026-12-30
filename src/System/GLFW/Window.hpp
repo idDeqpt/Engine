@@ -23,11 +23,14 @@ namespace eng::sys::GLFW
 		GLFWwindow* getHandler() {return m_window_ptr;}
 
 		void setTitle(const std::string& new_title) override;
+		void setCursorMode(CursorMode mode) override;
 
 		bool isOpen() const override;
 		void close() override;
 
 		void resize(mth::Vec2 new_size) override;
+
+		void onNativeResize(mth::Vec2 new_size);
 
 		core::NativeGLContext* getNativeGLContext() override;
 

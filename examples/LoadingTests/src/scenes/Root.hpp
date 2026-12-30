@@ -6,14 +6,13 @@
 #include <scenes/game/PhysicsScene.hpp>
 #include <scenes/SceneLayer.hpp>
 
+#include <Engine/RenderWindow.hpp>
+#include <Engine/System/InputState.hpp>
 #include <Engine/Core/Node.hpp>
-
 #include <Engine/Core/ResourceManager.hpp>
-
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/Font.hpp>
 #include <Engine/Graphics/2D/RenderCanvas.hpp>
-#include <Engine/System/EventManager.hpp>
 #include <Engine/Math/Vec.hpp>
 
 #include <string>
@@ -59,11 +58,11 @@ public:
 
 	void onUpdate(const eng::core::Delta& delta) override
 	{
-		auto& EM = m_context.get<eng::sys::EventManager>();
+		const auto& IS = m_context.get<eng::RenderWindow>().getInputState();
 
-		if (EM.getKeyboard().isPressed(eng::sys::Keyboard::Key::S))
+		if (IS.getKeyboard().isPressed(eng::sys::Keyboard::Key::S))
 		{
-			if (EM.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::G))
+			if (IS.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::G))
 			{
 				if (m_game_scene) m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_game_scene);
 				removeChild(m_game_scene);
@@ -71,9 +70,9 @@ public:
 				m_game_scene->setLayer(10);
 				m_context.get<eng::gfx::RenderCanvas>().addObject(*m_game_scene);
 			}
-			else if (EM.getKeyboard().isPressed(eng::sys::Keyboard::Key::S))
+			else if (IS.getKeyboard().isPressed(eng::sys::Keyboard::Key::S))
 			{
-				if (EM.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::F))
+				if (IS.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::F))
 				{
 					if (m_game_scene) m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_game_scene);
 					removeChild(m_game_scene);
@@ -82,7 +81,7 @@ public:
 					m_context.get<eng::gfx::RenderCanvas>().addObject(*m_game_scene);
 				}
 			}
-			else if (EM.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::C))
+			else if (IS.getKeyboard().isJustPressed(eng::sys::Keyboard::Key::C))
 			{
 				if (m_game_scene) m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_game_scene);
 				removeChild(m_game_scene);
