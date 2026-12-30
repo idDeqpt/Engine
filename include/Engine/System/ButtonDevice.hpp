@@ -25,10 +25,10 @@ namespace eng::sys
 		ButtonDevice();
 		virtual ~ButtonDevice() = default;
 
-		bool isPressed(int key_code);
-		bool isJustPressed(int key_code);
-		bool isReleased(int key_code);
-		bool isJustReleased(int key_code);
+		bool isPressed(int key_code) const;
+		bool isJustPressed(int key_code) const;
+		bool isReleased(int key_code) const;
+		bool isJustReleased(int key_code) const;
 
 	protected:
 		ButtonState m_buttons_states[BUTTONS_COUNT];

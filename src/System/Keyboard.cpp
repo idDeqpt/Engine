@@ -13,22 +13,22 @@ Keyboard::Keyboard(core::SignalBus& sbus):
 	ButtonDevice<349>() {}
 
 
-bool Keyboard::isPressed(Keyboard::Key key)
+bool Keyboard::isPressed(Keyboard::Key key) const
 {
 	return ButtonDevice::isPressed(int(key));
 }
 
-bool Keyboard::isJustPressed(Keyboard::Key key)
+bool Keyboard::isJustPressed(Keyboard::Key key) const
 {
 	return ButtonDevice::isJustPressed(int(key));
 }
 
-bool Keyboard::isReleased(Keyboard::Key key)
+bool Keyboard::isReleased(Keyboard::Key key) const
 {
 	return ButtonDevice::isReleased(int(key));
 }
 
-bool Keyboard::isJustReleased(Keyboard::Key key)
+bool Keyboard::isJustReleased(Keyboard::Key key) const
 {
 	return ButtonDevice::isJustReleased(int(key));
 }

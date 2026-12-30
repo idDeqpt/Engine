@@ -19,9 +19,9 @@ namespace eng::sys
 		AxisDevice();
 		virtual ~AxisDevice() = default;
 
-		bool axisChanged(unsigned int axis);
-		float getValue(unsigned int axis);
-		float getDelta(unsigned int axis);
+		bool axisChanged(unsigned int axis) const;
+		float getValue(unsigned int axis) const;
+		float getDelta(unsigned int axis) const;
 
 	protected:
 		AxisState m_axes_states[AXES_COUNT];

@@ -16,54 +16,54 @@ Mouse::Mouse(core::SignalBus& sbus):
 	AxisDevice<3>() {}
 
 
-bool Mouse::isPressed(Mouse::Button button)
+bool Mouse::isPressed(Mouse::Button button) const
 {
 	return ButtonDevice::isPressed(int(button));
 }
 
-bool Mouse::isJustPressed(Mouse::Button button)
+bool Mouse::isJustPressed(Mouse::Button button) const
 {
 	return ButtonDevice::isJustPressed(int(button));
 }
 
-bool Mouse::isReleased(Mouse::Button button)
+bool Mouse::isReleased(Mouse::Button button) const
 {
 	return ButtonDevice::isReleased(int(button));
 }
 
-bool Mouse::isJustReleased(Mouse::Button button)
+bool Mouse::isJustReleased(Mouse::Button button) const
 {
 	return ButtonDevice::isJustReleased(int(button));
 }
 
 
-bool Mouse::moved()
+bool Mouse::moved() const
 {
 	return ((m_axes_states[Mouse::Axis::X].last_change_frame == m_current_frame) || (m_axes_states[Mouse::Axis::Y].last_change_frame == m_current_frame));
 }
 
-mth::Vec2 Mouse::getPosition()
+mth::Vec2 Mouse::getPosition() const
 {
 	return mth::Vec2(m_axes_states[Mouse::Axis::X].value, m_axes_states[Mouse::Axis::Y].value);
 }
 
-mth::Vec2 Mouse::getDelta()
+mth::Vec2 Mouse::getDelta() const
 {
 	return mth::Vec2(m_axes_states[Mouse::Axis::X].delta, m_axes_states[Mouse::Axis::Y].delta);
 }
 
 
-bool Mouse::axisChanged(Mouse::Axis axis)
+bool Mouse::axisChanged(Mouse::Axis axis) const
 {
 	return AxisDevice::axisChanged(int(axis));
 }
 
-float Mouse::getValue(Mouse::Axis axis)
+float Mouse::getValue(Mouse::Axis axis) const
 {
 	return AxisDevice::getValue(int(axis));
 }
 
-float Mouse::getDelta(Mouse::Axis axis)
+float Mouse::getDelta(Mouse::Axis axis) const
 {
 	return AxisDevice::getDelta(int(axis));
 }

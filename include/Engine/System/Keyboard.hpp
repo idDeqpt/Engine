@@ -159,10 +159,10 @@ namespace eng::sys
 
 		Keyboard(core::SignalBus& sbus);
 
-		bool isPressed(Keyboard::Key key);
-		bool isJustPressed(Keyboard::Key key);
-		bool isReleased(Keyboard::Key key);
-		bool isJustReleased(Keyboard::Key key);
+		bool isPressed(Keyboard::Key key) const;
+		bool isJustPressed(Keyboard::Key key) const;
+		bool isReleased(Keyboard::Key key) const;
+		bool isJustReleased(Keyboard::Key key) const;
 		
 		void action_handler(int key, int scancode, int action, int mode);
 

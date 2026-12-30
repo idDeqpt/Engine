@@ -48,18 +48,18 @@ namespace eng::sys
 
 		Mouse(core::SignalBus& sbus);
 
-		bool isPressed(Mouse::Button button);
-		bool isJustPressed(Mouse::Button button);
-		bool isReleased(Mouse::Button button);
-		bool isJustReleased(Mouse::Button button);
+		bool isPressed(Mouse::Button button) const;
+		bool isJustPressed(Mouse::Button button) const;
+		bool isReleased(Mouse::Button button) const;
+		bool isJustReleased(Mouse::Button button) const;
 
-		bool moved();
-		mth::Vec2 getPosition();
-		mth::Vec2 getDelta();
+		bool moved() const;
+		mth::Vec2 getPosition() const;
+		mth::Vec2 getDelta() const;
 
-		bool axisChanged(Mouse::Axis axis);
-		float getValue(Mouse::Axis axis);
-		float getDelta(Mouse::Axis axis);
+		bool axisChanged(Mouse::Axis axis) const;
+		float getValue(Mouse::Axis axis) const;
+		float getDelta(Mouse::Axis axis) const;
 
 		void click_handler(int button, int action, int mode);
 		void move_handler(int x, int y);
