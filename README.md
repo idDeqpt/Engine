@@ -43,6 +43,7 @@ ___
 | `BUILD_ENGINE_MODULE_<NAME>` | `OFF`        | Выборочная сборка модулей (`MATH`, `CORE`, `SYSTEM`, `PHYSICS`, `GRAPHICS`) при `BUILD_ENGINE_MONOLITHIC=OFF` |
 | `BUILD_SHARED`               | `ON`         | Сборка динамических или статических библиотек    |
 | `BUILD_WITH_OPENGL_3_3`      | `ON`         | Включение бэкенда OpenGL 3.3 в модуле `Graphics` |
+| `BUILD_WITH_GLFW`            | `OFF` для Android, iOS, иначе `ON` | Включение бэкенда GLFW в модуле `SYSTEM` |
 | `BUILD_WITH_PCH`             | `ON`         | Использование предкомпилированных заголовков     |
 | `BUILD_EXAMPLES`             | `OFF`        | Сборка демонстрационных проектов (требует `BUILD_ENGINE_MONOLITHIC=ON`) |
 ## Сборка Windows
