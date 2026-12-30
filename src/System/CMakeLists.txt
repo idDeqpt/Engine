@@ -16,7 +16,7 @@ target_link_libraries(EngineSystem
 	PRIVATE ${CMAKE_DL_LIBS}
 )
 
-if(true)
+if(BUILD_WITH_GLFW)
 	find_package(GLFW3 REQUIRED)
 
 	target_sources(EngineSystem PRIVATE

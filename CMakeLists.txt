@@ -6,9 +6,15 @@ project(${PROJECT_NAME}
 	LANGUAGES CXX C
 )
 
+if(NOT ANDROID AND NOT IOS)
+	set(DEFAULT_WITH_GLFW ON)
+else()
+	set(DEFAULT_WITH_GLFW OFF)
+endif()
 
 option(BUILD_WITH_PCH "Build library with precompiled frequently used headers" ON)
 option(BUILD_WITH_OPENGL_3_3 "Build library with support of OpenGL 3.3"        ON)
+option(BUILD_WITH_GLFW       "Build library with support of GLFW"              ${DEFAULT_WITH_GLFW})
 option(BUILD_EXAMPLES        "Build examples for library"                      OFF)
 option(BUILD_SHARED          "Build shared libraries"                          ON)
 
