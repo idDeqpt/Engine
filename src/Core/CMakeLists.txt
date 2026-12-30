@@ -20,6 +20,7 @@ target_sources(EngineCore PRIVATE
 	ResourceManager.cpp
 	SignalBus.cpp
 	String.cpp
+	SubscriptionGroup.cpp
 	TimeManager.cpp
 	Timer.cpp
 )

@@ -4,6 +4,7 @@
 #include <scenes/SceneLayer.hpp>
 
 #include <Engine/Core/ConfigManager.hpp>
+#include <Engine/Core/SubscriptionGroup.hpp>
 #include <Engine/Core/Delta.hpp>
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/2D/Text2D.hpp>
@@ -71,22 +72,22 @@ public:
 		m_tip_classic_mode_text->setPosition(eng::mth::Vec2(10, 70));
 		m_tip_classic_mode_text->setString("Press (S + C) for restart in classic mode");
 
-		m_camera_signal_id = m_context.get<eng::core::SignalBus>().subscribe("on_change_config_window_viewport_size",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "on_change_config_window_viewport_size",
 			[this](eng::mth::Vec2 size){
 				m_camera2d->setRect(0, size.x, 0, size.y);
 		});
 
-		m_game_over_signal_id = m_context.get<eng::core::SignalBus>().subscribe("game_over",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "game_over",
 			[this](){
 				m_game_over_text->setVisible(true);
 		});
 
-		m_game_restart_signal_id = m_context.get<eng::core::SignalBus>().subscribe("game_restart",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "game_restart",
 			[this](){
 				m_game_over_text->setVisible(false);
 		});
 
-		m_game_mode_changed_signal_id = m_context.get<eng::core::SignalBus>().subscribe("game_mode_changed",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "game_mode_changed",
 			[this](std::string mode){
 				m_game_mode_text->setString("Game mode: " + mode);
 		});
@@ -95,10 +96,7 @@ public:
 	void onDestroy() override
 	{
 		SceneLayer::onDestroy();
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_camera_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_game_over_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_game_restart_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_game_mode_changed_signal_id);
+		m_signals.unsubscribeAll();
 		m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_game_over_text);
 		m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_frametime_text);
 		m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_game_mode_text);
@@ -121,10 +119,7 @@ public:
 
 protected:
 	eng::gfx::Font* m_font = nullptr;
-	eng::core::SubscriptionId m_camera_signal_id;
-	eng::core::SubscriptionId m_game_over_signal_id;
-	eng::core::SubscriptionId m_game_restart_signal_id;
-	eng::core::SubscriptionId m_game_mode_changed_signal_id;
+	eng::core::SubscriptionGroup m_signals;
 };
 
 #endif //UI_SCENE_CLASS_HEADER

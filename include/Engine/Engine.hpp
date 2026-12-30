@@ -5,6 +5,7 @@
 #include <Engine/Core/Context.hpp>
 #include <Engine/Core/Node.hpp>
 #include <Engine/Core/SignalBus.hpp>
+#include <Engine/Core/SubscriptionGroup.hpp>
 #include <Engine/Core/PluginHost.hpp>
 #include <Engine/Core/PluginManager.hpp>
 
@@ -34,7 +35,7 @@ namespace eng
 		core::PluginHost m_plugin_host;
 		core::PluginManager m_plugin_manager;
 		std::shared_ptr<RenderWindow> m_window;
-		std::vector<core::SubscriptionId> m_subscriptions;
+		core::SubscriptionGroup m_signals;
 
 		struct
 		{

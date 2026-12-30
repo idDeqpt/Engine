@@ -8,6 +8,7 @@
 #include <Engine/System/InputState.hpp>
 #include <Engine/Core/Node.hpp>
 #include <Engine/Core/SignalBus.hpp>
+#include <Engine/Core/SubscriptionGroup.hpp>
 #include <Engine/Core/Delta.hpp>
 
 #include <algorithm>
@@ -29,12 +30,12 @@ public:
 		m_next_ball_level = 1;
 		srand(0);
 
-		m_ball_signal_id = m_context.get<eng::core::SignalBus>().subscribe("balls_collided",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "balls_collided",
 			[this](Ball* left, Ball* right) {
 				m_collection.balls.push_back(BallsCollection::Pair(left, right));
 		});
 
-		m_mouse_signal_id = m_context.get<eng::RenderWindow>().getInputState().getBus().subscribe("mouse_just_clicked",
+		m_mouse_signal_id = m_signals.subscribe(m_context.get<eng::RenderWindow>().getInputState().getBus(), "mouse_just_clicked",
 			[this](eng::sys::Mouse::Button button) {
 				if (button == eng::sys::Mouse::LEFT)
 				{
@@ -44,19 +45,19 @@ public:
 				}
 		});
 
-		m_mouse_moved_signal_id = m_context.get<eng::RenderWindow>().getInputState().getBus().subscribe("mouse_moved",
+		m_mouse_moved_signal_id = m_signals.subscribe(m_context.get<eng::RenderWindow>().getInputState().getBus(), "mouse_moved",
 			[this](eng::mth::Vec2 pos, eng::mth::Vec2 delta) {
 				m_ball_image->setPosition(computeBallPosition(pos));
 		});
 
-		m_game_over_signal_id = m_context.get<eng::core::SignalBus>().subscribe("game_over",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "game_over",
 			[this](){
-				m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_mouse_signal_id);
-				m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_mouse_moved_signal_id);
+				m_signals.unsubscribe(m_context.get<eng::RenderWindow>().getInputState().getBus(), m_mouse_signal_id);
+				m_signals.unsubscribe(m_context.get<eng::RenderWindow>().getInputState().getBus(), m_mouse_moved_signal_id);
 				removeChild(getChildByName("ball_image"));
 		});
 
-		m_ball_fall_signal_id = m_context.get<eng::core::SignalBus>().subscribe("ball_fall",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "ball_fall",
 			[this](Ball* ball){
 				m_balls_for_removing.push_back(ball);
 		});
@@ -69,11 +70,7 @@ public:
 
 	void onDestroy() override
 	{
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_ball_signal_id);
-		m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_mouse_signal_id);
-		m_context.get<eng::RenderWindow>().getInputState().getBus().unsubscribe(m_mouse_moved_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_game_over_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_ball_fall_signal_id);
+		m_signals.unsubscribeAll();
 	}
 
 	void onUpdate(const eng::core::Delta& delta) override
@@ -107,11 +104,9 @@ public:
 protected:
 	BallsCollection m_collection;
 	unsigned int m_next_ball_level;
-	eng::core::SubscriptionId m_ball_signal_id;
 	eng::core::SubscriptionId m_mouse_signal_id;
 	eng::core::SubscriptionId m_mouse_moved_signal_id;
-	eng::core::SubscriptionId m_game_over_signal_id;
-	eng::core::SubscriptionId m_ball_fall_signal_id;
+	eng::core::SubscriptionGroup m_signals;
 	std::vector<Ball*> m_balls_for_removing;
 
 	void mergeBalls(Ball& first, Ball& second)

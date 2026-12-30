@@ -8,6 +8,7 @@
 #include <Engine/Core/Delta.hpp>
 #include <Engine/Core/Logger.hpp>
 #include <Engine/Core/SignalBus.hpp>
+#include <Engine/Core/SubscriptionGroup.hpp>
 #include <Engine/Core/TimeManager.hpp>
 #include <Engine/Core/ConfigManager.hpp>
 #include <Engine/Core/PluginManager.hpp>
@@ -64,8 +65,7 @@ Engine::~Engine()
 	m_root_node.destroy();
 	m_root_node.cleanupDestroyed();
 
-	for (unsigned int i = 0; i < m_subscriptions.size(); i++)
-		m_context.get<core::SignalBus>().unsubscribe(m_subscriptions[i]);
+	m_signals.unsubscribeAll();
 	m_context.shutdown();
 
 	m_window.reset();
@@ -264,41 +264,41 @@ void Engine::init()
 
 	core::SignalBus& sbus = m_context.get<core::SignalBus>();
 
-	m_subscriptions.push_back(sbus.subscribe("on_change_config_window_title",
+	m_signals.subscribe(sbus, "on_change_config_window_title",
 		[this](std::string title){
 			m_window->setTitle(title);
-	}));
+	});
 
-	m_subscriptions.push_back(sbus.subscribe("on_change_config_window_size",
+	m_signals.subscribe(sbus, "on_change_config_window_size",
 		[this](mth::Vec2 size){
 			m_window->resize(size);
-	}));
+	});
 
-	m_window->getInputState().getBus().subscribe("window_resized",
+	m_signals.subscribe(m_window->getInputState().getBus(), "window_resized",
 		[this](mth::Vec2 size){
 			m_window->updateViewport();
  	});
 
-	m_subscriptions.push_back(sbus.subscribe("on_change_config_window_viewport_size",
+	m_signals.subscribe(sbus, "on_change_config_window_viewport_size",
 		[this](mth::Vec2 size){
 			m_window->setViewportSize(size);
 			m_window->updateViewport();
-	}));
+	});
 
-	m_subscriptions.push_back(sbus.subscribe("on_change_config_window_viewport_centering",
+	m_signals.subscribe(sbus, "on_change_config_window_viewport_centering",
 		[this](mth::Vec2 ratio){
 			m_window->setViewportCentering(ratio);
 			m_window->updateViewport();
-	}));
+	});
 
-	m_subscriptions.push_back(sbus.subscribe("on_change_config_window_viewport_scaling",
+	m_signals.subscribe(sbus, "on_change_config_window_viewport_scaling",
 		[this](std::string mode){
 			if (mode == "fixed")
 				m_window->setViewportScaling(RenderWindow::ViewportScaling::FIXED);
 			else if (mode == "stretch")
 				m_window->setViewportScaling(RenderWindow::ViewportScaling::STRETCH);
 			m_window->updateViewport();
-	}));
+	});
 
 	m_context.get<core::ConfigManager>().notifyAll();
 

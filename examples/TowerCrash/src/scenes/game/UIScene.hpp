@@ -4,6 +4,7 @@
 #include <scenes/SceneLayer.hpp>
 
 #include <Engine/Core/ConfigManager.hpp>
+#include <Engine/Core/SubscriptionGroup.hpp>
 #include <Engine/Core/Delta.hpp>
 #include <Engine/Graphics/2D/Camera2D.hpp>
 #include <Engine/Graphics/2D/Text2D.hpp>
@@ -44,12 +45,12 @@ public:
 		m_level_text->setCharacterSize(16);
 		m_level_text->setPosition(eng::mth::Vec2(10, 30));
 
-		m_camera_signal_id = m_context.get<eng::core::SignalBus>().subscribe("on_change_config_window_viewport_size",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "on_change_config_window_viewport_size",
 			[this](eng::mth::Vec2 size){
 				m_camera2d->setRect(0, size.x, 0, size.y);
 		});
 
-		m_level_loaded_signal_id = m_context.get<eng::core::SignalBus>().subscribe("level_loaded",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "level_loaded",
 			[this](std::string name){
 				m_level_text->setString("Level: " + name);
 		});
@@ -58,8 +59,7 @@ public:
 	void onDestroy() override
 	{
 		SceneLayer::onDestroy();
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_camera_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_level_loaded_signal_id);
+		m_signals.unsubscribeAll();
 		m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_frametime_text);
 		m_context.get<eng::gfx::RenderCanvas>().removeObject(*m_level_text);
 	}
@@ -79,8 +79,7 @@ public:
 
 protected:
 	eng::gfx::Font* m_font = nullptr;
-	eng::core::SubscriptionId m_camera_signal_id;
-	eng::core::SubscriptionId m_level_loaded_signal_id;
+	eng::core::SubscriptionGroup m_signals;
 };
 
 #endif //UI_SCENE_CLASS_HEADER

@@ -44,12 +44,12 @@ public:
 
 		m_catapult->setPosition(eng::mth::Vec2(-500, 0));
 
-		m_camera_signal_id = m_context.get<eng::core::SignalBus>().subscribe("on_change_config_window_viewport_size",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "on_change_config_window_viewport_size",
 			[this](eng::mth::Vec2 size){
 				m_camera2d->setSize(eng::mth::Vec2(1000*(size.x/size.y), 1000));
 		});
 
-		m_bullet_spawn_signal_id = m_context.get<eng::core::SignalBus>().subscribe("spawn_bullet",
+		m_signals.subscribe(m_context.get<eng::core::SignalBus>(), "spawn_bullet",
 			[this](eng::mth::Vec2 pos, eng::mth::Vec2 dir, float force){
 				if (!force) return;
 				auto bullet = m_bullets->addChild<Bullet>("bullet", m_catapult->getBulletWidth()/2, m_catapult->getGravity());
@@ -62,8 +62,7 @@ public:
 	void onDestroy() override
 	{
 		SceneLayer::onDestroy();
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_camera_signal_id);
-		m_context.get<eng::core::SignalBus>().unsubscribe(m_bullet_spawn_signal_id);
+		m_signals.unsubscribeAll();
 	}
 
 	void onUpdate(const eng::core::Delta& delta) override
@@ -84,8 +83,7 @@ public:
 	}
 
 protected:
-	eng::core::SubscriptionId m_camera_signal_id;
-	eng::core::SubscriptionId m_bullet_spawn_signal_id;
+	eng::core::SubscriptionGroup m_signals;
 
 	void respawnLevel(const std::string name)
 	{
