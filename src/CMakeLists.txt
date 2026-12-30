@@ -22,13 +22,15 @@ if(BUILD_ENGINE_MONOLITHIC)
 	if(BUILD_SHARED)
 		add_library(Engine SHARED)
 		target_link_options(Engine PRIVATE
-			$<$<CXX_COMPILER_ID:GNU,Clang>:-Wl,--exclude-libs,ALL>
-			$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+			$<$<AND:$<NOT:$<PLATFORM_ID:Darwin>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--exclude-libs,ALL>
+			$<$<AND:$<CONFIG:Release>,$<NOT:$<PLATFORM_ID:Darwin>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+			$<$<AND:$<CONFIG:Release>,$<PLATFORM_ID:Darwin>>:-Wl,-dead_strip>
 		)
 	else()
 		add_library(Engine STATIC)
 		target_link_options(Engine INTERFACE
-			$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+			$<$<AND:$<CONFIG:Release>,$<NOT:$<PLATFORM_ID:Darwin>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+			$<$<AND:$<CONFIG:Release>,$<PLATFORM_ID:Darwin>>:-Wl,-dead_strip>
 		)
 	endif()
 	add_library(Engine::Engine ALIAS Engine)

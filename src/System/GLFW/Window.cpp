@@ -1,5 +1,6 @@
 #include "Window.hpp"
 
+#include <Engine/Platform.hpp>
 #include <Engine/Math/Vec.hpp>
 #include <Engine/Core/Logger.hpp>
 
@@ -71,8 +72,15 @@ Window::Window(int width, int height, const std::string& title, std::optional<co
 	{
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, gl_config.value().major);
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, gl_config.value().minor);
-		if (gl_config.value().core_profile) glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-		if (gl_config.value().es)           glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
+		if (gl_config.value().es)
+			glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
+		if (gl_config.value().core_profile)
+		{
+			glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+			#if defined(ENGINE_PLATFORM_MACOS) || defined(ENGINE_PLATFORM_IOS)
+				glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+			#endif
+		}
 	}
 	
 	glfwWindowHint(GLFW_POSITION_X, 30);

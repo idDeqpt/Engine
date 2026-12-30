@@ -61,12 +61,14 @@ function(engine_add_submodule MODULE_NAME ALIAS_NAME)
 	if(NOT BUILD_ENGINE_MONOLITHIC)
 		if(BUILD_SHARED)
 			target_link_options(${MODULE_NAME} PRIVATE
-				$<$<CXX_COMPILER_ID:GNU,Clang>:-Wl,--exclude-libs,ALL>
-				$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+				$<$<AND:$<NOT:$<PLATFORM_ID:Darwin>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--exclude-libs,ALL>
+				$<$<AND:$<CONFIG:Release>,$<NOT:$<PLATFORM_ID:Darwin>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+				$<$<AND:$<CONFIG:Release>,$<PLATFORM_ID:Darwin>>:-Wl,-dead_strip>
 			)
 		else()
 			target_link_options(${MODULE_NAME} INTERFACE
-				$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+				$<$<AND:$<CONFIG:Release>,$<NOT:$<PLATFORM_ID:Darwin>>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,--gc-sections>
+				$<$<AND:$<CONFIG:Release>,$<PLATFORM_ID:Darwin>>:-Wl,-dead_strip>
 			)
 		endif()
 		set(ENGINE_EXPORTABLE_TARGETS ${ENGINE_EXPORTABLE_TARGETS} ${MODULE_NAME} CACHE INTERNAL "")
